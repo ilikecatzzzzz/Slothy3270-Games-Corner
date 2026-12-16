@@ -11,6 +11,8 @@
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
     .panic-bar { position: sticky; top: 0; z-index: 1001; height: 78px; display: flex; align-items: center; justify-content: center; background: #000; border-bottom: 1px solid #292929; }
+    .panic-bar .player-actions { display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); align-items: center; gap: 8px; margin: 0; }
+    .panic-bar.fullscreen-controls .player-actions { display: flex; }
     .panic-button, .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
     .panic-button:hover, .outline-button:hover { background: #fff; color: #050505; }
     .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
@@ -34,10 +36,8 @@
     .game-card .outline-button { margin-top: 10px; min-height: 46px; }
     #player { display: none; margin-top: 22px; }
     #player.game-expanded { position: fixed; z-index: 1000; top: 78px; right: 0; bottom: 0; left: 0; height: auto; display: block !important; margin: 0; padding: 0; overflow: hidden; background: #050505; }
-    #player.game-expanded .player-actions { position: absolute; z-index: 2; top: 10px; right: 10px; margin: 0; }
     #player.game-expanded iframe { position: absolute; top: 62px; right: 10px; bottom: 10px; left: 10px; display: block; width: calc(100% - 20px); height: calc(100% - 72px) !important; min-height: 0 !important; max-height: none; }
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    #player.game-expanded .player-actions { margin: 0; }
     #player.game-expanded .muted { display: none; }
     .player-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 42px; padding: 0; border: 1px solid #777; background: #080808; color: #fff; cursor: pointer; }
     .player-actions .icon-button:hover { background: #fff; color: #050505; }
@@ -62,8 +62,16 @@
   </style>
 </head>
 <body>
-  <div class="panic-bar">
+  <div class="panic-bar" id="panicBar">
     <button class="panic-button" type="button" onclick="window.location.replace('https://classroom.google.com/')">Panic Button</button>
+    <div class="player-actions" id="fullscreenActions">
+      <button class="icon-button" type="button" onclick="toggleGameExpanded()" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+      </button>
+      <button class="icon-button" type="button" onclick="hideGame()" aria-label="Close game" title="Close game">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
   </div>
   <nav class="site-nav" aria-label="Main navigation">
     <div class="brand">✧ Slothy3270's Games Corner</div>
@@ -89,15 +97,6 @@
           <p class="muted">Click Play Game to open SoFlo below. To play directly on SoFlo Games instead, click “Play at SoFloGames.com”.</p>
           <button class="outline-button" type="button" onclick="showGame()">Play Game</button>
           <div id="player">
-            <div class="player-actions">
-              <button class="icon-button" type="button" onclick="toggleGameExpanded()" id="expandGameButton" aria-label="Full screen" title="Full screen">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
-              </button>
-              <button class="icon-button" type="button" onclick="hideGame()" aria-label="Close game" title="Close game">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-              
-            </div>
             <p class="muted">When SoFlo opens, click “Play at SoFloGames.com” — the game will still load here.</p>
             <iframe title="SoFlo Games" src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
@@ -122,12 +121,14 @@
     function toggleGameExpanded() {
       const player = document.getElementById('player');
       const expanded = player.classList.toggle('game-expanded');
+      document.getElementById('panicBar').classList.toggle('fullscreen-controls', expanded);
       document.getElementById('expandGameButton').setAttribute('aria-label', expanded ? 'Exit full screen' : 'Full screen');
       document.getElementById('expandGameButton').setAttribute('title', expanded ? 'Exit full screen' : 'Full screen');
     }
     function hideGame() {
       const player = document.getElementById('player');
       player.classList.remove('game-expanded');
+      document.getElementById('panicBar').classList.remove('fullscreen-controls');
       document.getElementById('expandGameButton').setAttribute('aria-label', 'Full screen');
       document.getElementById('expandGameButton').setAttribute('title', 'Full screen');
       player.style.display = 'none';
