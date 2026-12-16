@@ -22,6 +22,18 @@
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
     .nav-links button:hover, .nav-links button.active { color: #fff; border-bottom-color: #fff; }
     .search-wrap { display: flex; justify-content: flex-end; }
+    .settings-button { width: 38px; height: 38px; border: 1px solid #555; background: #080808; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .settings-button:hover { background: #fff; color: #050505; }
+    .settings-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .settings-backdrop { display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:18px; }
+    .settings-backdrop.open { display:flex; }
+    .settings-dialog { width:min(460px,100%); padding:26px; border:1px solid #555; background:#0b0b0b; box-shadow:0 18px 70px #000; }
+    .settings-dialog h2 { margin:0 0 10px; letter-spacing:2px; text-transform:uppercase; }
+    .settings-dialog label { display:block; margin:20px 0 8px; color:#ddd; font-size:14px; }
+    .settings-dialog input { width:100%; min-height:44px; padding:10px; border:1px solid #555; background:#050505; color:#fff; }
+    .settings-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .settings-actions button { min-height:42px; padding:0 16px; border:1px solid #aaa; background:transparent; color:#fff; cursor:pointer; }
+    .settings-status { min-height:22px; margin:12px 0 0; color:#aaa; font-size:13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
     .panel { display: none; }
@@ -65,7 +77,7 @@
 </head>
 <body>
   <div class="panic-bar" id="panicBar">
-    <button class="panic-button" type="button" onclick="window.location.replace('https://classroom.google.com/')">Panic Button</button>
+    <button class="panic-button" type="button" onclick="panicRedirect()">Panic Button</button>
     <div class="player-actions" id="fullscreenActions">
       <button class="icon-button" type="button" onclick="toggleGameExpanded()" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
@@ -82,7 +94,7 @@
       <button type="button" data-tab="games">Games</button>
       <button type="button" data-tab="about">About</button>
     </div>
-    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
+    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"><button class="settings-button" type="button" onclick="openSettings()" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></div>
   </nav>
   <main>
     <section id="home" class="panel active">
@@ -141,8 +153,57 @@
       <div class="content-area"><h1 class="section-title">About</h1><p class="muted">Welcome to Slothy3270's Games Corner.</p></div>
     </section>
   </main>
+  <div class="settings-backdrop" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()">
+    <div class="settings-dialog">
+      <h2 id="settingsTitle">Settings</h2>
+      <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
+      <label for="panicDestination">Panic Button destination</label>
+      <input id="panicDestination" type="url" inputmode="url" placeholder="https://classroom.google.com/">
+      <div class="settings-actions"><button type="button" onclick="saveSettings()">Save</button><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
+      <p class="settings-status" id="settingsStatus" role="status"></p>
+    </div>
+  </div>
   <footer>Slothy3270's Games Corner</footer>
   <script>
+    const DEFAULT_PANIC_DESTINATION = 'https://classroom.google.com/';
+    let panicDestination = DEFAULT_PANIC_DESTINATION;
+    async function loadSettings() {
+      try {
+        const response = await fetch('/api/settings');
+        if (!response.ok) throw new Error('Settings could not load');
+        const data = await response.json();
+        if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
+      } catch (error) { console.warn('Using default panic destination:', error); }
+    }
+    function panicRedirect() { window.location.assign(panicDestination || DEFAULT_PANIC_DESTINATION); }
+    function openSettings() {
+      document.getElementById('panicDestination').value = panicDestination;
+      document.getElementById('settingsStatus').textContent = '';
+      document.getElementById('settingsBackdrop').classList.add('open');
+    }
+    function closeSettings() { document.getElementById('settingsBackdrop').classList.remove('open'); }
+    async function saveSettings() {
+      const field = document.getElementById('panicDestination');
+      let parsed;
+      try { parsed = new URL(field.value.trim()); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid full URL beginning with https://'; return; }
+      if (parsed.protocol !== 'https:') { document.getElementById('settingsStatus').textContent = 'For safety, the destination must use https://'; return; }
+      try {
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href}) });
+        if (!response.ok) throw new Error('Save failed');
+        panicDestination = parsed.href;
+        document.getElementById('settingsStatus').textContent = 'Saved! The Panic Button will use this destination.';
+      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; }
+    }
+    async function resetSettings() {
+      document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
+      try {
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION}) });
+        if (!response.ok) throw new Error('Reset failed');
+        panicDestination = DEFAULT_PANIC_DESTINATION;
+        document.getElementById('settingsStatus').textContent = 'Reset to Google Classroom.';
+      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not reset right now. Please try again.'; }
+    }
+    loadSettings();
     function showTab(tabName) {
       document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
       document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
