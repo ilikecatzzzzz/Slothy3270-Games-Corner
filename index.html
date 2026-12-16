@@ -1,10 +1,174 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>NOVA Games</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slothy3270 Games Corner</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080b12;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 28px 18px 18px;
+      text-align: center;
+      background: #0d1420;
+      border-bottom: 1px solid #263247;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 42px); }
+    header p { margin: 0; color: #aebbd0; }
+    nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      background: #0a101a;
+      border-bottom: 1px solid #263247;
+    }
+    nav button, .action {
+      border: 1px solid #35445c;
+      border-radius: 9px;
+      padding: 10px 15px;
+      background: #172235;
+      color: #f5f7fb;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    nav button.active, .action.primary {
+      background: #e9eef8;
+      color: #101722;
+      border-color: #e9eef8;
+    }
+    nav .panic { margin-left: auto; background: #3a1820; border-color: #71313d; }
+    main { width: min(1000px, 92%); margin: 26px auto 60px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      padding: 22px;
+      background: #121a27;
+      border: 1px solid #29364a;
+      border-radius: 16px;
+    }
+    .card h2 { margin: 0 0 8px; }
+    .muted { color: #b8c2d1; line-height: 1.5; }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+    input {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 13px;
+      border: 1px solid #35445c;
+      border-radius: 9px;
+      background: #0a101a;
+      color: white;
+      font-size: 16px;
+    }
+    #player { display: none; margin-top: 20px; }
+    iframe {
+      display: block;
+      width: 100%;
+      height: min(72vh, 720px);
+      min-height: 420px;
+      border: 0;
+      border-radius: 12px;
+      background: #000;
+    }
+    .player-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    footer { padding: 24px; color: #8290a5; text-align: center; }
+    @media (max-width: 600px) {
+      nav .panic { margin-left: 0; }
+      iframe { min-height: 360px; }
+    }
+  </style>
 </head>
-<body style="background:#03040b;color:white;font-family:Arial;text-align:center;padding:50px">
-  <h1>NOVA GAMES</h1>
-  <p>Game hosting is ready to be set up.</p>
+<body>
+  <header>
+    <h1>Slothy3270 Games Corner</h1>
+    <p>Your place to play.</p>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <button class="active" type="button" data-tab="home">Home</button>
+    <button type="button" data-tab="games">Games</button>
+    <button type="button" data-tab="about">About</button>
+    <button class="panic" type="button" onclick="window.open('https://classroom.google.com/','_blank','noopener')">Panic</button>
+  </nav>
+
+  <main>
+    <section id="home" class="panel active">
+      <div class="card">
+        <h2>Welcome to Slothy3270 Games Corner</h2>
+        <p class="muted">Choose Games to find a game and launch it right here.</p>
+        <button class="action primary" type="button" onclick="showTab('games')">Browse Games</button>
+      </div>
+    </section>
+
+    <section id="games" class="panel">
+      <div class="toolbar">
+        <input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games">
+      </div>
+      <article class="card" id="sofloCard">
+        <h2>SoFlo Wheelie Life</h2>
+        <p class="muted">Launch the Soflo Games page inside the game player.</p>
+        <button class="action primary" type="button" onclick="showGame()">Play Game</button>
+        <div id="player">
+          <div class="player-actions">
+            <button class="action" type="button" onclick="hideGame()">Close Game</button>
+            <a class="action" href="https://soflogames.com/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          </div>
+          <iframe
+            title="SoFlo Games"
+            src="https://soflogames.com/"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+        </div>
+      </article>
+      <p id="noResults" class="muted" hidden>No games match that search.</p>
+    </section>
+
+    <section id="about" class="panel">
+      <div class="card">
+        <h2>About</h2>
+        <p class="muted">Slothy3270 Games Corner is a personal game portal.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Slothy3270 Games Corner</footer>
+
+  <script>
+    function showTab(tabName) {
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('nav [data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    document.querySelectorAll('nav [data-tab]').forEach(button => {
+      button.addEventListener('click', () => showTab(button.dataset.tab));
+    });
+
+    function showGame() {
+      document.getElementById('player').style.display = 'block';
+    }
+
+    function hideGame() {
+      document.getElementById('player').style.display = 'none';
+    }
+
+    document.getElementById('gameSearch').addEventListener('input', event => {
+      const matches = 'soflo wheelie life'.includes(event.target.value.trim().toLowerCase());
+      document.getElementById('sofloCard').hidden = !matches;
+      document.getElementById('noResults').hidden = matches;
+    });
+  </script>
 </body>
 </html>
