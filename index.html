@@ -165,7 +165,7 @@
       <label for="panicEnabled">Show Panic Button</label>
       <input id="panicEnabled" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
       <label for="panicDestination">Panic Button destination</label>
-      <input id="panicDestination" type="url" inputmode="url" placeholder="https://classroom.google.com/">
+      <input id="panicDestination" type="text" inputmode="url" placeholder="youtube.com">
       <div class="settings-actions"><button type="button" onclick="resetPanicLabel()">Reset to Panic Button</button><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
       <p class="settings-status" id="settingsStatus" role="status"></p>
     </div>
@@ -207,9 +207,14 @@
       const labelField = document.getElementById('panicLabel');
       const nextLabel = labelField.value.trim();
       if (!nextLabel) { document.getElementById('settingsStatus').textContent = 'Enter a name for the button.'; return false; }
+      let destinationText = field.value.trim();
+      if (!destinationText) { document.getElementById('settingsStatus').textContent = 'Enter a website address.'; return false; }
+      if (/^http:\/\//i.test(destinationText)) destinationText = destinationText.replace(/^http:\/\//i, 'https://');
+      else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(destinationText)) destinationText = 'https://' + destinationText.replace(/^\/\//, '');
       let parsed;
-      try { parsed = new URL(field.value.trim()); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid full URL beginning with https://'; return; }
-      if (parsed.protocol !== 'https:') { document.getElementById('settingsStatus').textContent = 'For safety, the destination must use https://'; return; }
+      try { parsed = new URL(destinationText); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
+      if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
+      field.value = parsed.href;
       try {
         const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked}) });
         if (!response.ok) throw new Error('Save failed');
