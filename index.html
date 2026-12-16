@@ -160,7 +160,7 @@
       <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
       <label for="panicDestination">Panic Button destination</label>
       <input id="panicDestination" type="url" inputmode="url" placeholder="https://classroom.google.com/">
-      <div class="settings-actions"><button type="button" onclick="saveSettings()">Save</button><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
+      <div class="settings-actions"><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
       <p class="settings-status" id="settingsStatus" role="status"></p>
     </div>
   </div>
@@ -182,7 +182,10 @@
       document.getElementById('settingsStatus').textContent = '';
       document.getElementById('settingsBackdrop').classList.add('open');
     }
-    function closeSettings() { document.getElementById('settingsBackdrop').classList.remove('open'); }
+    async function closeSettings() {
+      const saved = await saveSettings();
+      if (saved) document.getElementById('settingsBackdrop').classList.remove('open');
+    }
     async function saveSettings() {
       const field = document.getElementById('panicDestination');
       let parsed;
@@ -192,8 +195,9 @@
         const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href}) });
         if (!response.ok) throw new Error('Save failed');
         panicDestination = parsed.href;
-        document.getElementById('settingsStatus').textContent = 'Saved! The Panic Button will use this destination.';
-      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; }
+        document.getElementById('settingsStatus').textContent = 'Saved!';
+        return true;
+      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; return false; }
     }
     async function resetSettings() {
       document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
