@@ -14,7 +14,7 @@
     .panic-bar { position: sticky; top: 0; z-index: 1001; height: 78px; display: flex; align-items: center; justify-content: center; background: #000; border-bottom: 1px solid #292929; }
     .panic-bar .player-actions { display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); align-items: center; gap: 8px; margin: 0; }
     .panic-bar.fullscreen-controls .player-actions { display: flex; }
-    body.panic-disabled .panic-bar, body.game-is-expanded .panic-bar { display:none; }
+    body.panic-disabled .panic-bar, body.game-is-expanded.hide-panic-on-fullscreen .panic-bar { display:none; }
     .panic-button, .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
     .panic-button:hover, .outline-button:hover { background: #fff; color: #050505; }
     .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
@@ -164,6 +164,8 @@
       <input id="panicLabel" type="text" maxlength="30" placeholder="Panic Button">
       <label for="panicEnabled">Show Panic Button</label>
       <input id="panicEnabled" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
+      <label for="hidePanicOnFullscreen">Hide Panic Button while playing full screen</label>
+      <input id="hidePanicOnFullscreen" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
       <label for="panicDestination">Panic Button destination</label>
       <input id="panicDestination" type="text" inputmode="url" placeholder="youtube.com">
       <div class="settings-actions"><button type="button" onclick="resetPanicLabel()">Reset to Panic Button</button><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
@@ -177,6 +179,7 @@
     let panicDestination = DEFAULT_PANIC_DESTINATION;
     let panicLabel = DEFAULT_PANIC_LABEL;
     let panicEnabled = true;
+    let hidePanicOnFullscreen = true;
     async function loadSettings() {
       try {
         const response = await fetch('/api/settings');
@@ -185,9 +188,12 @@
         if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
         if (typeof data.buttonLabel === 'string' && data.buttonLabel.trim()) panicLabel = data.buttonLabel.trim();
         if (typeof data.panicEnabled === 'boolean') panicEnabled = data.panicEnabled;
+        if (typeof data.hidePanicOnFullscreen === 'boolean') hidePanicOnFullscreen = data.hidePanicOnFullscreen;
+        document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
         document.getElementById('panicButton').textContent = panicLabel;
         document.getElementById('panicEnabled').checked = panicEnabled;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
+      document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
       } catch (error) { console.warn('Using default panic destination:', error); }
     }
     function panicRedirect() { window.location.assign(panicDestination || DEFAULT_PANIC_DESTINATION); }
@@ -195,6 +201,7 @@
       document.getElementById('panicDestination').value = panicDestination;
       document.getElementById('panicLabel').value = panicLabel;
       document.getElementById('panicEnabled').checked = panicEnabled;
+      document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
       document.getElementById('settingsStatus').textContent = '';
       document.getElementById('settingsBackdrop').classList.add('open');
     }
@@ -216,13 +223,16 @@
       if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
       field.value = parsed.href;
       try {
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked}) });
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked}) });
         if (!response.ok) throw new Error('Save failed');
         panicDestination = parsed.href;
         panicLabel = nextLabel;
         panicEnabled = document.getElementById('panicEnabled').checked;
+        hidePanicOnFullscreen = document.getElementById('hidePanicOnFullscreen').checked;
+        document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
         document.getElementById('panicButton').textContent = panicLabel;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
+      document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
         document.getElementById('settingsStatus').textContent = 'Saved!';
         return true;
       } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; return false; }
