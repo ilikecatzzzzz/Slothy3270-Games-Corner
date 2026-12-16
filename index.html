@@ -165,6 +165,7 @@
       <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
       <label for="panicLabel">Panic Button name</label>
       <input id="panicLabel" type="text" maxlength="30" placeholder="Panic Button">
+      <div class="settings-actions" style="margin-top:8px"><button type="button" onclick="resetPanicLabel()">Reset to Panic Button</button></div>
       <label for="panicEnabled">Show Panic Button</label>
       <input id="panicEnabled" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
       <label for="hidePanicOnFullscreen">Hide Panic Button while playing full screen</label>
@@ -178,7 +179,7 @@
       </div>
       <label for="panicDestination">Panic Button destination</label>
       <input id="panicDestination" type="text" inputmode="url" placeholder="youtube.com">
-      <div class="settings-actions"><button type="button" onclick="resetPanicLabel()">Reset to Panic Button</button><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
+      <div class="settings-actions"><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
       <p class="settings-status" id="settingsStatus" role="status"></p>
     </div>
   </div>
