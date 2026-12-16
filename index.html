@@ -77,7 +77,7 @@
 </head>
 <body>
   <div class="panic-bar" id="panicBar">
-    <button class="panic-button" type="button" onclick="panicRedirect()">Panic Button</button>
+    <button class="panic-button" id="panicButton" type="button" onclick="panicRedirect()">Panic Button</button>
     <div class="player-actions" id="fullscreenActions">
       <button class="icon-button" type="button" onclick="toggleGameExpanded()" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
@@ -158,6 +158,8 @@
     <div class="settings-dialog">
       <h2 id="settingsTitle">Settings</h2>
       <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
+      <label for="panicLabel">Panic Button name</label>
+      <input id="panicLabel" type="text" maxlength="30" placeholder="Panic Button">
       <label for="panicDestination">Panic Button destination</label>
       <input id="panicDestination" type="url" inputmode="url" placeholder="https://classroom.google.com/">
       <div class="settings-actions"><button type="button" onclick="resetSettings()">Reset to Google Classroom</button><button type="button" onclick="closeSettings()">Close</button></div>
@@ -167,18 +169,23 @@
   <footer>Slothy3270's Games Corner</footer>
   <script>
     const DEFAULT_PANIC_DESTINATION = 'https://classroom.google.com/';
+    const DEFAULT_PANIC_LABEL = 'Panic Button';
     let panicDestination = DEFAULT_PANIC_DESTINATION;
+    let panicLabel = DEFAULT_PANIC_LABEL;
     async function loadSettings() {
       try {
         const response = await fetch('/api/settings');
         if (!response.ok) throw new Error('Settings could not load');
         const data = await response.json();
         if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
+        if (typeof data.buttonLabel === 'string' && data.buttonLabel.trim()) panicLabel = data.buttonLabel.trim();
+        document.getElementById('panicButton').textContent = panicLabel;
       } catch (error) { console.warn('Using default panic destination:', error); }
     }
     function panicRedirect() { window.location.assign(panicDestination || DEFAULT_PANIC_DESTINATION); }
     function openSettings() {
       document.getElementById('panicDestination').value = panicDestination;
+      document.getElementById('panicLabel').value = panicLabel;
       document.getElementById('settingsStatus').textContent = '';
       document.getElementById('settingsBackdrop').classList.add('open');
     }
@@ -188,13 +195,18 @@
     }
     async function saveSettings() {
       const field = document.getElementById('panicDestination');
+      const labelField = document.getElementById('panicLabel');
+      const nextLabel = labelField.value.trim();
+      if (!nextLabel) { document.getElementById('settingsStatus').textContent = 'Enter a name for the button.'; return false; }
       let parsed;
       try { parsed = new URL(field.value.trim()); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid full URL beginning with https://'; return; }
       if (parsed.protocol !== 'https:') { document.getElementById('settingsStatus').textContent = 'For safety, the destination must use https://'; return; }
       try {
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href}) });
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel}) });
         if (!response.ok) throw new Error('Save failed');
         panicDestination = parsed.href;
+        panicLabel = nextLabel;
+        document.getElementById('panicButton').textContent = panicLabel;
         document.getElementById('settingsStatus').textContent = 'Saved!';
         return true;
       } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; return false; }
