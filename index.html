@@ -39,6 +39,7 @@
     #player.game-expanded iframe { position: absolute; top: 62px; right: 10px; bottom: 10px; left: 10px; display: block; width: calc(100% - 20px); height: calc(100% - 72px) !important; min-height: 0 !important; max-height: none; }
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #player.game-expanded .muted { display: none; }
+    #player.game-expanded .player-actions { display: none; }
     .player-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 42px; padding: 0; border: 1px solid #777; background: #080808; color: #fff; cursor: pointer; }
     .player-actions .icon-button:hover { background: #fff; color: #050505; }
     .player-actions .icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
@@ -97,6 +98,11 @@
           <p class="muted">Click Play Game to open SoFlo below. To play directly on SoFlo Games instead, click “Play at SoFloGames.com”.</p>
           <button class="outline-button" type="button" onclick="showGame()">Play Game</button>
           <div id="player">
+            <div class="player-actions" id="inlinePlayerActions">
+              <button class="icon-button" type="button" onclick="toggleGameExpanded()" id="enterGameFullscreenButton" aria-label="Full screen" title="Full screen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+              </button>
+            </div>
             <p class="muted">When SoFlo opens, click “Play at SoFloGames.com” — the game will still load here.</p>
             <iframe title="SoFlo Games" src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
