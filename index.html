@@ -33,8 +33,8 @@
     .muted { color: #aaa; line-height: 1.6; }
     .game-card .outline-button { margin-top: 10px; min-height: 46px; }
     #player { display: none; margin-top: 22px; }
-    #player.game-expanded { position: fixed; z-index: 1000; top: 78px; right: 0; bottom: 0; left: 0; height: calc(100vh - 78px); display: flex; flex-direction: column; margin: 0; padding: 12px; overflow: auto; background: #050505; }
-    #player.game-expanded iframe { display: block; flex: 1 1 auto; width: 100%; height: calc(100vh - 190px); min-height: 300px; }
+    #player.game-expanded { position: fixed; z-index: 1000; top: 78px; right: 0; bottom: 0; left: 0; height: calc(100vh - 78px); display: flex !important; flex-direction: column; margin: 0; padding: 12px; overflow: auto; background: #050505; }
+    #player.game-expanded iframe { display: block; flex: 0 0 auto; width: 100%; height: calc(100vh - 190px) !important; min-height: calc(100vh - 190px) !important; }
     .player-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .player-actions .outline-button { min-height: 40px; padding: 0 20px; letter-spacing: 2px; }
     iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #333; background: #000; }
