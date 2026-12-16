@@ -57,6 +57,8 @@
     #player.game-expanded.soflo-expanded { top:78px; height:calc(100dvh - 78px); }
     #player.game-expanded iframe, #run3Player.game-expanded iframe { position:absolute; inset:0; display:block; width:100%; height:100% !important; min-height:0 !important; max-height:none; border:0; }
     #player.game-expanded .player-actions, #run3Player.game-expanded .player-actions { display:flex; position:absolute; z-index:1002; top:10px; right:10px; margin:0; }
+    /* In expanded SoFlo mode, use the controls in the top panic bar only. */
+    #player.game-expanded #inlinePlayerActions { display:none !important; }
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #player.game-expanded .muted, #run3Player.game-expanded .muted { display: none; }
     
