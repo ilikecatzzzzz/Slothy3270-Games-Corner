@@ -1,0 +1,46 @@
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders }
+  });
+}
+
+function getVisitorId(request) {
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\\s*)slothy_visitor=([a-f0-9-]{36})(?:;|$)/i);
+  return match ? match[1] : null;
+}
+
+function cookieHeader(id) {
+  return `slothy_visitor=${id}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`;
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  if (!env.SETTINGS) return json({ error: "Settings storage is not configured." }, 503);
+
+  let visitorId = getVisitorId(request);
+  const newVisitor = !visitorId;
+  if (!visitorId) visitorId = crypto.randomUUID();
+  const headers = newVisitor ? { "Set-Cookie": cookieHeader(visitorId) } : {};
+
+  if (request.method === "GET") {
+    const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
+    return json({ redirectUrl: saved?.redirectUrl || "https://classroom.google.com/" }, 200, headers);
+  }
+
+  if (request.method === "PUT") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400, headers); }
+    if (typeof body.redirectUrl !== "string" || body.redirectUrl.length > 500) {
+      return json({ error: "Invalid destination." }, 400, headers);
+    }
+    let destination;
+    try { destination = new URL(body.redirectUrl); } catch { return json({ error: "Enter a valid URL." }, 400, headers); }
+    if (destination.protocol !== "https:") return json({ error: "Only HTTPS destinations are allowed." }, 400, headers);
+    await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href }));
+    return json({ ok: true, redirectUrl: destination.href }, 200, headers);
+  }
+
+  return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "GET, PUT" });
+}
