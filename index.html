@@ -36,11 +36,11 @@
     .muted { color: #aaa; line-height: 1.6; }
     .game-card .outline-button { margin-top: 10px; min-height: 46px; }
     #player { display: none; margin-top: 22px; }
-    #player.game-expanded { position: fixed; z-index: 1000; top: 78px; right: 0; bottom: 0; left: 0; height: auto; display: block !important; margin: 0; padding: 0; overflow: hidden; background: #050505; }
-    #player.game-expanded iframe { position: absolute; top: 62px; right: 10px; bottom: 10px; left: 10px; display: block; width: calc(100% - 20px); height: calc(100% - 72px) !important; min-height: 0 !important; max-height: none; }
+    #player.game-expanded, #run3Player.game-expanded { position: fixed; z-index: 1000; top: 78px; right: 0; bottom: 0; left: 0; height: auto; display: block !important; margin: 0; padding: 0; overflow: hidden; background: #050505; }
+    #player.game-expanded iframe, #run3Player.game-expanded iframe { position: absolute; top: 62px; right: 10px; bottom: 10px; left: 10px; display: block; width: calc(100% - 20px); height: calc(100% - 72px) !important; min-height: 0 !important; max-height: none; }
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    #player.game-expanded .muted { display: none; }
-    #player.game-expanded .player-actions { display: none; }
+    #player.game-expanded .muted, #run3Player.game-expanded .muted { display: none; }
+    #player.game-expanded .player-actions, #run3Player.game-expanded .player-actions { display: none; }
     .player-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 42px; padding: 0; border: 1px solid #777; background: #080808; color: #fff; cursor: pointer; }
     .player-actions .icon-button:hover { background: #fff; color: #050505; }
     .player-actions .icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
@@ -111,6 +111,22 @@
             <iframe title="SoFlo Games" src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
         </article>
+        <article class="game-card" id="run3Card" style="margin-top:20px">
+          <h2>Run 3</h2>
+          <p class="muted">Run through space tunnels, jump gaps, and rotate the tunnel to change gravity.</p>
+          <button class="outline-button" type="button" onclick="showGame('run3Player')">Play Game</button>
+          <div id="run3Player" style="display:none;margin-top:22px">
+            <div class="player-actions">
+              <button class="icon-button" type="button" onclick="toggleGameExpanded()" aria-label="Full screen" title="Full screen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+              </button>
+              <button class="icon-button" type="button" onclick="hideGame()" aria-label="Close game" title="Close game">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <iframe title="Run 3" src="https://www.coolmathgames.com/0-run-3" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </article>
         <p id="noResults" class="muted" hidden>No games match that search.</p>
       </div>
     </section>
@@ -127,16 +143,20 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.tab)));
-    function showGame() { document.getElementById('player').style.display = 'block'; }
+    let activePlayerId = 'player';
+    function showGame(playerId = 'player') {
+      activePlayerId = playerId;
+      document.getElementById(playerId).style.display = 'block';
+    }
     function toggleGameExpanded() {
-      const player = document.getElementById('player');
+      const player = document.getElementById(activePlayerId);
       const expanded = player.classList.toggle('game-expanded');
       document.getElementById('panicBar').classList.toggle('fullscreen-controls', expanded);
       document.getElementById('expandGameButton').setAttribute('aria-label', expanded ? 'Exit full screen' : 'Full screen');
       document.getElementById('expandGameButton').setAttribute('title', expanded ? 'Exit full screen' : 'Full screen');
     }
     function hideGame() {
-      const player = document.getElementById('player');
+      const player = document.getElementById(activePlayerId);
       player.classList.remove('game-expanded');
       document.getElementById('panicBar').classList.remove('fullscreen-controls');
       document.getElementById('expandGameButton').setAttribute('aria-label', 'Full screen');
@@ -146,9 +166,11 @@
     document.getElementById('gameSearch').addEventListener('input', event => {
       const query = event.target.value.trim().toLowerCase();
       if (query) showTab('games');
-      const matches = 'soflo wheelie life'.includes(query);
-      document.getElementById('sofloCard').hidden = !matches;
-      document.getElementById('noResults').hidden = matches;
+      const sofloMatches = 'soflo wheelie life'.includes(query);
+      const run3Matches = 'run 3 run3'.includes(query);
+      document.getElementById('sofloCard').hidden = !sofloMatches;
+      document.getElementById('run3Card').hidden = !run3Matches;
+      document.getElementById('noResults').hidden = sofloMatches || run3Matches;
     });
   </script>
 </body>
