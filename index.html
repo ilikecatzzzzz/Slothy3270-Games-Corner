@@ -8,152 +8,35 @@
   <style>
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #050505;
-      color: #f5f5f5;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+    body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
-    .panic-bar {
-      height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #000;
-      border-bottom: 1px solid #292929;
-    }
-    .panic-button, .outline-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 46px;
-      padding: 0 42px;
-      border: 2px solid #f2f2f2;
-      border-radius: 0;
-      background: transparent;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background .18s ease, color .18s ease;
-    }
-    .panic-button:hover, .outline-button:hover {
-      background: #fff;
-      color: #050505;
-    }
-    .site-nav {
-      min-height: 66px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 24px;
-      padding: 12px 22px;
-      background: #000;
-      border-bottom: 1px solid #292929;
-    }
-    .brand {
-      color: #f3f3f3;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
+    .panic-bar { height: 78px; display: flex; align-items: center; justify-content: center; background: #000; border-bottom: 1px solid #292929; }
+    .panic-button, .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
+    .panic-button:hover, .outline-button:hover { background: #fff; color: #050505; }
+    .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
+    .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
-    .nav-links button {
-      padding: 5px 0;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: #aaa;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    .nav-links button:hover, .nav-links button.active {
-      color: #fff;
-      border-bottom-color: #fff;
-    }
+    .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
+    .nav-links button:hover, .nav-links button.active { color: #fff; border-bottom-color: #fff; }
     .search-wrap { display: flex; justify-content: flex-end; }
-    #gameSearch {
-      width: min(100%, 220px);
-      height: 25px;
-      padding: 2px 5px;
-      border: 1px solid #444;
-      border-radius: 0;
-      outline: none;
-      background: #080808;
-      color: white;
-      font-size: 14px;
-    }
+    #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .hero {
-      min-height: 610px;
-      padding: 90px 22px 100px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%);
-    }
-    .hero h1 {
-      max-width: 1000px;
-      margin: 0 0 12px;
-      color: #f7f7f7;
-      font-size: clamp(38px, 6vw, 70px);
-      line-height: 1.13;
-      font-weight: 700;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      text-shadow: 0 0 22px rgba(255,255,255,.12);
-    }
+    .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
+    .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
     .hero .outline-button { min-height: 61px; padding: 0 54px; font-size: 14px; }
-    .content-area {
-      width: min(1050px, 92%);
-      margin: 0 auto;
-      padding: 55px 0 85px;
-    }
-    .section-title {
-      margin: 0 0 25px;
-      font-size: 30px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-    .game-card {
-      padding: 25px;
-      border: 1px solid #343434;
-      background: #0c0c0c;
-    }
+    .content-area { width: min(1050px, 92%); margin: 0 auto; padding: 55px 0 85px; }
+    .section-title { margin: 0 0 25px; font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
+    .game-card { padding: 25px; border: 1px solid #343434; background: #0c0c0c; }
     .game-card h2 { margin: 0 0 9px; font-size: 23px; }
     .muted { color: #aaa; line-height: 1.6; }
     .game-card .outline-button { margin-top: 10px; min-height: 46px; }
     #player { display: none; margin-top: 22px; }
     .player-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .player-actions .outline-button { min-height: 40px; padding: 0 20px; letter-spacing: 2px; }
-    iframe {
-      display: block;
-      width: 100%;
-      height: min(72vh, 760px);
-      min-height: 420px;
-      border: 1px solid #333;
-      background: #000;
-    }
-    footer {
-      padding: 28px 18px;
-      border-top: 1px solid #292929;
-      color: #777;
-      text-align: center;
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
+    iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #333; background: #000; }
+    footer { padding: 28px 18px; border-top: 1px solid #292929; color: #777; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
     @media (max-width: 760px) {
       .site-nav { grid-template-columns: 1fr; justify-items: center; gap: 13px; padding: 16px 12px; }
       .brand { white-space: normal; text-align: center; font-size: 13px; }
@@ -173,9 +56,8 @@
 </head>
 <body>
   <div class="panic-bar">
-    <button class="panic-button" type="button" onclick="window.open('https://classroom.google.com/','_blank','noopener')">Panic Button</button>
+    <button class="panic-button" type="button" onclick="window.location.replace('https://classroom.google.com/')">Panic Button</button>
   </div>
-
   <nav class="site-nav" aria-label="Main navigation">
     <div class="brand">✧ Slothy3270's Games Corner</div>
     <div class="nav-links">
@@ -183,11 +65,8 @@
       <button type="button" data-tab="games">Games</button>
       <button type="button" data-tab="about">About</button>
     </div>
-    <div class="search-wrap">
-      <input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games">
-    </div>
+    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
   </nav>
-
   <main>
     <section id="home" class="panel active">
       <div class="hero">
@@ -195,7 +74,6 @@
         <button class="outline-button" type="button" onclick="showTab('games')">Explore Games</button>
       </div>
     </section>
-
     <section id="games" class="panel">
       <div class="content-area">
         <h1 class="section-title">Games</h1>
@@ -214,17 +92,11 @@
         <p id="noResults" class="muted" hidden>No games match that search.</p>
       </div>
     </section>
-
     <section id="about" class="panel">
-      <div class="content-area">
-        <h1 class="section-title">About</h1>
-        <p class="muted">Welcome to Slothy3270's Games Corner.</p>
-      </div>
+      <div class="content-area"><h1 class="section-title">About</h1><p class="muted">Welcome to Slothy3270's Games Corner.</p></div>
     </section>
   </main>
-
   <footer>Slothy3270's Games Corner</footer>
-
   <script>
     function showTab(tabName) {
       document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
@@ -232,18 +104,9 @@
       document.getElementById(tabName).classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    document.querySelectorAll('[data-tab]').forEach(button => {
-      button.addEventListener('click', () => showTab(button.dataset.tab));
-    });
-
-    function showGame() {
-      document.getElementById('player').style.display = 'block';
-    }
-    function hideGame() {
-      document.getElementById('player').style.display = 'none';
-    }
-
+    document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.tab)));
+    function showGame() { document.getElementById('player').style.display = 'block'; }
+    function hideGame() { document.getElementById('player').style.display = 'none'; }
     document.getElementById('gameSearch').addEventListener('input', event => {
       const query = event.target.value.trim().toLowerCase();
       if (query) showTab('games');
