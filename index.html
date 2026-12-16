@@ -1,10 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>NOVA Games</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slothy3270 Games Corner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080b12;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+    }
+    header { padding: 28px 20px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); }
+    main { width: min(1000px, 92%); margin: 18px auto 50px; }
+    .game-card {
+      background: #121a27;
+      border: 1px solid #29364a;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .game-card h2 { margin: 0 0 8px; }
+    .game-card p { color: #b8c2d1; }
+    button, .open-link {
+      display: inline-block;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      background: #e9eef8;
+      color: #101722;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #player { display: none; margin-top: 20px; }
+    iframe {
+      display: block;
+      width: 100%;
+      height: min(70vh, 650px);
+      border: 0;
+      border-radius: 12px;
+      background: #000;
+    }
+    .player-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  </style>
 </head>
-<body style="background:#03040b;color:white;font-family:Arial;text-align:center;padding:50px">
-  <h1>NOVA GAMES</h1>
-  <p>Game hosting is ready to be set up.</p>
+<body>
+  <header>
+    <h1>Slothy3270 Games Corner</h1>
+    <p>Pick a game and play.</p>
+  </header>
+  <main>
+    <section class="game-card">
+      <h2>SoFlo Wheelie Life</h2>
+      <p>Open the game below to play.</p>
+      <button type="button" onclick="showGame()">Play Game</button>
+      <div id="player">
+        <div class="player-actions">
+          <button type="button" onclick="hideGame()">Close Game</button>
+          <a class="open-link" href="https://soflowheelielife.io/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+        </div>
+        <iframe title="SoFlo Wheelie Life" src="https://soflowheelielife.io/" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </section>
+  </main>
+  <script>
+    function showGame() { document.getElementById('player').style.display = 'block'; }
+    function hideGame() { document.getElementById('player').style.display = 'none'; }
+  </script>
 </body>
 </html>
