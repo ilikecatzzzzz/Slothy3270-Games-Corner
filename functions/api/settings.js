@@ -26,7 +26,7 @@ export async function onRequest(context) {
 
   if (request.method === "GET") {
     const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
-    return json({ redirectUrl: saved?.redirectUrl || "https://classroom.google.com/", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false }, 200, headers);
+    return json({ redirectUrl: saved?.redirectUrl || "https://classroom.google.com/", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen !== false }, 200, headers);
   }
 
   if (request.method === "PUT") {
@@ -37,12 +37,13 @@ export async function onRequest(context) {
     }
     const buttonLabel = typeof body.buttonLabel === "string" ? body.buttonLabel.trim() : "Panic Button";
     const panicEnabled = body.panicEnabled !== false;
+    const hidePanicOnFullscreen = body.hidePanicOnFullscreen !== false;
     if (!buttonLabel || buttonLabel.length > 30) return json({ error: "Button name must be 1–30 characters." }, 400, headers);
     let destination;
     try { destination = new URL(body.redirectUrl); } catch { return json({ error: "Enter a valid URL." }, 400, headers); }
     if (destination.protocol !== "https:") return json({ error: "Only HTTPS destinations are allowed." }, 400, headers);
-    await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled }));
-    return json({ ok: true, redirectUrl: destination.href, buttonLabel, panicEnabled }, 200, headers);
+    await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen }));
+    return json({ ok: true, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen }, 200, headers);
   }
 
   return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "GET, PUT" });
