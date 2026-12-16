@@ -137,7 +137,7 @@
               </button>
             </div>
             <p class="muted">When SoFlo opens, click “Play at SoFloGames.com” — the game will still load here.</p>
-            <iframe title="SoFlo Games" src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <iframe title="SoFlo Games" src="https://soflogames.com/" data-game-src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
         </article>
         <article class="game-card" id="run3Card" style="margin-top:20px">
@@ -155,6 +155,7 @@
             </div>
             <iframe
               src="https://run3.org"
+              data-game-src="https://run3.org"
               title="Run 3 Game"
               width="800"
               height="600"
@@ -340,7 +341,12 @@
     let activePlayerId = 'player';
     function showGame(playerId = 'player') {
       activePlayerId = playerId;
-      document.getElementById(playerId).style.display = 'block';
+      const player = document.getElementById(playerId);
+      const frame = player.querySelector('iframe');
+      if (frame && frame.getAttribute('src') === 'about:blank') {
+        frame.setAttribute('src', frame.dataset.gameSrc);
+      }
+      player.style.display = 'block';
     }
     function toggleGameExpanded() {
       const player = document.getElementById(activePlayerId);
@@ -358,6 +364,8 @@
       document.body.classList.remove('game-is-expanded');
       document.getElementById('expandGameButton').setAttribute('aria-label', 'Full screen');
       document.getElementById('expandGameButton').setAttribute('title', 'Full screen');
+      const frame = player.querySelector('iframe');
+      if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
     }
     document.getElementById('gameSearch').addEventListener('input', event => {
