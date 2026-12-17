@@ -213,10 +213,15 @@
     let recordingKeybind = false;
     function panicRedirect() {
       const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // This runs from a real button/keyboard activation; request navigation of the containing Google Sites tab.
+      // Called directly from the visitor's click/keyboard activation so the browser can authorize top-level navigation.
       try { window.top.location.assign(destination); }
       catch (error) { window.location.assign(destination); }
     }
+    // Explicitly route the visible Panic Button through the same-tab navigation function.
+    document.getElementById('panicButton').addEventListener('click', event => {
+      event.preventDefault();
+      panicRedirect();
+    });
     async function getSettingsVisitorId() {
       const key = 'slothy_settings_visitor';
       const windowNamePrefix = 'slothy-settings-visitor:';
@@ -327,6 +332,7 @@
         panicKeybindEnabled = document.getElementById('panicKeybindEnabled').checked;
         document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
         document.getElementById('panicButton').textContent = panicLabel;
+        document.getElementById('panicButton').href = panicDestination;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
       document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
         document.getElementById('settingsStatus').textContent = 'Saved!';
