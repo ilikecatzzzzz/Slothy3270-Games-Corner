@@ -11,8 +11,8 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
-    .panic-bar { position: sticky; top: 0; z-index: 1001; height: 78px; display: flex; align-items: center; justify-content: center; background: #000; border-bottom: 1px solid #292929; }
-    .panic-bar .player-actions { display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); align-items: center; gap: 8px; margin: 0; }
+    .panic-bar { position: sticky; top: 0; z-index: 1001; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 10px; background: #000; border-bottom: 1px solid #292929; }
+    .panic-bar .player-actions { display: none; position: static; transform: none; align-items: center; justify-content: flex-end; flex: 0 0 auto; gap: 6px; margin: 0; }
     .panic-bar.fullscreen-controls .player-actions { display: flex; }
     body.panic-disabled .panic-bar, body.game-is-expanded.hide-panic-on-fullscreen .panic-bar { display:none; }
     .panic-button, .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
@@ -65,12 +65,16 @@
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #player.game-expanded .muted, #run3Player.game-expanded .muted { display: none; }
     
-    .player-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 42px; padding: 0; border: 1px solid #777; background: #080808; color: #fff; cursor: pointer; }
+    .player-actions .icon-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid #777; background: #080808; color: #fff; cursor: pointer; }
     .player-actions .icon-button:hover { background: #fff; color: #050505; }
     .player-actions .icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
     iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #333; background: #000; }
     footer { padding: 28px 18px; border-top: 1px solid #292929; color: #777; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
     @media (max-width: 760px) {
+      .panic-bar { min-height: 54px; justify-content: space-between; padding: 6px 8px; }
+      .panic-button { min-height: 38px; max-width: calc(100% - 96px); padding: 0 10px; font-size: 11px; letter-spacing: 1px; }
+      .panic-bar.fullscreen-controls .player-actions { display: flex; }
+      .panic-bar .player-actions .icon-button { flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; }
       .site-nav { grid-template-columns: 1fr; justify-items: center; gap: 13px; padding: 16px 12px; }
       .brand { white-space: normal; text-align: center; font-size: 13px; }
       .search-wrap { width: 100%; justify-content: center; }
@@ -80,6 +84,10 @@
       .hero .outline-button { min-height: 54px; padding: 0 30px; }
     }
     @media (max-width: 420px) {
+      .panic-bar { gap: 5px; padding-left: 6px; padding-right: 6px; }
+      .panic-button { max-width: calc(100% - 86px); padding: 0 7px; font-size: 10px; letter-spacing: .7px; }
+      .panic-bar .player-actions { gap: 4px; }
+      .panic-bar .player-actions .icon-button { flex-basis: 34px; width: 34px; height: 34px; min-height: 34px; }
       .nav-links { gap: 18px; }
       .nav-links button { font-size: 15px; }
       .hero h1 { font-size: 36px; }
@@ -242,11 +250,13 @@
     }
     function panicRedirect() {
       const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // Replace the current top-level page rather than opening another tab.
+      // This runs directly from the user's click, allowing a permitted top-frame navigation.
       try {
-        window.top.location.replace(destination);
+        window.top.location.href = destination;
       } catch (error) {
-        window.location.replace(destination);
+        // If the embed sandbox blocks top navigation, try the browser's top target.
+        try { window.open(destination, '_top'); }
+        catch (fallbackError) { window.location.href = destination; }
       }
     }
     function openSettings() {
@@ -369,22 +379,45 @@
       }
       player.style.display = 'block';
     }
-    function toggleGameExpanded() {
-      const player = document.getElementById(activePlayerId);
-      if (activePlayerId === 'player') player.classList.toggle('soflo-expanded', !player.classList.contains('game-expanded'));
-      const expanded = player.classList.toggle('game-expanded');
+    function setGameExpanded(player, expanded) {
+      player.classList.toggle('game-expanded', expanded);
+      player.classList.toggle('soflo-expanded', activePlayerId === 'player' && expanded);
       document.getElementById('panicBar').classList.toggle('fullscreen-controls', expanded);
       document.body.classList.toggle('game-is-expanded', expanded);
-      document.getElementById('expandGameButton').setAttribute('aria-label', expanded ? 'Exit full screen' : 'Full screen');
-      document.getElementById('expandGameButton').setAttribute('title', expanded ? 'Exit full screen' : 'Full screen');
+      const button = document.getElementById('expandGameButton');
+      button.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Full screen');
+      button.setAttribute('title', expanded ? 'Exit full screen' : 'Full screen');
     }
+    async function toggleGameExpanded() {
+      const player = document.getElementById(activePlayerId);
+      const expanded = !player.classList.contains('game-expanded');
+      if (!expanded) {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { await document.exitFullscreen(); } catch (error) {}
+        }
+        setGameExpanded(player, false);
+        return;
+      }
+      setGameExpanded(player, true);
+      // Use real browser fullscreen when the Google Sites embed permits it.
+      // The CSS expanded view remains as a fallback on browsers that deny it.
+      if (player.requestFullscreen) {
+        try { await player.requestFullscreen({ navigationUI: 'hide' }); }
+        catch (error) { console.warn('Native fullscreen unavailable in this embed; using expanded view.', error); }
+      }
+    }
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('game-is-expanded')) {
+        const player = document.getElementById(activePlayerId);
+        setGameExpanded(player, false);
+      }
+    });
     function hideGame() {
       const player = document.getElementById(activePlayerId);
-      player.classList.remove('game-expanded', 'soflo-expanded');
-      document.getElementById('panicBar').classList.remove('fullscreen-controls');
-      document.body.classList.remove('game-is-expanded');
-      document.getElementById('expandGameButton').setAttribute('aria-label', 'Full screen');
-      document.getElementById('expandGameButton').setAttribute('title', 'Full screen');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setGameExpanded(player, false);
       const frame = player.querySelector('iframe');
       if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
