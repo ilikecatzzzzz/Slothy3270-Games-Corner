@@ -225,8 +225,14 @@
     }
     function panicRedirect() {
       const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // In Google Sites, the game portal is inside an iframe. Navigate the
-      // containing page so Classroom does not load inside the embedded frame.
+      // Open the selected destination from the user's click, then try to close
+      // this tab. Safari may refuse to close tabs it did not open itself.
+      const destinationTab = window.open(destination, '_blank');
+      if (destinationTab) {
+        try { window.close(); } catch (error) { /* Browser may block tab closing. */ }
+        return;
+      }
+      // If the browser blocks a new tab, fall back to navigating this page.
       try {
         window.top.location.assign(destination);
       } catch (error) {
