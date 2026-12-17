@@ -209,8 +209,6 @@
   <script>
     const DEFAULT_PANIC_DESTINATION = 'https://classroom.google.com/';
     const DEFAULT_PANIC_LABEL = 'Panic Button';
-    let panicDestination = DEFAULT_PANIC_DESTINATION;
-    let panicLabel = DEFAULT_PANIC_LABEL;
     let panicEnabled = true;
     let hidePanicOnFullscreen = false;
     let panicKeybindEnabled = false;
@@ -340,21 +338,6 @@
         return false;
       }
     }
-    function resetPanicLabel() {
-      document.getElementById('panicLabel').value = DEFAULT_PANIC_LABEL;
-    }
-    async function resetSettings() {
-      try {
-        const settingsVisitorId = await settingsVisitorIdPromise;
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
-        if (!response.ok) throw new Error('Reset failed');
-        panicDestination = DEFAULT_PANIC_DESTINATION;
-        panicLabel = DEFAULT_PANIC_LABEL;
-        document.getElementById('panicButton').textContent = DEFAULT_PANIC_LABEL;
-        document.getElementById('panicButton').href = '#panic-site';
-        document.getElementById('settingsStatus').textContent = 'Settings reset.';
-      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not reset right now. Please try again.'; }
-    }
     function formatKeybind(combo) {
       return combo.split("+").map(part => ({Control:"Ctrl",Meta:"Command",Alt:"Alt",Shift:"Shift"}[part] || part.toUpperCase())).join(" + ");
     }
@@ -478,9 +461,7 @@
         case 'backdrop-close':
           if (event.target === control) closeSettings();
           break;
-        case 'reset-panic-label': resetPanicLabel(); break;
         case 'record-keybind': startKeybindRecording(); break;
-        case 'reset-settings': resetSettings(); break;
         case 'close-settings': closeSettings(); break;
       }
     });
