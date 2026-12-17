@@ -53,11 +53,7 @@
     .game-card .outline-button { margin-top: 10px; min-height: 46px; }
     #player { display: none; margin-top: 22px; }
     #player.game-expanded, #run3Player.game-expanded { position: fixed; z-index: 1000; inset: 0; width:100vw; height:100dvh; display: block !important; margin: 0; padding: 0; overflow: hidden; background: #050505; }
-    /* SoFlo's game needs space below the site's fixed top controls so its own HUD stays visible. */
-    #player.game-expanded.soflo-expanded { top:78px; height:calc(100dvh - 78px); }
-    /* If the panic bar is hidden, let the game use the full viewport and keep its own exit controls available. */
-    body.panic-disabled #player.game-expanded.soflo-expanded,
-    body.game-is-expanded.hide-panic-on-fullscreen #player.game-expanded.soflo-expanded { top:0; height:100dvh; }
+    /* Keep SoFlo Wheelie Life at the full viewport height so its bottom on-screen controls are not clipped. The site's top bar overlays the game. */
     body.panic-disabled #player.game-expanded #inlinePlayerActions,
     body.game-is-expanded.hide-panic-on-fullscreen #player.game-expanded #inlinePlayerActions { display:flex !important; position:fixed; z-index:1002; top:10px; right:10px; margin:0; }
     body.panic-disabled #run3Player.game-expanded > .player-actions,
