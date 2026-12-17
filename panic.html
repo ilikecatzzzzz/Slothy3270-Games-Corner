@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Panic Button</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:0;background:transparent;font-family:Arial,Helvetica,sans-serif}
+#wrap{min-height:58px;display:flex;align-items:center;justify-content:center;padding:5px;background:#000;border-bottom:1px solid #292929}
+#panic{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 42px;border:2px solid #f2f2f2;background:transparent;color:#fff;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+#panic:hover{background:#fff;color:#050505}
+@media(max-width:600px){#wrap{min-height:50px;padding:5px}#panic{min-height:38px;max-width:100%;padding:0 12px;font-size:11px;letter-spacing:1px}}
+</style>
+</head>
+<body>
+<div id="wrap"><a id="panic" href="https://classroom.google.com/" target="_top">Panic Button</a></div>
+<script>
+const DEFAULT_DESTINATION='https://classroom.google.com/';
+const KEY='slothy_settings_visitor';
+const PREFIX='slothy-settings-visitor:';
+const validId=value=>/^[a-f0-9-]{36}$/i.test(value||'');
+async function getVisitorId(){
+  try{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('slothy-settings-storage',1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('visitor'))request.result.createObjectStore('visitor')};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const id=await new Promise((resolve,reject)=>{
+      const tx=db.transaction('visitor','readonly');
+      const request=tx.objectStore('visitor').get(KEY);
+      request.onsuccess=()=>resolve(request.result||'');
+      request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    if(validId(id))return id;
+  }catch(error){}
+  try{const id=localStorage.getItem(KEY)||'';if(validId(id))return id}catch(error){}
+  try{const id=window.name.startsWith(PREFIX)?window.name.slice(PREFIX.length):'';if(validId(id))return id}catch(error){}
+  return '';
+}
+async function refreshButton(){
+  try{
+    const visitorId=await getVisitorId();
+    const response=await fetch('/api/settings',{cache:'no-store',headers:visitorId?{'X-Visitor-ID':visitorId}:{}});
+    if(!response.ok)throw new Error('settings unavailable');
+    const data=await response.json();
+    const button=document.getElementById('panic');
+    const enabled=data.panicEnabled!==false;
+    document.getElementById('wrap').style.display=enabled?'flex':'none';
+    button.textContent=(typeof data.buttonLabel==='string'&&data.buttonLabel.trim())?data.buttonLabel.trim():'Panic Button';
+    button.href=(typeof data.redirectUrl==='string'&&data.redirectUrl.startsWith('https://'))?data.redirectUrl:DEFAULT_DESTINATION;
+  }catch(error){document.getElementById('panic').href=DEFAULT_DESTINATION}
+}
+refreshButton();
+window.addEventListener('focus',refreshButton);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshButton()});
+setInterval(refreshButton,5000);
+</script>
+</body>
+</html>
