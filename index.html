@@ -204,16 +204,19 @@
     let recordingKeybind = false;
     function getSettingsVisitorId() {
       const key = 'slothy_settings_visitor';
-      try {
-        let id = localStorage.getItem(key);
-        if (!id) {
-          id = crypto.randomUUID();
-          localStorage.setItem(key, id);
-        }
-        return id;
-      } catch (error) {
-        return '';
+      const windowNamePrefix = 'slothy-settings-visitor:';
+      const validId = value => /^[a-f0-9-]{36}$/i.test(value || '');
+      let id = '';
+      try { id = localStorage.getItem(key) || ''; } catch (error) {}
+      if (!validId(id)) {
+        const savedInWindowName = window.name.startsWith(windowNamePrefix)
+          ? window.name.slice(windowNamePrefix.length) : '';
+        if (validId(savedInWindowName)) id = savedInWindowName;
       }
+      if (!validId(id)) id = crypto.randomUUID();
+      try { localStorage.setItem(key, id); } catch (error) {}
+      try { window.name = windowNamePrefix + id; } catch (error) {}
+      return id;
     }
     const settingsVisitorId = getSettingsVisitorId();
     async function loadSettings() {
@@ -296,7 +299,7 @@
     async function resetSettings() {
       document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
       try {
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Reset failed');
         panicDestination = DEFAULT_PANIC_DESTINATION;
         document.getElementById('settingsStatus').textContent = 'Reset to Google Classroom.';
