@@ -97,7 +97,7 @@
 </head>
 <body>
   <div class="panic-bar" id="panicBar">
-    <button class="panic-button" id="panicButton" type="button" data-action="panic-redirect">Panic Button</button>
+    <a class="panic-button" id="panicButton" href="https://classroom.google.com/" target="_top" rel="noopener">Panic Button</a>
     <div class="player-actions" id="fullscreenActions">
       <button class="icon-button" type="button" data-action="toggle-fullscreen" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
@@ -274,21 +274,12 @@
         document.getElementById('panicKeybind').value = formatKeybind(panicKeybind);
         document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
         document.getElementById('panicButton').textContent = panicLabel;
+        document.getElementById('panicButton').href = panicDestination;
+        document.getElementById('panicButton').href = panicDestination || DEFAULT_PANIC_DESTINATION;
         document.getElementById('panicEnabled').checked = panicEnabled;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
       document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
       } catch (error) { console.warn('Using default panic destination:', error); }
-    }
-    function panicRedirect() {
-      const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // This runs directly from the user's click, allowing a permitted top-frame navigation.
-      try {
-        window.top.location.href = destination;
-      } catch (error) {
-        // If the embed sandbox blocks top navigation, try the browser's top target.
-        try { window.open(destination, '_top'); }
-        catch (fallbackError) { window.location.href = destination; }
-      }
     }
     function openSettings() {
       document.getElementById('panicDestination').value = panicDestination;
@@ -345,6 +336,7 @@
         const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Reset failed');
         panicDestination = DEFAULT_PANIC_DESTINATION;
+        document.getElementById('panicButton').href = panicDestination;
         document.getElementById('settingsStatus').textContent = 'Reset to Google Classroom.';
       } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not reset right now. Please try again.'; }
     }
@@ -461,7 +453,6 @@
       const control = event.target.closest('[data-action]');
       if (!control) return;
       switch (control.dataset.action) {
-        case 'panic-redirect': panicRedirect(); break;
         case 'toggle-fullscreen': toggleGameExpanded(); break;
         case 'quit-game': hideGame(); break;
         case 'open-settings': openSettings(); break;
