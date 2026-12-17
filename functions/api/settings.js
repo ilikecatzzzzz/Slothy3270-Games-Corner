@@ -6,6 +6,8 @@ function json(data, status = 200, extraHeaders = {}) {
 }
 
 function getVisitorId(request) {
+  const headerId = request.headers.get("X-Visitor-ID") || "";
+  if (/^[a-f0-9-]{36}$/i.test(headerId)) return headerId;
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)slothy_visitor=([a-f0-9-]{36})(?:;|$)/i);
   return match ? match[1] : null;
