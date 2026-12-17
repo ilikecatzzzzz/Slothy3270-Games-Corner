@@ -210,10 +210,40 @@
     let panicKeybindEnabled = false;
     let panicKeybind = "";
     let recordingKeybind = false;
-    function getSettingsVisitorId() {
+    async function getSettingsVisitorId() {
       const key = 'slothy_settings_visitor';
       const windowNamePrefix = 'slothy-settings-visitor:';
       const validId = value => /^[a-f0-9-]{36}$/i.test(value || '');
+      // IndexedDB is partitioned by the embedding site in modern browsers,
+      // so it can retain an ID for this Google Sites embed without third-party cookies.
+      try {
+        const db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open('slothy-settings-storage', 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains('visitor')) request.result.createObjectStore('visitor');
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        const savedId = await new Promise((resolve, reject) => {
+          const tx = db.transaction('visitor', 'readonly');
+          const request = tx.objectStore('visitor').get(key);
+          request.onsuccess = () => resolve(request.result || '');
+          request.onerror = () => reject(request.error);
+        });
+        if (validId(savedId)) { db.close(); return savedId; }
+        const newId = crypto.randomUUID();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('visitor', 'readwrite');
+          tx.objectStore('visitor').put(newId, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+        db.close();
+        try { window.name = windowNamePrefix + newId; } catch (error) {}
+        return newId;
+      } catch (error) {}
       let id = '';
       try { id = localStorage.getItem(key) || ''; } catch (error) {}
       if (!validId(id)) {
@@ -226,9 +256,10 @@
       try { window.name = windowNamePrefix + id; } catch (error) {}
       return id;
     }
-    const settingsVisitorId = getSettingsVisitorId();
+    const settingsVisitorIdPromise = getSettingsVisitorId();
     async function loadSettings() {
       try {
+        const settingsVisitorId = await settingsVisitorIdPromise;
         const response = await fetch('/api/settings', { headers: settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {} });
         if (!response.ok) throw new Error('Settings could not load');
         const data = await response.json();
@@ -288,6 +319,7 @@
       if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
       field.value = parsed.href;
       try {
+        const settingsVisitorId = await settingsVisitorIdPromise;
         const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Save failed');
         panicDestination = parsed.href;
@@ -309,6 +341,7 @@
     async function resetSettings() {
       document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
       try {
+        const settingsVisitorId = await settingsVisitorIdPromise;
         const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Reset failed');
         panicDestination = DEFAULT_PANIC_DESTINATION;
