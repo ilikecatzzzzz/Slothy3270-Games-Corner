@@ -223,7 +223,16 @@
       document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
       } catch (error) { console.warn('Using default panic destination:', error); }
     }
-    function panicRedirect() { window.location.assign(panicDestination || DEFAULT_PANIC_DESTINATION); }
+    function panicRedirect() {
+      const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
+      // In Google Sites, the game portal is inside an iframe. Navigate the
+      // containing page so Classroom does not load inside the embedded frame.
+      try {
+        window.top.location.assign(destination);
+      } catch (error) {
+        window.location.assign(destination);
+      }
+    }
     function openSettings() {
       document.getElementById('panicDestination').value = panicDestination;
       document.getElementById('panicLabel').value = panicLabel;
