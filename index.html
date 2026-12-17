@@ -225,18 +225,11 @@
     }
     function panicRedirect() {
       const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // Open the selected destination from the user's click, then try to close
-      // this tab. Safari may refuse to close tabs it did not open itself.
-      const destinationTab = window.open(destination, '_blank');
-      if (destinationTab) {
-        try { window.close(); } catch (error) { /* Browser may block tab closing. */ }
-        return;
-      }
-      // If the browser blocks a new tab, fall back to navigating this page.
+      // Replace the current top-level page rather than opening another tab.
       try {
-        window.top.location.assign(destination);
+        window.top.location.replace(destination);
       } catch (error) {
-        window.location.assign(destination);
+        window.location.replace(destination);
       }
     }
     function openSettings() {
