@@ -14,7 +14,7 @@ function getVisitorId(request) {
 }
 
 function cookieHeader(id) {
-  return `slothy_visitor=${id}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=None`;
+  return `slothy_visitor=${id}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=None; Partitioned`;
 }
 
 export async function onRequest(context) {
