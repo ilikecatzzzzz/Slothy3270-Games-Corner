@@ -202,9 +202,23 @@
     let panicKeybindEnabled = false;
     let panicKeybind = "";
     let recordingKeybind = false;
+    function getSettingsVisitorId() {
+      const key = 'slothy_settings_visitor';
+      try {
+        let id = localStorage.getItem(key);
+        if (!id) {
+          id = crypto.randomUUID();
+          localStorage.setItem(key, id);
+        }
+        return id;
+      } catch (error) {
+        return '';
+      }
+    }
+    const settingsVisitorId = getSettingsVisitorId();
     async function loadSettings() {
       try {
-        const response = await fetch('/api/settings');
+        const response = await fetch('/api/settings', { headers: settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {} });
         if (!response.ok) throw new Error('Settings could not load');
         const data = await response.json();
         if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
@@ -261,7 +275,7 @@
       if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
       field.value = parsed.href;
       try {
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Save failed');
         panicDestination = parsed.href;
         panicLabel = nextLabel;
