@@ -27,12 +27,6 @@
     .settings-button { width: 38px; height: 38px; border: 1px solid #555; background: #080808; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .settings-button:hover { background: #fff; color: #050505; }
     .settings-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-    .panic-site-overlay { display:none; position:fixed; inset:0; z-index:3000; background:#050505; }
-    .panic-site-overlay.open { display:flex; flex-direction:column; }
-    .panic-site-toolbar { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 12px; background:#000; border-bottom:1px solid #333; }
-    .panic-site-toolbar strong { font-size:12px; letter-spacing:2px; text-transform:uppercase; }
-    .panic-site-close { min-height:34px; padding:0 14px; border:1px solid #aaa; background:#080808; color:#fff; cursor:pointer; }
-    .panic-site-frame { flex:1; width:100%; height:auto; min-height:0; border:0; background:#fff; }
     .settings-backdrop { display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:18px; }
     .settings-backdrop.open { display:flex; }
     .settings-dialog { width:min(460px,100%); padding:26px; border:1px solid #555; background:#0b0b0b; box-shadow:0 18px 70px #000; }
@@ -104,7 +98,7 @@
 </head>
 <body>
   <div class="panic-bar" id="panicBar">
-    <a class="panic-button" id="panicButton" href="#panic-site">Panic Button</a>
+    <a class="panic-button" id="panicButton" href="https://classroom.google.com/" target="_top">Panic Button</a>
     <div class="player-actions" id="fullscreenActions">
       <button class="icon-button" type="button" data-action="toggle-fullscreen" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
@@ -182,18 +176,13 @@
       <div class="content-area"><h1 class="section-title">About</h1><p class="muted">Welcome to Slothy3270's Games Corner.</p></div>
     </section>
   </main>
-  <section class="panic-site-overlay" id="panicSiteOverlay" aria-label="Panic destination">
-    <div class="panic-site-toolbar"><strong>Slothy3270's Games Corner</strong><button class="panic-site-close" type="button" data-action="close-panic-site">Back to Games Corner</button></div>
-    <iframe class="panic-site-frame" id="panicSiteFrame" title="Panic destination" src="about:blank" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-  </section>
   <div class="settings-backdrop" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" data-action="backdrop-close">
     <div class="settings-dialog">
       <h2 id="settingsTitle">Settings</h2>
-      <p class="muted">Customize what the Panic Button says and which website it opens. The destination opens inside this page.</p>
-      <label for="panicDestination">Destination website (HTTPS)</label>
-      <input id="panicDestination" type="url" inputmode="url" placeholder="https://classroom.google.com/">
-      <label for="panicLabel">Panic Button label (1–30 characters)</label>
+      <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
+      <label for="panicLabel">Panic Button name</label>
       <input id="panicLabel" type="text" maxlength="30" placeholder="Panic Button">
+      <div class="settings-actions" style="margin-top:8px"><button type="button" data-action="reset-panic-label">Reset to Panic Button</button></div>
       <label for="panicEnabled">Show Panic Button</label>
       <input id="panicEnabled" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
       <label for="hidePanicOnFullscreen">Hide Panic Button while playing full screen</label>
@@ -205,7 +194,9 @@
         <div class="keybind-row"><input id="panicKeybind" type="text" value="" readonly placeholder="No shortcut selected" aria-label="Current Panic Button shortcut"><button type="button" id="recordKeybindButton" data-action="record-keybind">Record</button></div>
         <p class="muted" id="keybindHint" style="font-size:12px;margin:7px 0 0">Click Record, then press your shortcut.</p>
       </div>
-      <div class="settings-actions"><button type="button" data-action="close-settings">Close</button></div>
+      <label for="panicDestination">Panic Button destination</label>
+      <input id="panicDestination" type="text" inputmode="url" placeholder="youtube.com">
+      <div class="settings-actions"><button type="button" data-action="reset-settings">Reset to Google Classroom</button><button type="button" data-action="close-settings">Close</button></div>
       <p class="settings-status" id="settingsStatus" role="status"></p>
     </div>
   </div>
@@ -221,17 +212,10 @@
     let panicKeybind = "";
     let recordingKeybind = false;
     function panicRedirect() {
-      // Keep navigation inside this page by displaying the fixed destination in an in-page frame.
-      const overlay = document.getElementById('panicSiteOverlay');
-      const frame = document.getElementById('panicSiteFrame');
-      frame.src = panicDestination;
-      overlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closePanicSite() {
-      document.getElementById('panicSiteOverlay').classList.remove('open');
-      document.getElementById('panicSiteFrame').src = 'about:blank';
-      document.body.style.overflow = '';
+      const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
+      // Called directly from the visitor's click/keyboard activation so the browser can authorize top-level navigation.
+      try { window.top.location.assign(destination); }
+      catch (error) { window.location.assign(destination); }
     }
     // Explicitly route the visible Panic Button through the same-tab navigation function.
     document.getElementById('panicButton').addEventListener('click', event => {
@@ -291,7 +275,7 @@
         const response = await fetch('/api/settings', { headers: settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {} });
         if (!response.ok) throw new Error('Settings could not load');
         const data = await response.json();
-        if (typeof data.redirectUrl === 'string' && data.redirectUrl.startsWith('https://')) panicDestination = data.redirectUrl;
+        if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
         if (typeof data.buttonLabel === 'string' && data.buttonLabel.trim()) panicLabel = data.buttonLabel.trim();
         if (typeof data.panicEnabled === 'boolean') panicEnabled = data.panicEnabled;
         if (typeof data.hidePanicOnFullscreen === 'boolean') hidePanicOnFullscreen = data.hidePanicOnFullscreen;
@@ -301,10 +285,9 @@
         document.getElementById('keybindSettings').hidden = !panicKeybindEnabled;
         document.getElementById('panicKeybind').value = formatKeybind(panicKeybind);
         document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
-        document.getElementById('panicDestination').value = panicDestination;
-        document.getElementById('panicLabel').value = panicLabel;
         document.getElementById('panicButton').textContent = panicLabel;
-        document.getElementById('panicButton').href = '#panic-site';
+        document.getElementById('panicButton').href = panicDestination;
+        document.getElementById('panicButton').href = panicDestination || DEFAULT_PANIC_DESTINATION;
         document.getElementById('panicEnabled').checked = panicEnabled;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
       document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
@@ -326,50 +309,49 @@
       if (saved) document.getElementById('settingsBackdrop').classList.remove('open');
     }
     async function saveSettings() {
+      const field = document.getElementById('panicDestination');
+      const labelField = document.getElementById('panicLabel');
+      const nextLabel = labelField.value.trim();
+      if (!nextLabel) { document.getElementById('settingsStatus').textContent = 'Enter a name for the button.'; return false; }
+      let destinationText = field.value.trim();
+      if (!destinationText) { document.getElementById('settingsStatus').textContent = 'Enter a website address.'; return false; }
+      if (/^http:\/\//i.test(destinationText)) destinationText = destinationText.replace(/^http:\/\//i, 'https://');
+      else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(destinationText)) destinationText = 'https://' + destinationText.replace(/^\/\//, '');
+      let parsed;
+      try { parsed = new URL(destinationText); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
+      if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
+      field.value = parsed.href;
       try {
         const settingsVisitorId = await settingsVisitorIdPromise;
-        const destinationNext = document.getElementById('panicDestination').value.trim();
-        const labelNext = document.getElementById('panicLabel').value.trim();
-        if (!destinationNext || !labelNext) {
-          document.getElementById('settingsStatus').textContent = 'Enter a destination and button label.';
-          return false;
-        }
-        let parsedDestination;
-        try { parsedDestination = new URL(destinationNext); } catch (error) {
-          document.getElementById('settingsStatus').textContent = 'Enter a valid HTTPS website address.';
-          return false;
-        }
-        if (parsedDestination.protocol !== 'https:') {
-          document.getElementById('settingsStatus').textContent = 'Only HTTPS destinations are allowed.';
-          return false;
-        }
-        if (labelNext.length > 30) {
-          document.getElementById('settingsStatus').textContent = 'Button label must be 1–30 characters.';
-          return false;
-        }
-        const panicEnabledNext = document.getElementById('panicEnabled').checked;
-        const hideFullscreenNext = document.getElementById('hidePanicOnFullscreen').checked;
-        const keybindEnabledNext = document.getElementById('panicKeybindEnabled').checked;
-        const response = await fetch('/api/settings', {
-          method:'PUT',
-          headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})},
-          body:JSON.stringify({redirectUrl:parsedDestination.href,buttonLabel:labelNext,panicEnabled:panicEnabledNext,hidePanicOnFullscreen:hideFullscreenNext,panicKeybindEnabled:keybindEnabledNext,panicKeybind})
-        });
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
         if (!response.ok) throw new Error('Save failed');
-        panicDestination = parsedDestination.href;
-        panicLabel = labelNext;
-        document.getElementById('panicButton').textContent = panicLabel;
-        panicEnabled = panicEnabledNext;
-        hidePanicOnFullscreen = hideFullscreenNext;
-        panicKeybindEnabled = keybindEnabledNext;
+        panicDestination = parsed.href;
+        panicLabel = nextLabel;
+        panicEnabled = document.getElementById('panicEnabled').checked;
+        hidePanicOnFullscreen = document.getElementById('hidePanicOnFullscreen').checked;
+        panicKeybindEnabled = document.getElementById('panicKeybindEnabled').checked;
         document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
+        document.getElementById('panicButton').textContent = panicLabel;
+        document.getElementById('panicButton').href = panicDestination;
         document.body.classList.toggle('panic-disabled', !panicEnabled);
+      document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
         document.getElementById('settingsStatus').textContent = 'Saved!';
         return true;
-      } catch (error) {
-        document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.';
-        return false;
-      }
+      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; return false; }
+    }
+    function resetPanicLabel() {
+      document.getElementById('panicLabel').value = DEFAULT_PANIC_LABEL;
+    }
+    async function resetSettings() {
+      document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
+      try {
+        const settingsVisitorId = await settingsVisitorIdPromise;
+        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
+        if (!response.ok) throw new Error('Reset failed');
+        panicDestination = DEFAULT_PANIC_DESTINATION;
+        document.getElementById('panicButton').href = panicDestination;
+        document.getElementById('settingsStatus').textContent = 'Reset to Google Classroom.';
+      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not reset right now. Please try again.'; }
     }
     function formatKeybind(combo) {
       return combo.split("+").map(part => ({Control:"Ctrl",Meta:"Command",Alt:"Alt",Shift:"Shift"}[part] || part.toUpperCase())).join(" + ");
@@ -485,7 +467,6 @@
       if (!control) return;
       switch (control.dataset.action) {
         case 'toggle-fullscreen': toggleGameExpanded(); break;
-        case 'close-panic-site': closePanicSite(); break;
         case 'quit-game': hideGame(); break;
         case 'open-settings': openSettings(); break;
         case 'show-games': showTab('games'); break;
@@ -494,7 +475,9 @@
         case 'backdrop-close':
           if (event.target === control) closeSettings();
           break;
+        case 'reset-panic-label': resetPanicLabel(); break;
         case 'record-keybind': startKeybindRecording(); break;
+        case 'reset-settings': resetSettings(); break;
         case 'close-settings': closeSettings(); break;
       }
     });
