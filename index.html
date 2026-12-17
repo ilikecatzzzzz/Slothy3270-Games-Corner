@@ -12,6 +12,8 @@
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
     .panic-bar { position: sticky; top: 0; z-index: 1001; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 10px; background: #000; border-bottom: 1px solid #292929; }
+    /* The Panic Button now lives in a separate Google Sites embed. Keep this bar only for in-game fullscreen controls. */
+    .panic-bar:not(.fullscreen-controls) { display: none; }
     .panic-bar .player-actions { display: none; position: static; transform: none; align-items: center; justify-content: flex-end; flex: 0 0 auto; gap: 6px; margin: 0; }
     .panic-bar.fullscreen-controls .player-actions { display: flex; }
     body.panic-disabled .panic-bar, body.game-is-expanded.hide-panic-on-fullscreen .panic-bar { display:none; }
