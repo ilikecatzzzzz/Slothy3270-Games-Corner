@@ -234,7 +234,6 @@
               <section class="chat-main">
                 <div class="chat-main-head">
                   <div><h2 id="activeChatTitle">Your messages</h2><small id="activeChatSubtitle">Choose a conversation or create one.</small></div>
-                  <button class="chat-small-button" type="button" id="chatLogout">Log out</button>
                 </div>
                 <form class="chat-new-form" id="newChatForm" hidden>
                   <input id="newChatName" maxlength="40" placeholder="Chat name (optional)" aria-label="Chat name">
@@ -251,6 +250,10 @@
                   <input id="chatMessageInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a message..." aria-label="Chat message" required disabled>
                   <button class="primary" type="submit" disabled>Send</button>
                 </form>
+                <div class="chat-footer" style="justify-content:flex-start">
+                  <button class="logout" type="button" id="chatLogout">Log out</button>
+                  <small>Private chats · Be respectful · Don't share personal information</small>
+                </div>
                 <p id="chatRoomStatus" class="chat-note" style="padding:0 18px 12px;margin:0" role="status" aria-live="polite"></p>
               </section>
             </div>
