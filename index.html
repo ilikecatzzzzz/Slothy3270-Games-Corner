@@ -471,6 +471,13 @@
         item.append(accept,decline); requests.append(item);
       }
     }
+    // Mask common profanity in the displayed message while keeping its first letter visible.
+    // The original message stays unchanged in storage; every viewer sees the same filtered text.
+    const chatFilteredWords = ['motherfucker','asshole','bastard','bitch','crap','damn','dick','fuck','hell','shit'];
+    const chatProfanityPattern = new RegExp('\\b(' + chatFilteredWords.sort((a,b)=>b.length-a.length).join('|') + ')\\b', 'gi');
+    function filterChatMessage(message) {
+      return String(message).replace(chatProfanityPattern, word => word[0] + '*'.repeat(Math.max(2, word.length - 1)));
+    }
     async function loadConversation() {
       if (!activeConversationId || !chatIsLoggedIn) return;
       const data = await chatRequest('/api/social?mode=conversation&id='+encodeURIComponent(activeConversationId));
@@ -488,7 +495,7 @@
         const head=document.createElement('div'); head.className='chat-message-head';
         addChatText(head,'strong',message.username);
         const time=document.createElement('time'); time.textContent=new Date(message.created_at*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); head.append(time);
-        addChatText(item,'p',message.body);
+        addChatText(item,'p',filterChatMessage(message.body));
         const report=document.createElement('button'); report.type='button'; report.textContent='Report';
         report.addEventListener('click',async()=>{
           if(!window.confirm('Report this message to the site owner?'))return;
