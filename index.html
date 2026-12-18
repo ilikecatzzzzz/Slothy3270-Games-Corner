@@ -82,6 +82,18 @@
     .chat-sidebar-status { color:#aaa; font-size:12px; min-height:20px; overflow-wrap:anywhere; }
     .chat-empty { margin:auto; padding:30px; color:#888; text-align:center; line-height:1.6; }
     @media(max-width:700px){.chat-workspace{grid-template-columns:1fr}.chat-sidebar{border-right:0;border-bottom:1px solid #292929;display:grid;grid-template-columns:1fr 1fr;gap:10px}.chat-sidebar section{min-width:0}.chat-sidebar h3{margin-top:4px}.chat-main{min-height:440px}}
+    /* Keep optional chat tools tucked away until someone opens them. */
+    .chat-sidebar{display:block;min-width:0}
+    .chat-sidebar .chat-conversations{min-width:0}
+    .chat-tools,.chat-details{border-top:1px solid #292929;padding:12px 0;color:#ddd}
+    .chat-tools summary,.chat-details summary{cursor:pointer;list-style:none;color:#aaa;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+    .chat-tools summary::-webkit-details-marker,.chat-details summary::-webkit-details-marker{display:none}
+    .chat-tools summary:after,.chat-details summary:after{content:'+';float:right;color:#888}
+    .chat-tools[open] summary:after,.chat-details[open] summary:after{content:'−'}
+    .chat-details{padding:10px 18px}
+    .chat-details .chat-new-form{padding:10px 0;border:0}
+    .chat-members{padding:8px 0;border:0}
+    @media(max-width:700px){.chat-sidebar{display:block;padding:12px 16px}.chat-sidebar .chat-conversations{display:block}.chat-main{min-height:440px}}
 
 
 
@@ -229,13 +241,13 @@
           <div id="chatRoom" hidden>
             <div class="chat-workspace">
               <aside class="chat-sidebar">
-                <section>
+                <section class="chat-conversations">
                   <h3>Your chats</h3>
                   <button class="chat-side-button" type="button" id="newChatToggle">+ New group chat</button>
                   <div id="chatConversationList"><p class="chat-note">No chats yet.</p></div>
                 </section>
-                <section>
-                  <h3>Friends</h3>
+                <details class="chat-tools">
+                  <summary>Friends & requests</summary>
                   <form class="chat-side-form" id="friendRequestForm">
                     <input id="friendUsername" type="text" maxlength="18" placeholder="Username" aria-label="Friend username" required>
                     <button type="submit">Add</button>
@@ -244,7 +256,7 @@
                   <h3>Friend requests</h3>
                   <div id="chatIncomingRequests"><p class="chat-note">No pending requests.</p></div>
                   <p id="chatSidebarStatus" class="chat-sidebar-status" role="status" aria-live="polite"></p>
-                </section>
+                </details>
               </aside>
               <section class="chat-main">
                 <div class="chat-main-head">
@@ -255,11 +267,14 @@
                   <input id="newChatMembers" placeholder="Friend usernames, comma separated" aria-label="Friend usernames" required>
                   <button type="submit">Create chat</button>
                 </form>
-                <div class="chat-members" id="activeChatMembers" hidden></div>
-                <form class="chat-new-form" id="addChatMemberForm" hidden>
-                  <input id="addChatMemberUsername" maxlength="18" placeholder="Accepted friend's username" aria-label="Add friend to chat" required>
-                  <button type="submit">Add friend</button>
-                </form>
+                <details class="chat-details">
+                  <summary>Chat details</summary>
+                  <div class="chat-members" id="activeChatMembers" hidden></div>
+                  <form class="chat-new-form" id="addChatMemberForm" hidden>
+                    <input id="addChatMemberUsername" maxlength="18" placeholder="Accepted friend's username" aria-label="Add friend to chat" required>
+                    <button type="submit">Add friend</button>
+                  </form>
+                </details>
                 <div class="chat-messages" id="chatMessages" aria-live="polite"><p class="chat-empty">Your private conversations will appear here.</p></div>
                 <form class="chat-compose" id="chatCompose">
                   <input id="chatMessageInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a message..." aria-label="Chat message" required disabled>
