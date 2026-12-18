@@ -151,8 +151,7 @@
     <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
     <p id="settingsStatus" role="status" aria-live="polite"></p>
     <div class="settings-actions">
-      <button type="button" data-action="close-settings">Cancel</button>
-      <button class="primary" type="button" data-action="save-settings">Save Link</button>
+      <button class="primary" type="button" data-action="save-and-close-settings">Close</button>
     </div>
   </dialog>
   <script>
@@ -255,6 +254,7 @@
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
         settingsStatus.textContent = 'Link saved!';
+        settingsDialog.close();
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
       }
@@ -270,8 +270,7 @@
         case 'quit-game': hideGame(); break;
         case 'show-games': showTab('games'); break;
         case 'open-settings': openSettings(); break;
-        case 'close-settings': settingsDialog.close(); break;
-        case 'save-settings': saveSettings(); break;
+        case 'save-and-close-settings': saveSettings(); break;
         case 'play-soflo': showGame(); break;
         case 'play-run3': showGame('run3Player'); break;
       }
