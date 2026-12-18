@@ -31,9 +31,15 @@ export async function onRequest({ request, env }) {
   }
 
   const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
+  if (!saved?.redirectUrl) {
+    return new Response("No Panic Button redirect link has been saved yet. Open Games Corner settings and save a link first.", {
+      status: 404,
+      headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
   let destination;
   try {
-    destination = new URL(saved?.redirectUrl || "https://classroom.google.com/");
+    destination = new URL(saved.redirectUrl);
   } catch {
     return new Response("Your saved Panic Button destination is invalid.", {
       status: 400,
