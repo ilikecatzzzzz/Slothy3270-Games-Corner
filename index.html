@@ -233,14 +233,23 @@
       }
     }
 
+    function normalizeRedirectUrl(value) {
+      let link = value.trim();
+      if (!link) return '';
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(link)) link = 'https://' + link;
+      else if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, 'https://');
+      return link;
+    }
+
     async function saveSettings() {
       settingsStatus.textContent = 'Saving...';
       try {
+        const normalizedLink = normalizeRedirectUrl(redirectUrlInput.value);
         const response = await fetch('/api/settings', {
           method: 'PUT',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redirectUrl: redirectUrlInput.value.trim() })
+          body: JSON.stringify({ redirectUrl: normalizedLink })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
