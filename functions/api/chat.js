@@ -73,7 +73,7 @@ export async function onRequest({ request, env }) {
 
   if (request.method === "GET" && mode === "me") {
     const user = await currentUser(request, db);
-    return json({ loggedIn: !!user, username: user?.username || "" });
+    return json({ loggedIn: !!user, username: user?.username || "", userId: user?.id || "" });
   }
 
   if (request.method === "GET" && mode === "messages") {
