@@ -1,6 +1,6 @@
 const SESSION_COOKIE = "slothy_chat_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 365;
-const PBKDF2_ITERATIONS = 120000;
+const PBKDF2_ITERATIONS = 100000;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
