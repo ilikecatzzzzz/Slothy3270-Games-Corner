@@ -28,7 +28,7 @@ export async function onRequest(context) {
 
   if (request.method === "GET") {
     const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
-    return json({ visitorId, redirectUrl: saved?.redirectUrl || "https://classroom.google.com/", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "" }, 200, headers);
+    return json({ visitorId, redirectUrl: saved?.redirectUrl || "", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "" }, 200, headers);
   }
 
   if (request.method === "PUT") {
