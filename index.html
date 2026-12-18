@@ -436,6 +436,7 @@
         settingsStatus.textContent = handoffWindow
           ? 'Link saved. Panic Button connected.'
           : 'Link saved. Reopen Settings to connect the Panic Button.';
+        settingsDialog.close();
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
       }
