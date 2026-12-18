@@ -9,11 +9,21 @@ export async function onRequest({ request }) {
     return new Response("Invalid visitor handoff.", { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
+  // Only return to Google Sites, preventing this endpoint from becoming
+  // an open redirect.
+  let returnUrl = "https://sites.google.com/";
+  try {
+    const candidate = new URL(url.searchParams.get("return") || returnUrl);
+    if (candidate.protocol === "https:" && candidate.hostname === "sites.google.com") {
+      returnUrl = candidate.href;
+    }
+  } catch {}
+
   return new Response(`<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panic Button Connected</title></head>
 <body style="font-family:Arial,sans-serif;background:#050505;color:#fff;padding:32px">
-<p>Panic Button connected. This window can close automatically.</p>
-<script>window.close();</script>
+<p>Panic Button connected. Returning to Games Corner...</p>
+<script>window.location.replace(${JSON.stringify(returnUrl)});</script>
 </body></html>`, {
     status: 200,
     headers: {
