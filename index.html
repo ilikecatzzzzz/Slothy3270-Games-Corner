@@ -13,9 +13,6 @@
     button, input { font: inherit; }
     .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
     .outline-button:hover { background: #fff; color: #050505; }
-    #visitorAnnouncementBar { display:none; min-height:48px; padding:8px 16px; background:#f5f5f5; color:#050505; align-items:center; justify-content:center; gap:14px; text-align:center; font-size:13px; font-weight:700; letter-spacing:1px; }
-    #visitorAnnouncementBar button { min-height:32px; padding:0 15px; border:1px solid #050505; background:#050505; color:#fff; font-weight:700; cursor:pointer; }
-    #visitorAnnouncementBar button:hover { background:#333; }
     .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
     .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
@@ -143,10 +140,6 @@
   </style>
 </head>
 <body>
-  <div id="visitorAnnouncementBar" role="region" aria-label="Announcement">
-    <span>Need to leave quickly?</span>
-    <button id="visitorPanicButton" type="button">Panic Button</button>
-  </div>
   <nav class="site-nav" aria-label="Main navigation">
     <div class="brand">✧ Slothy3270's Games Corner</div>
     <div class="nav-links">
@@ -293,7 +286,7 @@
     <p>Choose your Panic Button options and redirect link.</p>
     <label class="setting-toggle" for="panicEnabledInput">
       <input id="panicEnabledInput" type="checkbox" checked>
-      <span>Show announcement bar</span>
+      <span>Panic Button (show announcement bar)</span>
     </label>
     <label for="redirectUrlInput">Redirect link</label>
     <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
@@ -399,19 +392,6 @@
     const panicEnabledInput = document.getElementById('panicEnabledInput');
     const settingsStatus = document.getElementById('settingsStatus');
     let currentVisitorId = '';
-    let visitorRedirectUrl = '';
-    const visitorAnnouncementBar = document.getElementById('visitorAnnouncementBar');
-    function applyVisitorAnnouncementSettings(enabled, redirectUrl) {
-      visitorAnnouncementBar.style.display = enabled ? 'flex' : 'none';
-      visitorRedirectUrl = redirectUrl || '';
-    }
-    document.getElementById('visitorPanicButton').addEventListener('click', () => {
-      if (!visitorRedirectUrl) {
-        openSettings();
-        return;
-      }
-      window.open(visitorRedirectUrl, '_blank', 'noopener,noreferrer');
-    });
 
     async function openSettings() {
       settingsStatus.textContent = 'Loading saved link...';
@@ -422,7 +402,6 @@
         if (!response.ok) throw new Error(data.error || 'Could not load settings.');
         redirectUrlInput.value = data.redirectUrl || '';
         panicEnabledInput.checked = data.panicEnabled !== false;
-        applyVisitorAnnouncementSettings(data.panicEnabled !== false, data.redirectUrl || '');
         currentVisitorId = data.visitorId || '';
         settingsStatus.textContent = '';
       } catch (error) {
@@ -460,7 +439,6 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
-        applyVisitorAnnouncementSettings(data.panicEnabled !== false, data.redirectUrl || '');
 
         currentVisitorId = data.visitorId || currentVisitorId;
         settingsStatus.textContent = handoffWindow
@@ -710,13 +688,6 @@
     if (gamesAdminDialog) document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
 
     document.getElementById('gameSearch').addEventListener('input', event => { if(event.target.value.trim())showTab('games');applyGameSearch(); });
-    fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error('Settings unavailable')))
-      .then(data => {
-        currentVisitorId = data.visitorId || '';
-        applyVisitorAnnouncementSettings(data.panicEnabled !== false, data.redirectUrl || '');
-      })
-      .catch(() => applyVisitorAnnouncementSettings(true, ''));
     loadCustomGames();
   </script>
 </body>
