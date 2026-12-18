@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Facts4u.com</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}
+header{height:74px;padding:0 7vw;display:flex;align-items:center;border-bottom:1px solid #eee}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.8px;color:#111;display:inline-flex;gap:0;align-items:center}
+.brand span{display:inline-block}
+.brand .tap{cursor:pointer;user-select:none;outline-offset:5px}
+main{flex:1;display:grid;place-items:center;padding:40px 22px}
+.fact-wrap{width:min(760px,100%);text-align:center;animation:arrive .65s cubic-bezier(.2,.75,.25,1) both}
+.eyebrow{margin:0 0 24px;color:#888;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+#fact{margin:0;font-size:clamp(28px,5.3vw,54px);line-height:1.2;letter-spacing:-1.7px;font-weight:650}
+footer{padding:20px;text-align:center;color:#aaa;font-size:11px;letter-spacing:1px}
+#transition{position:fixed;inset:0;z-index:5;background:#fff;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#transition.active{opacity:1;pointer-events:auto}
+#transition span{font-size:clamp(25px,5vw,48px);font-weight:700;letter-spacing:-1.5px;animation:rise .55s ease both}
+@keyframes arrive{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand" aria-label="Facts4u.com">facts<span class="tap" id="secretFour" role="button" tabindex="0" aria-label="4">4</span><span class="tap" id="secretU" role="button" tabindex="0" aria-label="u">u</span>.com</div></header>
+<main><section class="fact-wrap"><p class="eyebrow">A little fact for your day</p><h1 id="fact">Loading a fact…</h1></section></main>
+<footer>One fact at a time.</footer>
+<div id="transition" aria-hidden="true"><span>facts4u.com</span></div>
+<script>
+const facts=[
+"Octopuses have three hearts.",
+"Bananas are berries, but strawberries are not.",
+"Some turtles can breathe through specialized tissue near their tails.",
+"A day on Venus is longer than its year.",
+"Sharks are older than trees.",
+"An adult human has 206 bones.",
+"Sea otters sometimes hold hands while resting.",
+"The Eiffel Tower can become slightly taller in hot weather.",
+"Butterflies taste using sensors on their feet.",
+"Lightning is hotter than the surface of the Sun.",
+"A group of flamingos is called a flamboyance.",
+"Koalas have fingerprints that can look surprisingly similar to human fingerprints.",
+"Saturn is less dense than water.",
+"Some mushrooms glow in the dark.",
+"The shortest war in recorded history lasted less than an hour.",
+"Your nose can recognize a huge range of different scents.",
+"Jellyfish have existed for hundreds of millions of years.",
+"The Moon is slowly moving away from Earth."
+];
+const fact=document.getElementById('fact');
+fact.textContent=Math.random()<0.5?"Cats are better than dogs.":facts[Math.floor(Math.random()*facts.length)];
+let fourClicks=0,uClicks=0,unlocked=false;
+function reset(){fourClicks=0;uClicks=0}
+function clickFour(){if(unlocked)return;fourClicks++;uClicks=0;if(fourClicks>2)fourClicks=1}
+function clickU(){if(unlocked)return;if(fourClicks!==2){reset();return}uClicks++;if(uClicks===7){unlocked=true;document.getElementById('transition').classList.add('active');setTimeout(()=>{window.location.href='https://sites.google.com/avoneagles.org/slothy3270s-games-corner/slothy3270-unblocked-games-portal'},650)}}
+const four=document.getElementById('secretFour'),u=document.getElementById('secretU');
+four.addEventListener('click',clickFour);u.addEventListener('click',clickU);
+four.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickFour()}});
+u.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickU()}});
+</script>
+</body>
+</html>
