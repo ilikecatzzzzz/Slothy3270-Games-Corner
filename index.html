@@ -82,6 +82,18 @@
     @media(max-width:700px){.chat-workspace{grid-template-columns:1fr}.chat-sidebar{border-right:0;border-bottom:1px solid #292929;display:grid;grid-template-columns:1fr 1fr;gap:10px}.chat-sidebar section{min-width:0}.chat-sidebar h3{margin-top:4px}.chat-main{min-height:440px}}
 
 
+
+    #gamesAdminDialog { width:min(560px,calc(100% - 28px)); max-height:88vh; overflow:auto; padding:24px; border:1px solid #555; border-radius:0; background:#101010; color:#f5f5f5; }
+    #gamesAdminDialog::backdrop { background:rgba(0,0,0,.82); }
+    #gamesAdminDialog h2 { margin:0 0 10px; letter-spacing:2px; text-transform:uppercase; }
+    #gamesAdminDialog p { color:#aaa; line-height:1.5; }
+    .admin-field { display:block; width:100%; min-height:42px; margin:8px 0; padding:9px; border:1px solid #555; background:#050505; color:#fff; }
+    .admin-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:16px; }
+    .admin-actions button,.admin-main button { min-height:38px; padding:0 14px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
+    .admin-actions button.primary,.admin-main button.primary { background:#f5f5f5; color:#050505; border-color:#f5f5f5; }
+    .admin-main { border-top:1px solid #333; margin-top:16px; padding-top:16px; }
+    .admin-game-row { padding:9px; margin:7px 0; border:1px solid #333; color:#ddd; overflow-wrap:anywhere; }
+    #adminStatus { min-height:20px; color:#ddd; font-size:13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
     .panel { display: none; }
@@ -188,7 +200,7 @@
             </iframe>
           </div>
         </article>
-        <p id="noResults" class="muted" hidden>No games match that search.</p>
+        <div id="customGamesList"></div>\n        <p id="noResults" class="muted" hidden>No games match that search.</p>
       </div>
     </section>
     <section id="chat" class="panel">
@@ -594,7 +606,44 @@
       catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
 
-    // Use delegated click handling instead of inline onclick attributes.
+
+    // Shared games and private site-owner controls.
+    let adminKeybind='CTRL+F';
+    let stagedGames=[];
+    const gamesAdminDialog=document.getElementById('gamesAdminDialog');
+    const adminStatus=document.getElementById('adminStatus');
+    function adminPost(payload){return fetch('/api/games',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Admin request failed.');return d;});}
+    function showAdminView(view){document.getElementById('adminUnlockView').hidden=view!=='unlock';document.getElementById('adminPanelView').hidden=view!=='panel';document.getElementById('adminAddGameView').hidden=view!=='add';}
+    async function openGamesAdmin(){
+      adminStatus.textContent='Checking admin access...';
+      if(!gamesAdminDialog.open)gamesAdminDialog.showModal();
+      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;showAdminView('panel');renderStagedGames();adminStatus.textContent='';}
+      catch{showAdminView('unlock');document.getElementById('adminUnlockPassword').value='';document.getElementById('adminUnlockPassword').focus();adminStatus.textContent='';}
+    }
+    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;showAdminView('panel');renderStagedGames();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
+    function renderStagedGames(){const list=document.getElementById('adminStagedGames');list.replaceChildren();if(!stagedGames.length){const p=document.createElement('p');p.textContent='No new games added yet.';list.append(p);}stagedGames.forEach((g,i)=>{const row=document.createElement('div');row.className='admin-game-row';row.textContent=(i+1)+'. '+g.title+' — '+g.url;list.append(row);});document.getElementById('adminPublishGames').disabled=!stagedGames.length;}
+    document.getElementById('adminAddGameButton').addEventListener('click',()=>{document.getElementById('adminGameTitle').value='';document.getElementById('adminGameUrl').value='';showAdminView('add');document.getElementById('adminGameUrl').focus();});
+    document.getElementById('adminCancelAddGame').addEventListener('click',()=>{showAdminView('panel');renderStagedGames();});
+    document.getElementById('adminAddGameForm').addEventListener('submit',e=>{e.preventDefault();let url=document.getElementById('adminGameUrl').value.trim();if(!/^https?:\\/\\//i.test(url))url='https://'+url;let title=document.getElementById('adminGameTitle').value.trim();if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}stagedGames.push({title,url});showAdminView('panel');renderStagedGames();adminStatus.textContent='Game added to your publish list. You can add another.';});
+    document.getElementById('adminPublishGames').addEventListener('click',async()=>{if(!stagedGames.length)return;adminStatus.textContent='Publishing games for everyone...';try{const result=await adminPost({action:'save_games',games:stagedGames});stagedGames=[];renderStagedGames();await loadCustomGames();adminStatus.textContent=result.added+' game(s) published for everyone.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminKeybindCapture').addEventListener('keydown',e=>{e.preventDefault();const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(!['Control','Alt','Shift','Meta'].includes(e.key)&&/^[a-z0-9]$/i.test(e.key)){parts.push(e.key.toUpperCase());e.currentTarget.value=parts.join('+');}});
+    document.getElementById('adminKeybindForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Saving shortcut...';try{const d=await adminPost({action:'save_keybind',keybind:document.getElementById('adminKeybindCapture').value,currentPassword:document.getElementById('adminKeybindPassword').value});adminKeybind=d.keybind;document.getElementById('adminKeybindPassword').value='';adminStatus.textContent='Shortcut updated to '+adminKeybind+'.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminPasswordForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Changing password...';try{await adminPost({action:'change_password',currentPassword:document.getElementById('adminCurrentPassword').value,newPassword:document.getElementById('adminNewPassword').value});document.getElementById('adminCurrentPassword').value='';document.getElementById('adminNewPassword').value='';adminStatus.textContent='Admin password changed.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminLogoutButton').addEventListener('click',async()=>{try{await adminPost({action:'logout'});showAdminView('unlock');adminStatus.textContent='Admin panel locked.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminCloseButton').addEventListener('click',()=>gamesAdminDialog.close());
+    async function loadCustomGames(){
+      const list=document.getElementById('customGamesList');if(!list)return;
+      try{const data=await fetch('/api/games',{cache:'no-store'}).then(r=>r.json());adminKeybind=data.keybind||adminKeybind;list.replaceChildren();for(const game of data.games||[]){
+        const card=document.createElement('article');card.className='game-card custom-game-card';card.dataset.search=(game.title+' '+game.url).toLowerCase();card.style.marginTop='20px';
+        const heading=document.createElement('h2');heading.textContent=game.title;const play=document.createElement('button');play.type='button';play.className='outline-button';play.textContent='Play Game';play.dataset.action='play-custom';play.dataset.player='customPlayer-'+game.id;
+        const player=document.createElement('div');player.id='customPlayer-'+game.id;player.style.display='none';player.style.marginTop='22px';
+        const actions=document.createElement('div');actions.className='player-actions';const expand=document.createElement('button');expand.type='button';expand.className='icon-button';expand.dataset.action='toggle-fullscreen';expand.title='Full screen';expand.setAttribute('aria-label','Full screen');expand.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';const close=document.createElement('button');close.type='button';close.className='icon-button';close.dataset.action='quit-game';close.title='Close game';close.setAttribute('aria-label','Close game');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';actions.append(expand,close);
+        const frame=document.createElement('iframe');frame.title=game.title;frame.src='about:blank';frame.dataset.gameSrc=game.url;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.append(actions,frame);card.append(heading,play,player);list.append(card);
+      }applyGameSearch();}catch(error){console.warn('Could not load shared games.',error);}
+    }
+    function applyGameSearch(){const query=document.getElementById('gameSearch').value.trim().toLowerCase();const cards=[...document.querySelectorAll('#games .game-card')];let count=0;for(const card of cards){const matches=!query||((card.dataset.search||card.innerText+'').toLowerCase().includes(query));card.hidden=!matches;if(matches)count++;}document.getElementById('noResults').hidden=count>0;}
+    document.addEventListener('keydown',e=>{if(e.repeat||!e.key)return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
+\n    // Use delegated click handling instead of inline onclick attributes.
     // This is more reliable when the page is hosted inside Google Sites' embed frame.
     document.addEventListener('click', event => {
       const control = event.target.closest('[data-action]');
@@ -607,19 +656,12 @@
         case 'save-and-close-settings': saveSettings(); break;
         case 'reset-classroom': saveSettings(true); break;
         case 'play-soflo': showGame(); break;
-        case 'play-run3': showGame('run3Player'); break;
+        case 'play-run3': showGame('run3Player'); break;\n        case 'play-custom': showGame(control.dataset.player); break;
       }
     });
 
-    document.getElementById('gameSearch').addEventListener('input', event => {
-      const query = event.target.value.trim().toLowerCase();
-      if (query) showTab('games');
-      const sofloMatches = 'soflo wheelie life'.includes(query);
-      const run3Matches = 'run 3 run3'.includes(query);
-      document.getElementById('sofloCard').hidden = !sofloMatches;
-      document.getElementById('run3Card').hidden = !run3Matches;
-      document.getElementById('noResults').hidden = sofloMatches || run3Matches;
-    });
+    document.getElementById('gameSearch').addEventListener('input', event => { if(event.target.value.trim())showTab('games');applyGameSearch(); });
+    loadCustomGames();
   </script>
 </body>
 </html>
