@@ -54,8 +54,8 @@ export async function onRequest({ request, env }) {
     });
   }
 
-  if (destination.protocol !== "https:") {
-    return new Response("Only HTTPS Panic Button destinations are allowed.", {
+  if (!["https:", "http:"].includes(destination.protocol)) {
+    return new Response("Only HTTP or HTTPS Panic Button destinations are allowed.", {
       status: 400,
       headers: { "Cache-Control": "no-store" }
     });
