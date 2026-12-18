@@ -1,0 +1,55 @@
+function getVisitorId(request) {
+  const headerId = request.headers.get("X-Visitor-ID") || "";
+  if (/^[a-f0-9-]{36}$/i.test(headerId)) return headerId;
+
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\s*)slothy_visitor=([a-f0-9-]{36})(?:;|$)/i);
+  return match ? match[1] : null;
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method !== "GET") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: { "Allow": "GET", "Cache-Control": "no-store" }
+    });
+  }
+
+  if (!env.SETTINGS) {
+    return new Response("Panic redirect storage is not configured.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  const visitorId = getVisitorId(request);
+  if (!visitorId) {
+    return new Response("Your saved Panic Button settings could not be identified. Open the Games Corner first, then try again.", {
+      status: 400,
+      headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
+  let destination;
+  try {
+    destination = new URL(saved?.redirectUrl || "https://classroom.google.com/");
+  } catch {
+    return new Response("Your saved Panic Button destination is invalid.", {
+      status: 400,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  if (destination.protocol !== "https:") {
+    return new Response("Only HTTPS Panic Button destinations are allowed.", {
+      status: 400,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  return new Response(null, {
+    status: 302,
+    headers: { "Location": destination.href, "Cache-Control": "no-store" }
+  });
+}
