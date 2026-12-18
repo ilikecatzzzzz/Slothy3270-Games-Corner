@@ -46,9 +46,8 @@ export async function onRequest(context) {
     let destination;
     let redirectInput = body.redirectUrl.trim();
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(redirectInput)) redirectInput = "https://" + redirectInput;
-    else if (/^http:\/\//i.test(redirectInput)) redirectInput = redirectInput.replace(/^http:\/\//i, "https://");
     try { destination = new URL(redirectInput); } catch { return json({ error: "Enter a valid website address, like example.com." }, 400, headers); }
-    if (destination.protocol !== "https:") return json({ error: "Only HTTPS website links are allowed." }, 400, headers);
+    if (!["https:", "http:"].includes(destination.protocol)) return json({ error: "Enter a valid HTTP or HTTPS website link." }, 400, headers);
     await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }));
     return json({ ok: true, visitorId, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }, 200, headers);
   }
