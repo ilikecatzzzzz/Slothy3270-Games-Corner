@@ -18,7 +18,18 @@
     .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
     .nav-links button:hover, .nav-links button.active { color: #fff; border-bottom-color: #fff; }
-    .search-wrap { display: flex; justify-content: flex-end; }
+    .search-wrap { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+    .settings-button { min-height: 34px; padding: 0 12px; border: 1px solid #555; background: transparent; color: #ddd; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+    .settings-button:hover { border-color: #fff; color: #fff; }
+    #settingsDialog { width: min(440px, calc(100% - 32px)); padding: 26px; border: 1px solid #555; border-radius: 0; background: #101010; color: #f5f5f5; }
+    #settingsDialog::backdrop { background: rgba(0,0,0,.78); }
+    #settingsDialog h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; }
+    #settingsDialog p { color: #aaa; line-height: 1.5; }
+    #redirectUrlInput { display: block; width: 100%; min-height: 42px; margin: 16px 0 10px; padding: 9px; border: 1px solid #555; border-radius: 0; background: #050505; color: #fff; }
+    .settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .settings-actions button { min-height: 38px; padding: 0 16px; border: 1px solid #777; background: transparent; color: #fff; cursor: pointer; }
+    .settings-actions button.primary { background: #f5f5f5; color: #050505; border-color: #f5f5f5; }
+    #settingsStatus { min-height: 20px; margin: 8px 0 0; font-size: 13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
     .panel { display: none; }
@@ -70,7 +81,10 @@
       <button type="button" data-tab="games">Games</button>
       <button type="button" data-tab="about">About</button>
     </div>
-    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
+    <div class="search-wrap">
+      <input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games">
+      <button class="settings-button" type="button" data-action="open-settings">Settings</button>
+    </div>
   </nav>
   <main>
     <section id="home" class="panel active">
@@ -131,6 +145,17 @@
     </section>
   </main>
   <footer>Slothy3270's Games Corner</footer>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <p>Choose the website your saved redirect should open.</p>
+    <label for="redirectUrlInput">Redirect link</label>
+    <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
+    <p id="settingsStatus" role="status" aria-live="polite"></p>
+    <div class="settings-actions">
+      <button type="button" data-action="close-settings">Cancel</button>
+      <button class="primary" type="button" data-action="save-settings">Save Link</button>
+    </div>
+  </dialog>
   <script>
     function showTab(tabName) {
       document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
@@ -191,6 +216,42 @@
       if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
     }
+    const settingsDialog = document.getElementById('settingsDialog');
+    const redirectUrlInput = document.getElementById('redirectUrlInput');
+    const settingsStatus = document.getElementById('settingsStatus');
+
+    async function openSettings() {
+      settingsStatus.textContent = 'Loading saved link...';
+      settingsDialog.showModal();
+      try {
+        const response = await fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not load settings.');
+        redirectUrlInput.value = data.redirectUrl || '';
+        settingsStatus.textContent = '';
+      } catch (error) {
+        settingsStatus.textContent = error.message || 'Could not load settings.';
+      }
+    }
+
+    async function saveSettings() {
+      settingsStatus.textContent = 'Saving...';
+      try {
+        const response = await fetch('/api/settings', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ redirectUrl: redirectUrlInput.value.trim() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save link.');
+        redirectUrlInput.value = data.redirectUrl;
+        settingsStatus.textContent = 'Link saved!';
+      } catch (error) {
+        settingsStatus.textContent = error.message || 'Could not save link.';
+      }
+    }
+
     // Use delegated click handling instead of inline onclick attributes.
     // This is more reliable when the page is hosted inside Google Sites' embed frame.
     document.addEventListener('click', event => {
@@ -200,6 +261,9 @@
         case 'toggle-fullscreen': toggleGameExpanded(); break;
         case 'quit-game': hideGame(); break;
         case 'show-games': showTab('games'); break;
+        case 'open-settings': openSettings(); break;
+        case 'close-settings': settingsDialog.close(); break;
+        case 'save-settings': saveSettings(); break;
         case 'play-soflo': showGame(); break;
         case 'play-run3': showGame('run3Player'); break;
       }
