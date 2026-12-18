@@ -237,7 +237,6 @@
       let link = value.trim();
       if (!link) return '';
       if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(link)) link = 'https://' + link;
-      else if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, 'https://');
       return link;
     }
 
