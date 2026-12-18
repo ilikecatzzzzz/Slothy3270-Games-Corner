@@ -151,6 +151,7 @@
     <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
     <p id="settingsStatus" role="status" aria-live="polite"></p>
     <div class="settings-actions">
+      <button type="button" data-action="reset-classroom">Reset to Google Classroom</button>
       <button class="primary" type="button" data-action="save-and-close-settings">Close</button>
     </div>
   </dialog>
@@ -240,7 +241,8 @@
       return link;
     }
 
-    async function saveSettings() {
+    async function saveSettings(resetToClassroom = false) {
+      if (resetToClassroom) redirectUrlInput.value = 'https://classroom.google.com/';
       settingsStatus.textContent = 'Saving...';
       try {
         const normalizedLink = normalizeRedirectUrl(redirectUrlInput.value);
@@ -253,21 +255,9 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
-        settingsStatus.textContent = 'Link saved! Setting up your Panic Button...';
-
-        // The embedded Games Corner cookie is partitioned under Google Sites.
-        // Briefly visit this same Cloudflare origin as a top-level page so the
-        // visitor ID is also saved as a first-party cookie for /panic.
-        if (data.visitorId) {
-          const returnTo = document.referrer || 'https://sites.google.com/';
-          const handoff = new URL('/register', window.location.origin);
-          handoff.searchParams.set('visitor', data.visitorId);
-          handoff.searchParams.set('return', returnTo);
-          window.top.location.href = handoff.href;
-          return;
-        }
-
-        settingsStatus.textContent = 'Link saved, but visitor handoff was unavailable.';
+        settingsStatus.textContent = resetToClassroom
+          ? 'Reset to Google Classroom saved.'
+          : 'Link saved.';
         settingsDialog.close();
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
@@ -285,6 +275,7 @@
         case 'show-games': showTab('games'); break;
         case 'open-settings': openSettings(); break;
         case 'save-and-close-settings': saveSettings(); break;
+        case 'reset-classroom': saveSettings(true); break;
         case 'play-soflo': showGame(); break;
         case 'play-run3': showGame('run3Player'); break;
       }
