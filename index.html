@@ -27,6 +27,8 @@
     #settingsDialog h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; }
     #settingsDialog p { color: #aaa; line-height: 1.5; }
     #redirectUrlInput { display: block; width: 100%; min-height: 42px; margin: 16px 0 10px; padding: 9px; border: 1px solid #555; border-radius: 0; background: #050505; color: #fff; }
+    .setting-toggle { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; color: #f5f5f5; cursor: pointer; }
+    .setting-toggle input { width: 18px; height: 18px; accent-color: #f5f5f5; }
     .settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .settings-actions button { min-height: 38px; padding: 0 16px; border: 1px solid #777; background: transparent; color: #fff; cursor: pointer; }
     .settings-actions button.primary { background: #f5f5f5; color: #050505; border-color: #f5f5f5; }
@@ -281,7 +283,11 @@
   <footer>Slothy3270's Games Corner</footer>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
-    <p>Choose the website your saved redirect should open.</p>
+    <p>Choose your Panic Button options and redirect link.</p>
+    <label class="setting-toggle" for="panicEnabledInput">
+      <input id="panicEnabledInput" type="checkbox" checked>
+      <span>Panic Button (show announcement bar)</span>
+    </label>
     <label for="redirectUrlInput">Redirect link</label>
     <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
     <p id="settingsStatus" role="status" aria-live="polite"></p>
@@ -383,6 +389,7 @@
     }
     const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
+    const panicEnabledInput = document.getElementById('panicEnabledInput');
     const settingsStatus = document.getElementById('settingsStatus');
     let currentVisitorId = '';
 
@@ -394,6 +401,7 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not load settings.');
         redirectUrlInput.value = data.redirectUrl || '';
+        panicEnabledInput.checked = data.panicEnabled !== false;
         currentVisitorId = data.visitorId || '';
         settingsStatus.textContent = '';
       } catch (error) {
@@ -426,7 +434,7 @@
           method: 'PUT',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redirectUrl: normalizedLink })
+          body: JSON.stringify({ redirectUrl: normalizedLink, panicEnabled: panicEnabledInput.checked })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
