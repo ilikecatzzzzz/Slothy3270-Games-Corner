@@ -58,6 +58,29 @@
     .chat-footer .logout { margin-right: auto; }
     .chat-footer small { color: #777; }
     @media (max-width: 560px) { .chat-heading { align-items: flex-start; flex-direction: column; } .chat-compose { padding: 10px; } .chat-messages { padding: 10px; } }
+    .chat-workspace { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:560px; }
+    .chat-sidebar { padding:14px; border-right:1px solid #292929; background:#070707; }
+    .chat-sidebar h3 { margin:18px 0 8px; color:#aaa; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+    .chat-sidebar h3:first-child { margin-top:0; }
+    .chat-side-button,.chat-list-button { display:block; width:100%; padding:10px; margin:5px 0; border:1px solid #292929; background:#0d0d0d; color:#eee; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+    .chat-side-button:hover,.chat-list-button:hover,.chat-list-button.active { border-color:#aaa; background:#171717; }
+    .chat-side-form { display:flex; gap:6px; margin:8px 0; }
+    .chat-side-form input,.chat-side-input { width:100%; min-width:0; min-height:38px; padding:8px; border:1px solid #444; background:#050505; color:#fff; }
+    .chat-side-form button,.chat-small-button { min-height:36px; padding:0 10px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
+    .chat-main { min-width:0; display:flex; flex-direction:column; }
+    .chat-main-head { padding:15px 18px; border-bottom:1px solid #292929; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .chat-main-head h2 { margin:0; font-size:18px; letter-spacing:1px; }
+    .chat-main-head small { color:#888; }
+    .chat-new-form { padding:12px 18px; border-bottom:1px solid #292929; display:flex; flex-wrap:wrap; gap:8px; }
+    .chat-new-form input { flex:1 1 150px; min-width:0; min-height:38px; padding:8px; border:1px solid #444; background:#050505; color:#fff; }
+    .chat-new-form button { min-height:38px; padding:0 12px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
+    .chat-members { padding:8px 18px; color:#888; font-size:12px; border-bottom:1px solid #222; }
+    .chat-inbox-request { padding:8px; margin:6px 0; border:1px solid #292929; font-size:12px; overflow-wrap:anywhere; }
+    .chat-inbox-request button { margin:6px 5px 0 0; min-height:28px; padding:0 8px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
+    .chat-sidebar-status { color:#aaa; font-size:12px; min-height:20px; overflow-wrap:anywhere; }
+    .chat-empty { margin:auto; padding:30px; color:#888; text-align:center; line-height:1.6; }
+    @media(max-width:700px){.chat-workspace{grid-template-columns:1fr}.chat-sidebar{border-right:0;border-bottom:1px solid #292929;display:grid;grid-template-columns:1fr 1fr;gap:10px}.chat-sidebar section{min-width:0}.chat-sidebar h3{margin-top:4px}.chat-main{min-height:440px}}
+
 
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
@@ -189,16 +212,48 @@
             <p id="chatStatus" role="status" aria-live="polite"></p>
           </div>
           <div id="chatRoom" hidden>
-            <div class="chat-messages" id="chatMessages" aria-live="polite"><p class="chat-note">Loading messages...</p></div>
-            <form class="chat-compose" id="chatCompose">
-              <input id="chatMessageInput" type="text" maxlength="300" autocomplete="off" placeholder="Write a message..." aria-label="Chat message" required>
-              <button class="primary" type="submit">Send</button>
-            </form>
-            <div class="chat-footer">
-              <button class="logout" type="button" id="chatLogout">Log out</button>
-              <small>Public chat · Be respectful · Don't share personal information</small>
+            <div class="chat-workspace">
+              <aside class="chat-sidebar">
+                <section>
+                  <h3>Your chats</h3>
+                  <button class="chat-side-button" type="button" id="newChatToggle">+ New group chat</button>
+                  <div id="chatConversationList"><p class="chat-note">No chats yet.</p></div>
+                </section>
+                <section>
+                  <h3>Friends</h3>
+                  <form class="chat-side-form" id="friendRequestForm">
+                    <input id="friendUsername" type="text" maxlength="18" placeholder="Username" aria-label="Friend username" required>
+                    <button type="submit">Add</button>
+                  </form>
+                  <div id="chatFriendList"><p class="chat-note">No friends yet.</p></div>
+                  <h3>Friend requests</h3>
+                  <div id="chatIncomingRequests"><p class="chat-note">No pending requests.</p></div>
+                  <p id="chatSidebarStatus" class="chat-sidebar-status" role="status" aria-live="polite"></p>
+                </section>
+              </aside>
+              <section class="chat-main">
+                <div class="chat-main-head">
+                  <div><h2 id="activeChatTitle">Your messages</h2><small id="activeChatSubtitle">Choose a conversation or create one.</small></div>
+                  <button class="chat-small-button" type="button" id="chatLogout">Log out</button>
+                </div>
+                <form class="chat-new-form" id="newChatForm" hidden>
+                  <input id="newChatName" maxlength="40" placeholder="Chat name (optional)" aria-label="Chat name">
+                  <input id="newChatMembers" placeholder="Friend usernames, comma separated" aria-label="Friend usernames" required>
+                  <button type="submit">Create chat</button>
+                </form>
+                <div class="chat-members" id="activeChatMembers" hidden></div>
+                <form class="chat-new-form" id="addChatMemberForm" hidden>
+                  <input id="addChatMemberUsername" maxlength="18" placeholder="Accepted friend's username" aria-label="Add friend to chat" required>
+                  <button type="submit">Add friend</button>
+                </form>
+                <div class="chat-messages" id="chatMessages" aria-live="polite"><p class="chat-empty">Your private conversations will appear here.</p></div>
+                <form class="chat-compose" id="chatCompose">
+                  <input id="chatMessageInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a message..." aria-label="Chat message" required disabled>
+                  <button class="primary" type="submit" disabled>Send</button>
+                </form>
+                <p id="chatRoomStatus" class="chat-note" style="padding:0 18px 12px;margin:0" role="status" aria-live="polite"></p>
+              </section>
             </div>
-            <p id="chatRoomStatus" class="chat-note" style="padding:0 18px 12px;margin:0" role="status" aria-live="polite"></p>
           </div>
         </div>
       </div>
@@ -342,12 +397,17 @@
     let chatAuthMode = 'create';
     let chatPollTimer = null;
     let chatIsLoggedIn = false;
+    let activeConversationId = '';
+    let chatDashboard = { friends: [], incoming: [], outgoing: [], chats: [] };
 
     async function chatRequest(url, options = {}) {
       const response = await fetch(url, { credentials: 'include', cache: 'no-store', ...options });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Chat request failed.');
       return data;
+    }
+    function chatPost(url, payload) {
+      return chatRequest(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
     }
     function setChatAuthMode(mode) {
       chatAuthMode = mode;
@@ -361,100 +421,167 @@
       document.querySelectorAll('[data-chat-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chatMode === mode)));
       document.getElementById('chatStatus').textContent = '';
     }
-    async function loadChatMessages() {
-      if (!chatIsLoggedIn) return;
-      try {
-        const data = await chatRequest('/api/chat?mode=messages');
-        const list = document.getElementById('chatMessages');
-        list.replaceChildren();
-        if (!data.messages.length) {
-          const empty = document.createElement('p');
-          empty.className = 'chat-note';
-          empty.textContent = 'No messages yet. Start the conversation!';
-          list.append(empty);
-        }
-        for (const message of data.messages) {
-          const item = document.createElement('article');
-          item.className = 'chat-message';
-          const head = document.createElement('div');
-          head.className = 'chat-message-head';
-          const username = document.createElement('strong');
-          username.textContent = message.username;
-          const time = document.createElement('time');
-          time.textContent = new Date(message.created_at * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          head.append(username, time);
-          const text = document.createElement('p');
-          text.textContent = message.body;
-          const report = document.createElement('button');
-          report.type = 'button';
-          report.textContent = 'Report';
-          report.addEventListener('click', async () => {
-            if (!window.confirm('Report this message to the site owner?')) return;
-            try {
-              await chatRequest('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'report', messageId: message.id, reason: 'Reported by chat user' }) });
-              document.getElementById('chatRoomStatus').textContent = 'Message reported.';
-            } catch (error) { document.getElementById('chatRoomStatus').textContent = error.message; }
-          });
-          item.append(head, text, report);
-          list.append(item);
-        }
-        list.scrollTop = list.scrollHeight;
-      } catch (error) {
-        document.getElementById('chatRoomStatus').textContent = error.message;
+    function addChatText(parent, tag, value, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value;
+      parent.append(node);
+      return node;
+    }
+    async function refreshChatDashboard() {
+      const data = await chatRequest('/api/social?mode=dashboard');
+      chatDashboard = data;
+      const list = document.getElementById('chatConversationList');
+      list.replaceChildren();
+      if (!data.chats.length) addChatText(list,'p','No chats yet. Create one with a friend.','chat-note');
+      for (const chat of data.chats) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chat-list-button' + (chat.id === activeConversationId ? ' active' : '');
+        button.textContent = chat.name + ' · ' + chat.member_count + ' members';
+        button.addEventListener('click', () => openConversation(chat.id));
+        list.append(button);
       }
+      const friends = document.getElementById('chatFriendList');
+      friends.replaceChildren();
+      if (!data.friends.length) addChatText(friends,'p','No friends yet. Add someone by username.','chat-note');
+      for (const friend of data.friends) addChatText(friends,'div',friend.username,'chat-note');
+      const requests = document.getElementById('chatIncomingRequests');
+      requests.replaceChildren();
+      if (!data.incoming.length) addChatText(requests,'p','No pending requests.','chat-note');
+      for (const request of data.incoming) {
+        const item = document.createElement('div');
+        item.className = 'chat-inbox-request';
+        addChatText(item,'strong',request.username);
+        const accept = document.createElement('button');
+        accept.type='button'; accept.textContent='Accept';
+        accept.addEventListener('click', async () => {
+          try { await chatPost('/api/social',{action:'accept_request',requestId:request.id}); await refreshChatDashboard(); }
+          catch(error){ document.getElementById('chatSidebarStatus').textContent=error.message; }
+        });
+        const decline = document.createElement('button');
+        decline.type='button'; decline.textContent='Decline';
+        decline.addEventListener('click', async () => {
+          try { await chatPost('/api/social',{action:'reject_request',requestId:request.id}); await refreshChatDashboard(); }
+          catch(error){ document.getElementById('chatSidebarStatus').textContent=error.message; }
+        });
+        item.append(accept,decline); requests.append(item);
+      }
+    }
+    async function loadConversation() {
+      if (!activeConversationId || !chatIsLoggedIn) return;
+      const data = await chatRequest('/api/social?mode=conversation&id='+encodeURIComponent(activeConversationId));
+      document.getElementById('activeChatTitle').textContent = data.conversation.name;
+      document.getElementById('activeChatSubtitle').textContent = data.members.length+' people in this chat';
+      document.getElementById('activeChatMembers').hidden = false;
+      document.getElementById('activeChatMembers').textContent = 'Members: '+data.members.map(x=>x.username).join(', ');
+      const addForm=document.getElementById('addChatMemberForm');
+      addForm.hidden = data.conversation.created_by !== chatCurrentUserId;
+      const messages=document.getElementById('chatMessages');
+      messages.replaceChildren();
+      if (!data.messages.length) addChatText(messages,'p','No messages yet. Say hello!','chat-empty');
+      for(const message of data.messages){
+        const item=document.createElement('article'); item.className='chat-message';
+        const head=document.createElement('div'); head.className='chat-message-head';
+        addChatText(head,'strong',message.username);
+        const time=document.createElement('time'); time.textContent=new Date(message.created_at*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); head.append(time);
+        addChatText(item,'p',message.body);
+        const report=document.createElement('button'); report.type='button'; report.textContent='Report';
+        report.addEventListener('click',async()=>{
+          if(!window.confirm('Report this message to the site owner?'))return;
+          try{await chatPost('/api/social',{action:'report_message',messageId:message.id,reason:'Reported by chat user'});document.getElementById('chatRoomStatus').textContent='Message reported.';}
+          catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
+        });
+        item.prepend(head); item.append(report); messages.append(item);
+      }
+      messages.scrollTop=messages.scrollHeight;
+      document.getElementById('chatMessageInput').disabled=false;
+      document.querySelector('#chatCompose button').disabled=false;
+    }
+    let chatCurrentUserId = '';
+    async function openConversation(id) {
+      activeConversationId=id;
+      document.getElementById('chatMessageInput').disabled=true;
+      document.querySelector('#chatCompose button').disabled=true;
+      document.getElementById('chatRoomStatus').textContent='';
+      try { await loadConversation(); await refreshChatDashboard(); }
+      catch(error){ document.getElementById('chatRoomStatus').textContent=error.message; }
     }
     async function openChat() {
       try {
-        const data = await chatRequest('/api/chat?mode=me');
-        chatIsLoggedIn = data.loggedIn;
-        document.getElementById('chatAuth').hidden = chatIsLoggedIn;
-        document.getElementById('chatRoom').hidden = !chatIsLoggedIn;
-        document.getElementById('chatWelcome').textContent = chatIsLoggedIn ? 'Signed in as ' + data.username : 'Sign in to join the chat.';
-        if (chatIsLoggedIn) {
-          await loadChatMessages();
-          if (!chatPollTimer) chatPollTimer = setInterval(loadChatMessages, 6000);
+        const data=await chatRequest('/api/chat?mode=me');
+        chatIsLoggedIn=data.loggedIn;
+        chatCurrentUserId=data.userId||'';
+        document.getElementById('chatAuth').hidden=chatIsLoggedIn;
+        document.getElementById('chatRoom').hidden=!chatIsLoggedIn;
+        document.getElementById('chatWelcome').textContent=chatIsLoggedIn?'Signed in as '+data.username:'Sign in to join the chat.';
+        if(chatIsLoggedIn){
+          await refreshChatDashboard();
+          if(activeConversationId && chatDashboard.chats.some(x=>x.id===activeConversationId)) await loadConversation();
+          else if(chatDashboard.chats.length) await openConversation(chatDashboard.chats[0].id);
+          else {
+            document.getElementById('activeChatTitle').textContent='Your messages';
+            document.getElementById('activeChatSubtitle').textContent='Add a friend and create a chat.';
+            document.getElementById('chatMessages').replaceChildren();
+            addChatText(document.getElementById('chatMessages'),'p','Your private conversations will appear here.','chat-empty');
+            document.getElementById('activeChatMembers').hidden=true;
+            document.getElementById('addChatMemberForm').hidden=true;
+          }
+          if(!chatPollTimer) chatPollTimer=setInterval(async()=>{if(chatIsLoggedIn){try{await refreshChatDashboard();if(activeConversationId)await loadConversation();}catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}}},7000);
         } else {
-          if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
+          if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
+          activeConversationId='';
           setChatAuthMode('create');
         }
-      } catch (error) {
-        document.getElementById('chatStatus').textContent = error.message;
-      }
+      } catch(error){document.getElementById('chatStatus').textContent=error.message;}
     }
-    document.getElementById('chatAuthForm').addEventListener('submit', async event => {
+    document.getElementById('chatAuthForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const status = document.getElementById('chatStatus');
-      const username = document.getElementById('chatUsername').value.trim();
-      const password = document.getElementById('chatPassword').value;
-      status.textContent = chatAuthMode === 'login' ? 'Logging in...' : 'Creating account...';
-      try {
-        await chatRequest('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: chatAuthMode, username, password }) });
-        document.getElementById('chatPassword').value = '';
-        await openChat();
-      } catch (error) { status.textContent = error.message; }
+      const status=document.getElementById('chatStatus');
+      const username=document.getElementById('chatUsername').value.trim();
+      const password=document.getElementById('chatPassword').value;
+      status.textContent=chatAuthMode==='login'?'Logging in...':'Creating account...';
+      try{await chatPost('/api/chat',{action:chatAuthMode,username,password});document.getElementById('chatPassword').value='';await openChat();}
+      catch(error){status.textContent=error.message;}
     });
-    document.querySelectorAll('[data-chat-mode]').forEach(button => button.addEventListener('click', () => setChatAuthMode(button.dataset.chatMode)));
-    document.getElementById('chatCompose').addEventListener('submit', async event => {
+    document.querySelectorAll('[data-chat-mode]').forEach(button=>button.addEventListener('click',()=>setChatAuthMode(button.dataset.chatMode)));
+    document.getElementById('friendRequestForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const input = document.getElementById('chatMessageInput');
-      const status = document.getElementById('chatRoomStatus');
-      const message = input.value.trim();
-      if (!message) return;
-      try {
-        await chatRequest('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', message }) });
-        input.value = '';
-        status.textContent = '';
-        await loadChatMessages();
-      } catch (error) { status.textContent = error.message; }
+      const input=document.getElementById('friendUsername');
+      const status=document.getElementById('chatSidebarStatus');
+      try{const result=await chatPost('/api/social',{action:'friend_request',username:input.value.trim()});status.textContent=result.message;input.value='';await refreshChatDashboard();}
+      catch(error){status.textContent=error.message;}
     });
-    document.getElementById('chatLogout').addEventListener('click', async () => {
-      try {
-        await chatRequest('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) });
-        chatIsLoggedIn = false;
-        document.getElementById('chatPassword').value = '';
-        await openChat();
-        document.getElementById('chatStatus').textContent = 'You are logged out.';
-      } catch (error) { document.getElementById('chatRoomStatus').textContent = error.message; }
+    document.getElementById('newChatToggle').addEventListener('click',()=>{
+      const form=document.getElementById('newChatForm');form.hidden=!form.hidden;
+      if(!form.hidden)document.getElementById('newChatMembers').focus();
+    });
+    document.getElementById('newChatForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const names=document.getElementById('newChatMembers').value.split(',').map(x=>x.trim()).filter(Boolean);
+      try{
+        const result=await chatPost('/api/social',{action:'create_chat',name:document.getElementById('newChatName').value,usernames:names});
+        document.getElementById('newChatName').value='';document.getElementById('newChatMembers').value='';
+        document.getElementById('newChatForm').hidden=true;
+        await refreshChatDashboard();await openConversation(result.id);
+      }catch(error){document.getElementById('chatSidebarStatus').textContent=error.message;}
+    });
+    document.getElementById('addChatMemberForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const input=document.getElementById('addChatMemberUsername');
+      try{await chatPost('/api/social',{action:'add_member',conversationId:activeConversationId,username:input.value.trim()});input.value='';await loadConversation();await refreshChatDashboard();}
+      catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
+    });
+    document.getElementById('chatCompose').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const input=document.getElementById('chatMessageInput'),message=input.value.trim();
+      if(!message||!activeConversationId)return;
+      try{await chatPost('/api/social',{action:'send_message',conversationId:activeConversationId,message});input.value='';document.getElementById('chatRoomStatus').textContent='';await loadConversation();}
+      catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
+    });
+    document.getElementById('chatLogout').addEventListener('click',async()=>{
+      try{await chatPost('/api/chat',{action:'logout'});chatIsLoggedIn=false;activeConversationId='';document.getElementById('chatPassword').value='';await openChat();document.getElementById('chatStatus').textContent='You are logged out.';}
+      catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
 
     // Use delegated click handling instead of inline onclick attributes.
