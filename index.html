@@ -11,34 +11,13 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
-    .panic-bar { position: sticky; top: 0; z-index: 1001; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 10px; background: #000; border-bottom: 1px solid #292929; }
     /* Keep the Panic Button in the main full-page embed so its saved destination is used. */
-    .panic-bar .player-actions { display: none; position: static; transform: none; align-items: center; justify-content: flex-end; flex: 0 0 auto; gap: 6px; margin: 0; }
-    .panic-bar.fullscreen-controls .player-actions { display: flex; }
-    body.panic-disabled .panic-bar, body.game-is-expanded.hide-panic-on-fullscreen .panic-bar { display:none; }
-    .panic-button, .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
-    .panic-button:hover, .outline-button:hover { background: #fff; color: #050505; }
     .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
     .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
     .nav-links button:hover, .nav-links button.active { color: #fff; border-bottom-color: #fff; }
     .search-wrap { display: flex; justify-content: flex-end; }
-    .settings-button { width: 38px; height: 38px; border: 1px solid #555; background: #080808; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .settings-button:hover { background: #fff; color: #050505; }
-    .settings-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-    .settings-backdrop { display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:18px; }
-    .settings-backdrop.open { display:flex; }
-    .settings-dialog { width:min(460px,100%); padding:26px; border:1px solid #555; background:#0b0b0b; box-shadow:0 18px 70px #000; }
-    .settings-dialog h2 { margin:0 0 10px; letter-spacing:2px; text-transform:uppercase; }
-    .settings-dialog label { display:block; margin:20px 0 8px; color:#ddd; font-size:14px; }
-    .settings-dialog input { width:100%; min-height:44px; padding:10px; border:1px solid #555; background:#050505; color:#fff; }
-    .keybind-row { display:flex; gap:8px; align-items:center; }
-    .keybind-row input { flex:1; min-width:0; }
-    .keybind-row button { min-height:44px; padding:0 12px; border:1px solid #aaa; background:transparent; color:#fff; cursor:pointer; white-space:nowrap; }
-    .settings-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-    .settings-actions button { min-height:42px; padding:0 16px; border:1px solid #aaa; background:transparent; color:#fff; cursor:pointer; }
-    .settings-status { min-height:22px; margin:12px 0 0; color:#aaa; font-size:13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
     .panel { display: none; }
@@ -55,14 +34,8 @@
     #player { display: none; margin-top: 22px; }
     #player.game-expanded, #run3Player.game-expanded { position: fixed; z-index: 1000; inset: 0; width:100vw; height:100dvh; display: block !important; margin: 0; padding: 0; overflow: hidden; background: #050505; }
     /* Keep SoFlo Wheelie Life at the full viewport height so its bottom on-screen controls are not clipped. The site's top bar overlays the game. */
-    body.panic-disabled #player.game-expanded #inlinePlayerActions,
-    body.game-is-expanded.hide-panic-on-fullscreen #player.game-expanded #inlinePlayerActions { display:flex !important; position:fixed; z-index:1002; top:10px; right:10px; margin:0; }
-    body.panic-disabled #run3Player.game-expanded > .player-actions,
-    body.game-is-expanded.hide-panic-on-fullscreen #run3Player.game-expanded > .player-actions { display:flex; position:fixed; z-index:1002; top:10px; right:10px; margin:0; }
     #player.game-expanded iframe, #run3Player.game-expanded iframe { position:absolute; inset:0; display:block; width:100%; height:100% !important; min-height:0 !important; max-height:none; border:0; }
     #player.game-expanded .player-actions, #run3Player.game-expanded .player-actions { display:flex; position:absolute; z-index:1002; top:10px; right:10px; margin:0; }
-    /* In expanded SoFlo mode, use the controls in the top panic bar only. */
-    #player.game-expanded #inlinePlayerActions { display:none !important; }
     .player-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #player.game-expanded .muted, #run3Player.game-expanded .muted { display: none; }
     
@@ -72,10 +45,6 @@
     iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #333; background: #000; }
     footer { padding: 28px 18px; border-top: 1px solid #292929; color: #777; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
     @media (max-width: 760px) {
-      .panic-bar { min-height: 54px; justify-content: space-between; padding: 6px 8px; }
-      .panic-button { min-height: 38px; max-width: calc(100% - 96px); padding: 0 10px; font-size: 11px; letter-spacing: 1px; }
-      .panic-bar.fullscreen-controls .player-actions { display: flex; }
-      .panic-bar .player-actions .icon-button { flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; }
       .site-nav { grid-template-columns: 1fr; justify-items: center; gap: 13px; padding: 16px 12px; }
       .brand { white-space: normal; text-align: center; font-size: 13px; }
       .search-wrap { width: 100%; justify-content: center; }
@@ -85,10 +54,6 @@
       .hero .outline-button { min-height: 54px; padding: 0 30px; }
     }
     @media (max-width: 420px) {
-      .panic-bar { gap: 5px; padding-left: 6px; padding-right: 6px; }
-      .panic-button { max-width: calc(100% - 86px); padding: 0 7px; font-size: 10px; letter-spacing: .7px; }
-      .panic-bar .player-actions { gap: 4px; }
-      .panic-bar .player-actions .icon-button { flex-basis: 34px; width: 34px; height: 34px; min-height: 34px; }
       .nav-links { gap: 18px; }
       .nav-links button { font-size: 15px; }
       .hero h1 { font-size: 36px; }
@@ -97,24 +62,12 @@
   </style>
 </head>
 <body>
-  <div class="panic-bar" id="panicBar">
-    <a class="panic-button" id="panicButton" href="https://classroom.google.com/" target="_top">Panic Button</a>
-    <div class="player-actions" id="fullscreenActions">
-      <button class="icon-button" type="button" data-action="toggle-fullscreen" id="expandGameButton" aria-label="Exit full screen" title="Exit full screen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
-      </button>
-      <button class="icon-button" type="button" data-action="quit-game" aria-label="Close game" title="Close game">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-  </div>
   <nav class="site-nav" aria-label="Main navigation">
     <div class="brand">✧ Slothy3270's Games Corner</div>
     <div class="nav-links">
       <button class="active" type="button" data-tab="home">Home</button>
       <button type="button" data-tab="games">Games</button>
       <button type="button" data-tab="about">About</button>
-      <button class="settings-button" type="button" data-action="open-settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.3-.6a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3.3l-.2-1.5a7.8 7.8 0 0 1-1.7-1l-1.3.6-1.6-2.8 1.1-.9a7.5 7.5 0 0 1 0-2l-1.1-.9 1.6-2.8 1.3.6a7.8 7.8 0 0 1 1.7-1l.2-1.5h3.3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.3-.6 1.6 2.8-1.1.9a7.5 7.5 0 0 1 0 2Z"/></svg></button>
     </div>
     <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
   </nav>
@@ -176,230 +129,8 @@
       <div class="content-area"><h1 class="section-title">About</h1><p class="muted">Welcome to Slothy3270's Games Corner.</p></div>
     </section>
   </main>
-  <div class="settings-backdrop" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" data-action="backdrop-close">
-    <div class="settings-dialog">
-      <h2 id="settingsTitle">Settings</h2>
-      <p class="muted">Choose where the Panic Button sends you. Your setting is saved for this browser.</p>
-      <label for="panicLabel">Panic Button name</label>
-      <input id="panicLabel" type="text" maxlength="30" placeholder="Panic Button">
-      <div class="settings-actions" style="margin-top:8px"><button type="button" data-action="reset-panic-label">Reset to Panic Button</button></div>
-      <label for="panicEnabled">Show Panic Button</label>
-      <input id="panicEnabled" type="checkbox" checked style="width:22px;min-height:22px;accent-color:#fff">
-      <label for="hidePanicOnFullscreen">Hide Panic Button while playing full screen</label>
-      <input id="hidePanicOnFullscreen" type="checkbox" style="width:22px;min-height:22px;accent-color:#fff">
-      <label for="panicKeybindEnabled">Enable Panic Button keyboard shortcut</label>
-      <input id="panicKeybindEnabled" type="checkbox" style="width:22px;min-height:22px;accent-color:#fff">
-      <div id="keybindSettings" hidden>
-        <label for="panicKeybind">Choose keyboard shortcut</label>
-        <div class="keybind-row"><input id="panicKeybind" type="text" value="" readonly placeholder="No shortcut selected" aria-label="Current Panic Button shortcut"><button type="button" id="recordKeybindButton" data-action="record-keybind">Record</button></div>
-        <p class="muted" id="keybindHint" style="font-size:12px;margin:7px 0 0">Click Record, then press your shortcut.</p>
-      </div>
-      <label for="panicDestination">Panic Button destination</label>
-      <input id="panicDestination" type="text" inputmode="url" placeholder="youtube.com">
-      <div class="settings-actions"><button type="button" data-action="reset-settings">Reset to Google Classroom</button><button type="button" data-action="close-settings">Close</button></div>
-      <p class="settings-status" id="settingsStatus" role="status"></p>
-    </div>
-  </div>
   <footer>Slothy3270's Games Corner</footer>
   <script>
-    const DEFAULT_PANIC_DESTINATION = 'https://classroom.google.com/';
-    const DEFAULT_PANIC_LABEL = 'Panic Button';
-    let panicDestination = DEFAULT_PANIC_DESTINATION;
-    let panicLabel = DEFAULT_PANIC_LABEL;
-    let panicEnabled = true;
-    let hidePanicOnFullscreen = false;
-    let panicKeybindEnabled = false;
-    let panicKeybind = "";
-    let recordingKeybind = false;
-    function panicRedirect() {
-      const destination = panicDestination || DEFAULT_PANIC_DESTINATION;
-      // Called directly from the visitor's click/keyboard activation so the browser can authorize top-level navigation.
-      try { window.top.location.assign(destination); }
-      catch (error) { window.location.assign(destination); }
-    }
-    // Explicitly route the visible Panic Button through the same-tab navigation function.
-    document.getElementById('panicButton').addEventListener('click', event => {
-      event.preventDefault();
-      panicRedirect();
-    });
-    async function getSettingsVisitorId() {
-      const key = 'slothy_settings_visitor';
-      const windowNamePrefix = 'slothy-settings-visitor:';
-      const validId = value => /^[a-f0-9-]{36}$/i.test(value || '');
-      // IndexedDB is partitioned by the embedding site in modern browsers,
-      // so it can retain an ID for this Google Sites embed without third-party cookies.
-      try {
-        const db = await new Promise((resolve, reject) => {
-          const request = indexedDB.open('slothy-settings-storage', 1);
-          request.onupgradeneeded = () => {
-            if (!request.result.objectStoreNames.contains('visitor')) request.result.createObjectStore('visitor');
-          };
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-        const savedId = await new Promise((resolve, reject) => {
-          const tx = db.transaction('visitor', 'readonly');
-          const request = tx.objectStore('visitor').get(key);
-          request.onsuccess = () => resolve(request.result || '');
-          request.onerror = () => reject(request.error);
-        });
-        if (validId(savedId)) { db.close(); return savedId; }
-        const newId = crypto.randomUUID();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction('visitor', 'readwrite');
-          tx.objectStore('visitor').put(newId, key);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-          tx.onabort = () => reject(tx.error);
-        });
-        db.close();
-        try { window.name = windowNamePrefix + newId; } catch (error) {}
-        return newId;
-      } catch (error) {}
-      let id = '';
-      try { id = localStorage.getItem(key) || ''; } catch (error) {}
-      if (!validId(id)) {
-        const savedInWindowName = window.name.startsWith(windowNamePrefix)
-          ? window.name.slice(windowNamePrefix.length) : '';
-        if (validId(savedInWindowName)) id = savedInWindowName;
-      }
-      if (!validId(id)) id = crypto.randomUUID();
-      try { localStorage.setItem(key, id); } catch (error) {}
-      try { window.name = windowNamePrefix + id; } catch (error) {}
-      return id;
-    }
-    const settingsVisitorIdPromise = getSettingsVisitorId();
-    async function loadSettings() {
-      try {
-        const settingsVisitorId = await settingsVisitorIdPromise;
-        const response = await fetch('/api/settings', { headers: settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {} });
-        if (!response.ok) throw new Error('Settings could not load');
-        const data = await response.json();
-        if (typeof data.redirectUrl === 'string') panicDestination = data.redirectUrl;
-        if (typeof data.buttonLabel === 'string' && data.buttonLabel.trim()) panicLabel = data.buttonLabel.trim();
-        if (typeof data.panicEnabled === 'boolean') panicEnabled = data.panicEnabled;
-        if (typeof data.hidePanicOnFullscreen === 'boolean') hidePanicOnFullscreen = data.hidePanicOnFullscreen;
-        if (typeof data.panicKeybindEnabled === 'boolean') panicKeybindEnabled = data.panicKeybindEnabled;
-        if (typeof data.panicKeybind === 'string') panicKeybind = data.panicKeybind;
-        document.getElementById('panicKeybindEnabled').checked = panicKeybindEnabled;
-        document.getElementById('keybindSettings').hidden = !panicKeybindEnabled;
-        document.getElementById('panicKeybind').value = formatKeybind(panicKeybind);
-        document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
-        document.getElementById('panicButton').textContent = panicLabel;
-        document.getElementById('panicButton').href = panicDestination;
-        document.getElementById('panicButton').href = panicDestination || DEFAULT_PANIC_DESTINATION;
-        document.getElementById('panicEnabled').checked = panicEnabled;
-        document.body.classList.toggle('panic-disabled', !panicEnabled);
-      document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
-      } catch (error) { console.warn('Using default panic destination:', error); }
-    }
-    function openSettings() {
-      document.getElementById('panicDestination').value = panicDestination;
-      document.getElementById('panicLabel').value = panicLabel;
-      document.getElementById('panicEnabled').checked = panicEnabled;
-      document.getElementById('hidePanicOnFullscreen').checked = hidePanicOnFullscreen;
-      document.getElementById('panicKeybindEnabled').checked = panicKeybindEnabled;
-      document.getElementById('keybindSettings').hidden = !panicKeybindEnabled;
-      document.getElementById('panicKeybind').value = formatKeybind(panicKeybind);
-      document.getElementById('settingsStatus').textContent = '';
-      document.getElementById('settingsBackdrop').classList.add('open');
-    }
-    async function closeSettings() {
-      const saved = await saveSettings();
-      if (saved) document.getElementById('settingsBackdrop').classList.remove('open');
-    }
-    async function saveSettings() {
-      const field = document.getElementById('panicDestination');
-      const labelField = document.getElementById('panicLabel');
-      const nextLabel = labelField.value.trim();
-      if (!nextLabel) { document.getElementById('settingsStatus').textContent = 'Enter a name for the button.'; return false; }
-      let destinationText = field.value.trim();
-      if (!destinationText) { document.getElementById('settingsStatus').textContent = 'Enter a website address.'; return false; }
-      if (/^http:\/\//i.test(destinationText)) destinationText = destinationText.replace(/^http:\/\//i, 'https://');
-      else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(destinationText)) destinationText = 'https://' + destinationText.replace(/^\/\//, '');
-      let parsed;
-      try { parsed = new URL(destinationText); } catch { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
-      if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) { document.getElementById('settingsStatus').textContent = 'Enter a valid website address, like youtube.com.'; return false; }
-      field.value = parsed.href;
-      try {
-        const settingsVisitorId = await settingsVisitorIdPromise;
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:parsed.href,buttonLabel:nextLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
-        if (!response.ok) throw new Error('Save failed');
-        panicDestination = parsed.href;
-        panicLabel = nextLabel;
-        panicEnabled = document.getElementById('panicEnabled').checked;
-        hidePanicOnFullscreen = document.getElementById('hidePanicOnFullscreen').checked;
-        panicKeybindEnabled = document.getElementById('panicKeybindEnabled').checked;
-        document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
-        document.getElementById('panicButton').textContent = panicLabel;
-        document.getElementById('panicButton').href = panicDestination;
-        document.body.classList.toggle('panic-disabled', !panicEnabled);
-      document.body.classList.toggle('hide-panic-on-fullscreen', hidePanicOnFullscreen);
-        document.getElementById('settingsStatus').textContent = 'Saved!';
-        return true;
-      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not save right now. Please try again.'; return false; }
-    }
-    function resetPanicLabel() {
-      document.getElementById('panicLabel').value = DEFAULT_PANIC_LABEL;
-    }
-    async function resetSettings() {
-      document.getElementById('panicDestination').value = DEFAULT_PANIC_DESTINATION;
-      try {
-        const settingsVisitorId = await settingsVisitorIdPromise;
-        const response = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json', ...(settingsVisitorId ? {'X-Visitor-ID':settingsVisitorId} : {})}, body:JSON.stringify({redirectUrl:DEFAULT_PANIC_DESTINATION,buttonLabel:document.getElementById('panicLabel').value.trim() || panicLabel,panicEnabled:document.getElementById('panicEnabled').checked,hidePanicOnFullscreen:document.getElementById('hidePanicOnFullscreen').checked,panicKeybindEnabled:document.getElementById('panicKeybindEnabled').checked,panicKeybind}) });
-        if (!response.ok) throw new Error('Reset failed');
-        panicDestination = DEFAULT_PANIC_DESTINATION;
-        document.getElementById('panicButton').href = panicDestination;
-        document.getElementById('settingsStatus').textContent = 'Reset to Google Classroom.';
-      } catch (error) { document.getElementById('settingsStatus').textContent = 'Could not reset right now. Please try again.'; }
-    }
-    function formatKeybind(combo) {
-      return combo.split("+").map(part => ({Control:"Ctrl",Meta:"Command",Alt:"Alt",Shift:"Shift"}[part] || part.toUpperCase())).join(" + ");
-    }
-    document.getElementById("panicKeybindEnabled").addEventListener("change", event => {
-      const enabled = event.target.checked;
-      document.getElementById("keybindSettings").hidden = !enabled;
-      if (!enabled) {
-        recordingKeybind = false;
-        document.getElementById("recordKeybindButton").textContent = "Record";
-        document.getElementById("keybindHint").textContent = "Click Record, then press your shortcut.";
-      }
-    });
-    function startKeybindRecording() {
-      recordingKeybind = true;
-      document.getElementById("recordKeybindButton").textContent = "Press keys…";
-      document.getElementById("keybindHint").textContent = "Press a shortcut with Ctrl, Alt, or Command. Escape cancels.";
-    }
-    document.addEventListener("keydown", event => {
-      if (recordingKeybind) {
-        event.preventDefault(); event.stopPropagation();
-        if (event.key === "Escape") { recordingKeybind = false; document.getElementById("recordKeybindButton").textContent = "Record"; document.getElementById("keybindHint").textContent = "Recording cancelled."; return; }
-        if (["Control","Shift","Alt","Meta"].includes(event.key)) return;
-        if (!event.ctrlKey && !event.altKey && !event.metaKey) { document.getElementById("keybindHint").textContent = "Use Ctrl, Alt, or Command with another key."; return; }
-        const parts = [];
-        if (event.ctrlKey) parts.push("Control");
-        if (event.altKey) parts.push("Alt");
-        if (event.shiftKey) parts.push("Shift");
-        if (event.metaKey) parts.push("Meta");
-        parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
-        panicKeybind = parts.join("+");
-        document.getElementById("panicKeybind").value = formatKeybind(panicKeybind);
-        document.getElementById("recordKeybindButton").textContent = "Record";
-        document.getElementById("keybindHint").textContent = "Shortcut set. Click Close to save it.";
-        recordingKeybind = false;
-        return;
-      }
-      const target = event.target;
-      if (target && (target.matches("input, textarea, select") || target.isContentEditable)) return;
-      const pressed = [];
-      if (event.ctrlKey) pressed.push("Control");
-      if (event.altKey) pressed.push("Alt");
-      if (event.shiftKey) pressed.push("Shift");
-      if (event.metaKey) pressed.push("Meta");
-      pressed.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
-      if (panicKeybindEnabled && panicKeybind && pressed.join("+") === panicKeybind) { event.preventDefault(); panicRedirect(); }
-    }, true);
-    loadSettings();
     function showTab(tabName) {
       document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
       document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
@@ -420,7 +151,6 @@
     function setGameExpanded(player, expanded) {
       player.classList.toggle('game-expanded', expanded);
       player.classList.toggle('soflo-expanded', activePlayerId === 'player' && expanded);
-      document.getElementById('panicBar').classList.toggle('fullscreen-controls', expanded);
       document.body.classList.toggle('game-is-expanded', expanded);
       const button = document.getElementById('expandGameButton');
       button.setAttribute('aria-label', expanded ? 'Exit full screen' : 'Full screen');
