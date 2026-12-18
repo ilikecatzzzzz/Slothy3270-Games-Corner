@@ -65,7 +65,7 @@ function error(message, status = 400) {
   return json({ error: message }, status);
 }
 
-export async function onRequest({ request, env }) {
+async function handleRequest({ request, env }) {
   if (!env.CHAT_DB) return error("Chat database is not connected yet.", 503);
   const db = env.CHAT_DB;
   const url = new URL(request.url);
@@ -160,4 +160,15 @@ export async function onRequest({ request, env }) {
   }
 
   return error("Unknown chat action.");
+}
+
+
+export async function onRequest(context) {
+  try {
+    return await handleRequest(context);
+  } catch (cause) {
+    console.error("Chat API failure:", cause);
+    const detail = cause instanceof Error ? (cause.name + ": " + cause.message) : "Unknown server error";
+    return json({ error: "Chat server error: " + detail.slice(0, 180) }, 500);
+  }
 }
