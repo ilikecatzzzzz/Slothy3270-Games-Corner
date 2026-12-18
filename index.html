@@ -200,7 +200,8 @@
             </iframe>
           </div>
         </article>
-        <div id="customGamesList"></div>\n        <p id="noResults" class="muted" hidden>No games match that search.</p>
+        <div id="customGamesList"></div>
+        <p id="noResults" class="muted" hidden>No games match that search.</p>
       </div>
     </section>
     <section id="chat" class="panel">
@@ -643,7 +644,8 @@
     }
     function applyGameSearch(){const query=document.getElementById('gameSearch').value.trim().toLowerCase();const cards=[...document.querySelectorAll('#games .game-card')];let count=0;for(const card of cards){const matches=!query||((card.dataset.search||card.innerText+'').toLowerCase().includes(query));card.hidden=!matches;if(matches)count++;}document.getElementById('noResults').hidden=count>0;}
     document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
-\n    // Use delegated click handling instead of inline onclick attributes.
+
+    // Use delegated click handling instead of inline onclick attributes.
     // This is more reliable when the page is hosted inside Google Sites' embed frame.
     document.addEventListener('click', event => {
       const control = event.target.closest('[data-action]');
@@ -656,7 +658,8 @@
         case 'save-and-close-settings': saveSettings(); break;
         case 'reset-classroom': saveSettings(true); break;
         case 'play-soflo': showGame(); break;
-        case 'play-run3': showGame('run3Player'); break;\n        case 'play-custom': showGame(control.dataset.player); break;
+        case 'play-run3': showGame('run3Player'); break;
+        case 'play-custom': showGame(control.dataset.player); break;
       }
     });
 
