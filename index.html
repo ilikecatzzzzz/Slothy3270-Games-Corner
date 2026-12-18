@@ -141,11 +141,11 @@
   <nav class="site-nav" aria-label="Main navigation">
     <div class="brand">✧ Slothy3270's Games Corner</div>
     <div class="nav-links">
-      <button class="active" type="button" data-tab="home">Home</button>
-      <button type="button" data-tab="games">Games</button>
-      <button type="button" data-tab="chat">Chat</button>
-      <button type="button" data-tab="about">About</button>
-      <button class="settings-button" type="button" data-action="open-settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"></path><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.55 2.55l-.1-.1a1.8 1.8 0 0 0-3.07 1.27v.18a1.8 1.8 0 0 1-3.6 0v-.15a1.8 1.8 0 0 0-3.07-1.27l-.1.1a1.8 1.8 0 1 1-2.55-2.55l.1-.1a1.8 1.8 0 0 0-1.27-3.07h-.18a1.8 1.8 0 0 1 0-3.6h.15a1.8 1.8 0 0 0 1.27-3.07l-.1-.1a1.8 1.8 0 1 1 2.55-2.55l.1.1a1.8 1.8 0 0 0 3.07-1.27v-.18a1.8 1.8 0 0 1 3.6 0v.15a1.8 1.8 0 0 0 3.07 1.27l.1-.1a1.8 1.8 0 1 1 2.55 2.55l-.1.1a1.8 1.8 0 0 0 1.27 3.07h.18a1.8 1.8 0 0 1 0 3.6h-.15A1.8 1.8 0 0 0 19.4 15Z"></path></svg></button>
+      <button class="active" type="button" data-tab="home" onclick="showTab('home')">Home</button>
+      <button type="button" data-tab="games" onclick="showTab('games')">Games</button>
+      <button type="button" data-tab="chat" onclick="showTab('chat');openChat()">Chat</button>
+      <button type="button" data-tab="about" onclick="showTab('about')">About</button>
+      <button class="settings-button" type="button" data-action="open-settings" onclick="openSettings()" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"></path><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.55 2.55l-.1-.1a1.8 1.8 0 0 0-3.07 1.27v.18a1.8 1.8 0 0 1-3.6 0v-.15a1.8 1.8 0 0 0-3.07-1.27l-.1.1a1.8 1.8 0 1 1-2.55-2.55l.1-.1a1.8 1.8 0 0 0-1.27-3.07h-.18a1.8 1.8 0 0 1 0-3.6h.15a1.8 1.8 0 0 0 1.27-3.07l-.1-.1a1.8 1.8 0 1 1 2.55-2.55l.1.1a1.8 1.8 0 0 0 3.07-1.27v-.18a1.8 1.8 0 0 1 3.6 0v.15a1.8 1.8 0 0 0 3.07 1.27l.1-.1a1.8 1.8 0 1 1 2.55 2.55l-.1.1a1.8 1.8 0 0 0 1.27 3.07h.18a1.8 1.8 0 0 1 0 3.6h-.15A1.8 1.8 0 0 0 19.4 15Z"></path></svg></button>
     </div>
     <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
   </nav>
@@ -153,7 +153,7 @@
     <section id="home" class="panel active">
       <div class="hero">
         <h1>Slothy3270's Games Corner</h1>
-        <button class="outline-button" type="button" data-action="show-games">Explore Games</button>
+        <button class="outline-button" type="button" data-action="show-games" onclick="showTab('games')">Explore Games</button>
       </div>
     </section>
     <section id="games" class="panel">
@@ -303,10 +303,6 @@
       document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
-      showTab(button.dataset.tab);
-      if (button.dataset.tab === 'chat') openChat();
-    }));
 
     // Register the portal's primary controls before optional chat/admin setup.
     // Capture-phase delegation also keeps controls responsive inside the Google Sites embed.
