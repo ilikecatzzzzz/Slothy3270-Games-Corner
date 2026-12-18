@@ -44,8 +44,11 @@ export async function onRequest(context) {
     const panicKeybind = typeof body.panicKeybind === "string" && body.panicKeybind.length <= 80 ? body.panicKeybind : "";
     if (!buttonLabel || buttonLabel.length > 30) return json({ error: "Button name must be 1–30 characters." }, 400, headers);
     let destination;
-    try { destination = new URL(body.redirectUrl); } catch { return json({ error: "Enter a valid URL." }, 400, headers); }
-    if (destination.protocol !== "https:") return json({ error: "Only HTTPS destinations are allowed." }, 400, headers);
+    let redirectInput = body.redirectUrl.trim();
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(redirectInput)) redirectInput = "https://" + redirectInput;
+    else if (/^http:\/\//i.test(redirectInput)) redirectInput = redirectInput.replace(/^http:\/\//i, "https://");
+    try { destination = new URL(redirectInput); } catch { return json({ error: "Enter a valid website address, like example.com." }, 400, headers); }
+    if (destination.protocol !== "https:") return json({ error: "Only HTTPS website links are allowed." }, 400, headers);
     await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }));
     return json({ ok: true, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }, 200, headers);
   }
