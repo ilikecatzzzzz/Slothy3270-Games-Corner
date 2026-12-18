@@ -10,15 +10,15 @@ export async function onRequest({ request }) {
   }
 
   return new Response(`<!doctype html>
-<html><head><meta charset="utf-8"><title>Connecting Panic Button</title></head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panic Button Connected</title></head>
 <body style="font-family:Arial,sans-serif;background:#050505;color:#fff;padding:32px">
-<p>Panic Button connected. You can close this window.</p>
+<p>Panic Button connected. This window can close automatically.</p>
 <script>window.close();</script>
 </body></html>`, {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Set-Cookie": `slothy_visitor=${visitorId}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`,
+      "Set-Cookie": `slothy_visitor_top=${visitorId}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`,
       "Cache-Control": "no-store"
     }
   });
