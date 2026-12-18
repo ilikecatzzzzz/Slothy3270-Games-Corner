@@ -32,11 +32,11 @@ async function sha256(value) {
 }
 function randomToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return base64(bytes).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return base64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 function getToken(request) {
   const raw = request.headers.get("Cookie") || "";
-  const match = raw.match(/(?:^|;\\s*)slothy_chat_session=([A-Za-z0-9_-]{30,80})(?:;|$)/);
+  const match = raw.match(/(?:^|;\s*)slothy_chat_session=([A-Za-z0-9_-]{30,80})(?:;|$)/);
   return match ? match[1] : "";
 }
 async function currentUser(request, db) {
@@ -91,6 +91,7 @@ export async function onRequest({ request, env }) {
 
   let body;
   try { body = await request.json(); } catch { return error("Invalid request."); }
+  if (!body || typeof body !== "object") return error("Invalid request.");
   const action = body.action;
 
   if (action === "create") {
@@ -133,7 +134,7 @@ export async function onRequest({ request, env }) {
   if (action === "send") {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 300) return error("Messages must be 1–300 characters.");
-    if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(message) || /(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]?\\d{3}[ .-]?\\d{4}/.test(message)) {
+    if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(message) || /(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/.test(message)) {
       return error("For privacy, don't post email addresses or phone numbers in chat.");
     }
     const now = Math.floor(Date.now() / 1000);
