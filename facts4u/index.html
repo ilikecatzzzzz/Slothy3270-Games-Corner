@@ -21,6 +21,18 @@ footer{padding:20px;text-align:center;color:#aaa;font-size:11px;letter-spacing:1
 #transition{position:fixed;inset:0;z-index:5;background:#fff;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .45s ease}
 #transition.active{opacity:1;pointer-events:auto}
 #transition span{font-size:clamp(25px,5vw,48px);font-weight:700;letter-spacing:-1.5px;animation:rise .55s ease both}
+#gate{position:fixed;inset:0;z-index:8;background:rgba(255,255,255,.96);display:none;place-items:center;padding:22px}
+#gate.open{display:grid}
+.gate-card{width:min(440px,100%);padding:30px;border:1px solid #e5e5e5;border-radius:16px;background:#fff;box-shadow:0 18px 60px #00000012;text-align:left}
+.gate-card h2{margin:0 0 10px;font-size:25px;letter-spacing:-.8px}
+.gate-card p{color:#666;line-height:1.5}
+#answer{width:100%;padding:14px;border:1px solid #bbb;border-radius:8px;font:16px Arial;margin:8px 0 14px}
+#submitAnswer{width:100%;border:0;border-radius:8px;background:#111;color:white;padding:14px;font-weight:700;font-size:15px;cursor:pointer}
+#scare{position:fixed;inset:0;z-index:12;background:#090909;color:white;display:none;place-items:center;text-align:center;padding:24px}
+#scare.active{display:grid;animation:scareFlash .12s steps(2,end) 3}
+.scare-face{font-size:clamp(100px,30vw,230px);line-height:1;filter:drop-shadow(0 0 22px #f33)}
+#scare p{font-size:clamp(24px,5vw,42px);font-weight:900;letter-spacing:2px;margin:12px 0}
+@keyframes scareFlash{0%,100%{background:#090909}50%{background:#8b0000}}
 @keyframes arrive{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -31,6 +43,15 @@ footer{padding:20px;text-align:center;color:#aaa;font-size:11px;letter-spacing:1
 <main><section class="fact-wrap"><p class="eyebrow">A little fact for your day</p><h1 id="fact">Loading a fact…</h1></section></main>
 <footer>One fact at a time.</footer>
 <div id="transition" aria-hidden="true"><span>facts4u.com</span></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm">
+    <h2 id="gateTitle">One quick question</h2>
+    <p>Type the secret sentence to continue.</p>
+    <input id="answer" type="text" autocomplete="off" placeholder="Type the sentence here" aria-label="Secret sentence">
+    <button id="submitAnswer" type="submit">Continue</button>
+  </form>
+</div>
+<div id="scare" aria-hidden="true"><div><div class="scare-face">👻</div><p>BOO!</p></div></div>
 <script>
 const facts=[
 "Octopuses have three hearts.",
@@ -54,14 +75,41 @@ const facts=[
 ];
 const fact=document.getElementById('fact');
 fact.textContent=Math.random()<0.5?"Cats are better than dogs.":facts[Math.floor(Math.random()*facts.length)];
-let fourClicks=0,uClicks=0,unlocked=false;
-function reset(){fourClicks=0;uClicks=0}
-function clickFour(){if(unlocked)return;fourClicks++;uClicks=0;if(fourClicks>2)fourClicks=1}
-function clickU(){if(unlocked)return;if(fourClicks!==2){reset();return}uClicks++;if(uClicks===7){unlocked=true;document.getElementById('transition').classList.add('active');setTimeout(()=>{window.location.href='https://sites.google.com/avoneagles.org/slothy3270s-games-corner/slothy3270-unblocked-games-portal'},650)}}
+let fourClicks=0,unlocked=false;
+function reset(){fourClicks=0}
+function clickFour(){if(unlocked)return;fourClicks++;if(fourClicks>2)fourClicks=1}
+function clickU(){
+ if(unlocked)return;
+ if(fourClicks!==2){reset();return}
+ unlocked=true;
+ document.getElementById('gate').classList.add('open');
+ document.getElementById('answer').focus();
+}
 const four=document.getElementById('secretFour'),u=document.getElementById('secretU');
 four.addEventListener('click',clickFour);u.addEventListener('click',clickU);
 four.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickFour()}});
 u.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickU()}});
+document.getElementById('gateForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const typed=document.getElementById('answer').value.trim().toLowerCase();
+ if(typed==='cats are better than dogs'){
+  document.getElementById('gate').classList.remove('open');
+  document.getElementById('transition').classList.add('active');
+  setTimeout(()=>{window.location.href='https://sites.google.com/avoneagles.org/slothy3270s-games-corner/slothy3270-unblocked-games-portal'},650);
+ }else{
+  const scare=document.getElementById('scare');
+  scare.classList.add('active');
+  scare.setAttribute('aria-hidden','false');
+  setTimeout(()=>{
+   scare.classList.remove('active');
+   scare.setAttribute('aria-hidden','true');
+   document.getElementById('gate').classList.remove('open');
+   document.getElementById('answer').value='';
+   unlocked=false;
+   reset();
+  },1100);
+ }
+});
 </script>
 </body>
 </html>
