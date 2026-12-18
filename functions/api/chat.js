@@ -59,7 +59,7 @@ function validUsername(value) {
   return typeof value === "string" && /^[A-Za-z0-9_]{3,18}$/.test(value);
 }
 function validPassword(value) {
-  return typeof value === "string" && value.length >= 10 && value.length <= 128;
+  return typeof value === "string" && value.length >= 1 && value.length <= 128;
 }
 function error(message, status = 400) {
   return json({ error: message }, status);
@@ -96,7 +96,7 @@ export async function onRequest({ request, env }) {
 
   if (action === "create") {
     if (!validUsername(body.username)) return error("Use 3–18 letters, numbers, or underscores for your username.");
-    if (!validPassword(body.password)) return error("Your password must be 10–128 characters.");
+    if (!validPassword(body.password)) return error("Your password must be 1–128 characters.");
     const username = body.username.trim();
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const passwordHash = await hashPassword(body.password, salt);
