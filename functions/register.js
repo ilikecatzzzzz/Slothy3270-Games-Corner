@@ -9,21 +9,15 @@ export async function onRequest({ request }) {
     return new Response("Invalid visitor handoff.", { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
-  let returnTo = "https://sites.google.com/";
-  const requestedReturn = url.searchParams.get("return");
-  if (requestedReturn) {
-    try {
-      const candidate = new URL(requestedReturn);
-      if (candidate.protocol === "https:" && (candidate.hostname === "sites.google.com" || candidate.hostname === "www.google.com")) {
-        returnTo = candidate.href;
-      }
-    } catch {}
-  }
-
-  return new Response(null, {
-    status: 303,
+  return new Response(`<!doctype html>
+<html><head><meta charset="utf-8"><title>Connecting Panic Button</title></head>
+<body style="font-family:Arial,sans-serif;background:#050505;color:#fff;padding:32px">
+<p>Panic Button connected. You can close this window.</p>
+<script>window.close();</script>
+</body></html>`, {
+    status: 200,
     headers: {
-      "Location": returnTo,
+      "Content-Type": "text/html; charset=utf-8",
       "Set-Cookie": `slothy_visitor=${visitorId}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`,
       "Cache-Control": "no-store"
     }
