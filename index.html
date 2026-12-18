@@ -218,6 +218,7 @@
     const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
     const settingsStatus = document.getElementById('settingsStatus');
+    let currentVisitorId = '';
 
     async function openSettings() {
       settingsStatus.textContent = 'Loading saved link...';
@@ -227,6 +228,7 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not load settings.');
         redirectUrlInput.value = data.redirectUrl || '';
+        currentVisitorId = data.visitorId || '';
         settingsStatus.textContent = '';
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not load settings.';
@@ -242,6 +244,15 @@
 
     async function saveSettings(resetToClassroom = false) {
       if (resetToClassroom) redirectUrlInput.value = 'https://classroom.google.com/';
+      // Open the real Cloudflare handoff URL directly from the button click.
+      // This avoids the cross-origin top-frame navigation blocked by Google Sites.
+      let handoffWindow = null;
+      if (currentVisitorId) {
+        const returnUrl = document.referrer || 'https://sites.google.com/';
+        const handoffUrl = '/register?visitor=' + encodeURIComponent(currentVisitorId) +
+          '&return=' + encodeURIComponent(returnUrl);
+        handoffWindow = window.open(handoffUrl, '_blank');
+      }
       settingsStatus.textContent = 'Saving...';
       try {
         const normalizedLink = normalizeRedirectUrl(redirectUrlInput.value);
@@ -255,13 +266,10 @@
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
 
-        // Visit the handoff endpoint as a top-level page so Safari stores
-        // the first-party cookie. It then returns the visitor to the Google Site.
-        settingsStatus.textContent = 'Link saved. Connecting Panic Button...';
-        const returnUrl = document.referrer || 'https://sites.google.com/';
-        const handoffUrl = '/register?visitor=' + encodeURIComponent(data.visitorId) +
-          '&return=' + encodeURIComponent(returnUrl);
-        window.top.location.assign(handoffUrl);
+        currentVisitorId = data.visitorId || currentVisitorId;
+        settingsStatus.textContent = handoffWindow
+          ? 'Link saved. Panic Button connected.'
+          : 'Link saved. Reopen Settings to connect the Panic Button.';
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
       }
