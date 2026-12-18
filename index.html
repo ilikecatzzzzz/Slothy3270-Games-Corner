@@ -256,16 +256,13 @@
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
 
-        // Set the first-party Panic Button cookie in the background.
-        // Fetch processes Set-Cookie without opening or navigating a window.
-        const handoffResponse = await fetch('/register?visitor=' + encodeURIComponent(data.visitorId), {
-          method: 'GET',
-          credentials: 'same-origin',
-          cache: 'no-store'
-        });
-        if (!handoffResponse.ok) throw new Error('Link saved, but the Panic Button connection could not be completed. Try closing settings again.');
-        settingsStatus.textContent = 'Link saved and Panic Button connected.';
-        settingsDialog.close();
+        // Visit the handoff endpoint as a top-level page so Safari stores
+        // the first-party cookie. It then returns the visitor to the Google Site.
+        settingsStatus.textContent = 'Link saved. Connecting Panic Button...';
+        const returnUrl = document.referrer || 'https://sites.google.com/';
+        const handoffUrl = '/register?visitor=' + encodeURIComponent(data.visitorId) +
+          '&return=' + encodeURIComponent(returnUrl);
+        window.top.location.assign(handoffUrl);
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
       }
