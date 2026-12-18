@@ -11,7 +11,6 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
-    /* Keep the Panic Button in the main full-page embed so its saved destination is used. */
     .site-nav { min-height: 66px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 12px 22px; background: #000; border-bottom: 1px solid #292929; }
     .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
@@ -198,17 +197,9 @@
       switch (control.dataset.action) {
         case 'toggle-fullscreen': toggleGameExpanded(); break;
         case 'quit-game': hideGame(); break;
-        case 'open-settings': openSettings(); break;
         case 'show-games': showTab('games'); break;
         case 'play-soflo': showGame(); break;
         case 'play-run3': showGame('run3Player'); break;
-        case 'backdrop-close':
-          if (event.target === control) closeSettings();
-          break;
-        case 'reset-panic-label': resetPanicLabel(); break;
-        case 'record-keybind': startKeybindRecording(); break;
-        case 'reset-settings': resetSettings(); break;
-        case 'close-settings': closeSettings(); break;
       }
     });
 
