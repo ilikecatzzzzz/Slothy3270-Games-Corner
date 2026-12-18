@@ -18,9 +18,9 @@
     .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
     .nav-links button:hover, .nav-links button.active { color: #fff; border-bottom-color: #fff; }
-    .search-wrap { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-    .settings-button { min-height: 34px; padding: 0 12px; border: 1px solid #555; background: transparent; color: #ddd; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
-    .settings-button:hover { border-color: #fff; color: #fff; }
+    .search-wrap { display: flex; justify-content: flex-end; align-items: center; }
+    .settings-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 2px; padding: 0; border: 0; background: transparent; color: #aaa; font-size: 21px; line-height: 1; cursor: pointer; }
+    .settings-button:hover, .settings-button:focus-visible { color: #fff; }
     #settingsDialog { width: min(440px, calc(100% - 32px)); padding: 26px; border: 1px solid #555; border-radius: 0; background: #101010; color: #f5f5f5; }
     #settingsDialog::backdrop { background: rgba(0,0,0,.78); }
     #settingsDialog h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; }
@@ -80,11 +80,9 @@
       <button class="active" type="button" data-tab="home">Home</button>
       <button type="button" data-tab="games">Games</button>
       <button type="button" data-tab="about">About</button>
+      <button class="settings-button" type="button" data-action="open-settings" aria-label="Settings" title="Settings">⚙</button>
     </div>
-    <div class="search-wrap">
-      <input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games">
-      <button class="settings-button" type="button" data-action="open-settings">Settings</button>
-    </div>
+    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
   </nav>
   <main>
     <section id="home" class="panel active">
