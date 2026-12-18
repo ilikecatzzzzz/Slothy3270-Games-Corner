@@ -28,7 +28,7 @@ export async function onRequest(context) {
 
   if (request.method === "GET") {
     const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
-    return json({ redirectUrl: saved?.redirectUrl || "https://classroom.google.com/", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "" }, 200, headers);
+    return json({ visitorId, redirectUrl: saved?.redirectUrl || "https://classroom.google.com/", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "" }, 200, headers);
   }
 
   if (request.method === "PUT") {
@@ -50,7 +50,7 @@ export async function onRequest(context) {
     try { destination = new URL(redirectInput); } catch { return json({ error: "Enter a valid website address, like example.com." }, 400, headers); }
     if (destination.protocol !== "https:") return json({ error: "Only HTTPS website links are allowed." }, 400, headers);
     await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }));
-    return json({ ok: true, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }, 200, headers);
+    return json({ ok: true, visitorId, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }, 200, headers);
   }
 
   return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "GET, PUT" });
