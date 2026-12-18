@@ -23,7 +23,15 @@ export async function onRequest({ request }) {
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panic Button Connected</title></head>
 <body style="font-family:Arial,sans-serif;background:#050505;color:#fff;padding:32px">
 <p>Panic Button connected. Returning to Games Corner...</p>
-<script>window.location.replace(${JSON.stringify(returnUrl)});</script>
+<script>
+  // This route is opened directly by the Settings button click. Once its
+  // first-party cookie is set, close the temporary tab instead of navigating
+  // the Google Sites embed's top frame.
+  window.close();
+  setTimeout(() => {
+    if (!window.closed) window.location.replace(${JSON.stringify(returnUrl)});
+  }, 250);
+</script>
 </body></html>`, {
     status: 200,
     headers: {
