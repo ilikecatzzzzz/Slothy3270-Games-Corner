@@ -244,6 +244,9 @@
     async function saveSettings(resetToClassroom = false) {
       if (resetToClassroom) redirectUrlInput.value = 'https://classroom.google.com/';
       settingsStatus.textContent = 'Saving...';
+      // Open the handoff window directly from the Save click so popup blockers
+      // recognize it as user-initiated. It receives the visitor's first-party cookie.
+      const handoffWindow = window.open('about:blank', 'slothyPanicHandoff', 'width=420,height=240');
       try {
         const normalizedLink = normalizeRedirectUrl(redirectUrlInput.value);
         const response = await fetch('/api/settings', {
@@ -255,11 +258,16 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
-        settingsStatus.textContent = resetToClassroom
-          ? 'Reset to Google Classroom saved.'
-          : 'Link saved.';
+        if (handoffWindow && data.visitorId) {
+          handoffWindow.location.replace('/register?visitor=' + encodeURIComponent(data.visitorId));
+          settingsStatus.textContent = 'Link saved. Connecting Panic Button...';
+        } else {
+          if (handoffWindow) handoffWindow.close();
+          settingsStatus.textContent = 'Link saved, but Safari blocked the Panic Button connection. Allow pop-ups and save again.';
+        }
         settingsDialog.close();
       } catch (error) {
+        if (handoffWindow) handoffWindow.close();
         settingsStatus.textContent = error.message || 'Could not save link.';
       }
     }
