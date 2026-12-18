@@ -253,7 +253,21 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
-        settingsStatus.textContent = 'Link saved!';
+        settingsStatus.textContent = 'Link saved! Setting up your Panic Button...';
+
+        // The embedded Games Corner cookie is partitioned under Google Sites.
+        // Briefly visit this same Cloudflare origin as a top-level page so the
+        // visitor ID is also saved as a first-party cookie for /panic.
+        if (data.visitorId) {
+          const returnTo = document.referrer || 'https://sites.google.com/';
+          const handoff = new URL('/register', window.location.origin);
+          handoff.searchParams.set('visitor', data.visitorId);
+          handoff.searchParams.set('return', returnTo);
+          window.top.location.href = handoff.href;
+          return;
+        }
+
+        settingsStatus.textContent = 'Link saved, but visitor handoff was unavailable.';
         settingsDialog.close();
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not save link.';
