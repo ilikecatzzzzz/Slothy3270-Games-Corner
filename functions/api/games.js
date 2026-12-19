@@ -74,7 +74,7 @@ export async function onRequest({request,env}) {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
     }
-    return json({games:gameRows,keybind,siteVersion});
+    return json({games:gameRows,keybind,siteVersion},200,{"Access-Control-Allow-Origin":"https://slothy3270-games.pages.dev","Vary":"Origin"});
   }
   if(request.method!=="POST")return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
   let body; try{body=await request.json();}catch{return json({error:"Invalid request."},400);}
