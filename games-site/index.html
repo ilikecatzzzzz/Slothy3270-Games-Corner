@@ -18,11 +18,12 @@
     #gameSearch:focus{border-color:#aaa}
     #gamesList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
     .game-card{min-width:0;padding:20px;border:1px solid #343434;background:#0c0c0c}
+    .game-card:has(.player.open){grid-column:1/-1}
     .game-card img{display:block;width:100%;max-height:220px;object-fit:cover;margin:0 0 16px;border:1px solid #333}
     .game-card h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
     button{min-height:44px;padding:0 24px;border:2px solid #f2f2f2;border-radius:0;background:transparent;color:#fff;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
     button:hover{background:#fff;color:#050505}
-    .player{display:none;position:relative;width:100%;max-width:900px;margin:18px auto 0;transform:none}
+    .player{display:none;position:relative;width:100%;max-width:none;margin:18px auto 0;transform:none}
     .player.open{display:block}
     .player-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
     .player-actions button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;border:1px solid #777;background:#080808;color:#fff;cursor:pointer}
