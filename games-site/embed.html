@@ -22,13 +22,5 @@
     allowfullscreen
     webkitallowfullscreen>
   </iframe>
-  <script>
-    const gamesFrame=document.querySelector('.games-frame');
-    window.addEventListener('message',event=>{
-      if(event.origin!=='https://slothy3270-games.pages.dev')return;
-      if(event.data?.type!=='games-player-expanded')return;
-      gamesFrame.style.height=event.data.expanded?'190vh':'100vh';
-    });
-  </script>
 </body>
 </html>
