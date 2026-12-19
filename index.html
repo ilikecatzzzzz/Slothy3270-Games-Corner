@@ -180,6 +180,20 @@
     .admin-actions button.primary,.admin-main button.primary { background:#f5f5f5; color:#050505; border-color:#f5f5f5; }
     .admin-main { border-top:1px solid #333; margin-top:16px; padding-top:16px; }
     .admin-game-row { padding:9px; margin:7px 0; border:1px solid #333; color:#ddd; overflow-wrap:anywhere; }
+
+    .thumbnail-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:8px;padding:8px;border:1px solid #292929;background:#080808}
+    .thumbnail-frame{position:relative;width:100%;aspect-ratio:16/9;max-height:150px;overflow:hidden;background:#151515;border:1px solid #444;touch-action:none;cursor:grab}
+    .thumbnail-frame:active{cursor:grabbing}
+    .thumbnail-frame img{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;object-fit:cover;transform-origin:center center;pointer-events:none;margin:0;border:0}
+    .thumbnail-editor-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .thumbnail-editor-controls input[type=range]{flex:1;min-width:110px}
+    .thumbnail-editor-controls small{color:#aaa}
+    .thumbnail-editor .thumbnail-url{min-height:34px;margin:0;padding:6px 8px;font-size:13px}
+    .admin-game-row.thumbnail-row{padding:9px;margin:7px 0}
+    .admin-game-row.thumbnail-row .admin-field{min-height:34px;margin:5px 0;padding:6px 8px}
+    .thumbnail-editor .thumbnail-preview-error{color:#ff8888;font-size:12px}
+    @media(min-width:700px){.thumbnail-editor{grid-template-columns:minmax(160px,220px) minmax(0,1fr);align-items:center}.thumbnail-editor .thumbnail-frame{max-height:124px}}
+
     #adminStatus { min-height:20px; color:#ddd; font-size:13px; }
     .game-upload-progress{display:none;margin:0 0 18px;padding:10px 0 12px;border-bottom:1px solid #333}
     .game-upload-progress.active{display:block}
@@ -608,7 +622,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <label for="adminGameUrl">Website URL</label>
         <input class="admin-field" id="adminGameUrl" type="text" inputmode="url" placeholder="https://example.com" required>
         <label for="adminGameThumbnail">Thumbnail image URL (optional)</label>
-        <input class="admin-field" id="adminGameThumbnail" type="text" inputmode="url" placeholder="https://example.com/thumbnail.jpg">
+        <input class="admin-field" id="adminGameThumbnail" type="url" inputmode="url" placeholder="Paste a direct image URL">
         <div class="admin-actions"><button id="adminCancelAddGame" type="button">Cancel</button><button class="primary" type="submit">Add Game Site</button></div>
       </form>
     </section>
@@ -1348,20 +1362,41 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     document.getElementById('adminLogoutButton').addEventListener('click',async()=>{try{await adminPost({action:'logout'});showAdminView('unlock');adminStatus.textContent='Admin panel locked.';}catch(err){adminStatus.textContent=err.message;}});
     document.getElementById('adminCloseButton').addEventListener('click',()=>gamesAdminDialog.close());
     }
+    function makeThumbnailEditor(initialUrl,initialView={}){
+      const editor=document.createElement('div');editor.className='thumbnail-editor';
+      const frame=document.createElement('div');frame.className='thumbnail-frame';frame.title='Drag to reposition. Pinch with two fingers to zoom.';
+      const image=document.createElement('img');image.alt='';image.draggable=false;
+      const controls=document.createElement('div');controls.className='thumbnail-editor-controls';
+      const zoom=document.createElement('input');zoom.type='range';zoom.min='1';zoom.max='3';zoom.step='.01';zoom.setAttribute('aria-label','Thumbnail zoom');
+      const zoomLabel=document.createElement('small');
+      const url=document.createElement('input');url.className='admin-field thumbnail-url';url.type='url';url.value=initialUrl||'';url.placeholder='Paste a direct image URL';url.setAttribute('aria-label','Thumbnail image URL');
+      const error=document.createElement('div');error.className='thumbnail-preview-error';
+      let view={x:Number(initialView.x??50),y:Number(initialView.y??50),scale:Number(initialView.scale??1)};
+      const pointers=new Map();let pinchStart=0,pinchScale=1;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      function render(){image.style.objectPosition=view.x+'% '+view.y+'%';image.style.transform='scale('+view.scale+')';zoom.value=String(view.scale);zoomLabel.textContent=Math.round(view.scale*100)+'%';}
+      function setUrl(){const value=url.value.trim();image.onload=()=>{error.textContent='';};image.onerror=()=>{error.textContent='Could not load this image. Use a direct image-file URL.';};image.src=value;}
+      url.addEventListener('change',setUrl);url.addEventListener('input',()=>{if(!url.value.trim()){image.removeAttribute('src');error.textContent='';}else setUrl();});
+      zoom.addEventListener('input',()=>{view.scale=Number(zoom.value);render();});
+      frame.addEventListener('pointerdown',e=>{frame.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const pts=[...pointers.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchScale=view.scale;}});
+      frame.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){const pts=[...pointers.values()];const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(pinchStart>0)view.scale=clamp(pinchScale*dist/pinchStart,1,3);}else{const rect=frame.getBoundingClientRect();view.x=clamp(view.x-(e.clientX-prev.x)/rect.width*100,0,100);view.y=clamp(view.y-(e.clientY-prev.y)/rect.height*100,0,100);}render();});
+      const stop=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=0;};frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.append(image);controls.append(zoom,zoomLabel);editor.append(frame,controls,url,error);render();if(initialUrl)setUrl();
+      return {element:editor,getUrl:()=>url.value.trim(),getView:()=>({...view})};
+    }
     async function renderExistingGames(){
       const root=document.getElementById('adminExistingGamesList');if(!root)return;
       try{const data=await fetch('/api/games',{cache:'no-store'}).then(r=>r.json());root.replaceChildren();
         for(const game of data.games||[]){
-          const row=document.createElement('div');row.className='admin-game-row';
+          const row=document.createElement('div');row.className='admin-game-row thumbnail-row';
           const title=document.createElement('input');title.className='admin-field';title.value=game.title;title.maxLength=60;title.setAttribute('aria-label','Game name');
           const url=document.createElement('input');url.className='admin-field';url.type='url';url.value=game.url;url.setAttribute('aria-label','Game URL');
-          const thumb=document.createElement('input');thumb.className='admin-field';thumb.type='url';thumb.value=game.thumbnailUrl||'';thumb.placeholder='Thumbnail image URL';thumb.setAttribute('aria-label','Thumbnail image URL');
+          const thumb=makeThumbnailEditor(game.thumbnailUrl,game.thumbnailView||{});
           const actions=document.createElement('div');actions.className='admin-actions';
           const save=document.createElement('button');save.type='button';save.textContent='Save changes';save.className='primary';
-          save.addEventListener('click',async()=>{try{await adminPost({action:'update_game',id:game.id,title:title.value.trim(),url:url.value.trim(),thumbnailUrl:thumb.value.trim()});await loadCustomGames();await renderExistingGames();adminStatus.textContent='Game updated.';}catch(err){adminStatus.textContent=err.message;}});
+          save.addEventListener('click',async()=>{try{await adminPost({action:'update_game',id:game.id,title:title.value.trim(),url:url.value.trim(),thumbnailUrl:thumb.getUrl(),thumbnailView:thumb.getView()});await loadCustomGames();await renderExistingGames();adminStatus.textContent='Game updated.';}catch(err){adminStatus.textContent=err.message;}});
           const del=document.createElement('button');del.type='button';del.textContent='Delete game';
           let deleteArmed=false;let deleteResetTimer;del.addEventListener('click',async()=>{if(!deleteArmed){deleteArmed=true;del.textContent='Confirm delete';del.classList.add('danger');adminStatus.textContent='Tap Confirm delete again to permanently delete '+game.title+'.';clearTimeout(deleteResetTimer);deleteResetTimer=setTimeout(()=>{deleteArmed=false;del.textContent='Delete game';del.classList.remove('danger');},5000);return;}clearTimeout(deleteResetTimer);del.disabled=true;del.textContent='Deleting...';try{await adminPost({action:'delete_game',id:game.id});await loadCustomGames();await renderExistingGames();adminStatus.textContent='Game deleted.';}catch(err){del.disabled=false;deleteArmed=false;del.textContent='Delete game';del.classList.remove('danger');adminStatus.textContent=err.message;}});
-          actions.append(save,del);row.append(title,url,thumb,actions);root.append(row);
+          actions.append(save,del);row.append(title,url,thumb.element,actions);root.append(row);
         }
         if(!(data.games||[]).length)root.textContent='No games have been published yet.';
       }catch(err){root.textContent='Could not load games: '+err.message;}
@@ -1373,7 +1408,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const heading=document.createElement('h2');heading.textContent=game.title;const thumbnail=document.createElement('img');thumbnail.alt=game.title+' thumbnail';thumbnail.loading='lazy';thumbnail.src=game.thumbnailUrl||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22360%22%3E%3Crect width=%22640%22 height=%22360%22 fill=%22%23181818%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-size=%2230%22%3ENo thumbnail%3C/text%3E%3C/svg%3E';thumbnail.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;margin:0 0 18px;border:1px solid #333';const play=document.createElement('button');play.type='button';play.className='outline-button';play.textContent='Play Game';play.dataset.action='play-custom';play.dataset.player='customPlayer-'+game.id;
         const player=document.createElement('div');player.id='customPlayer-'+game.id;player.style.display='none';player.style.marginTop='22px';
         const actions=document.createElement('div');actions.className='player-actions';const expand=document.createElement('button');expand.type='button';expand.className='icon-button';expand.dataset.action='toggle-fullscreen';expand.title='Full screen';expand.setAttribute('aria-label','Full screen');expand.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';const close=document.createElement('button');close.type='button';close.className='icon-button';close.dataset.action='quit-game';close.title='Close game';close.setAttribute('aria-label','Close game');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';actions.append(expand,close);
-        const frame=document.createElement('iframe');frame.title=game.title;frame.src='about:blank';frame.dataset.gameSrc=game.url;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.append(actions,frame);card.append(thumbnail,heading,play,player);list.append(card);
+        const frame=document.createElement('iframe');frame.title=game.title;frame.src='about:blank';frame.dataset.gameSrc=game.url;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.append(actions,frame);if(thumbnail)card.append(thumbnail);card.append(heading,play,player);list.append(card);
       }applyGameSearch();}catch(error){console.warn('Could not load shared games.',error);}
     }
     function applyGameSearch(){const cards=[...document.querySelectorAll('#games .game-card')];for(const card of cards)card.hidden=false;const noResults=document.getElementById('noResults');if(noResults)noResults.hidden=true;}
