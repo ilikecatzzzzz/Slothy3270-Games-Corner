@@ -1397,7 +1397,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       if(!thumbnailUrl){
         adminStatus.textContent='Looking for a game thumbnail...';
         try{
-          const response=await fetch('/api/thumbnail?url='+encodeURIComponent(url),{cache:'no-store'});
+          const response=await fetch('/api/thumbnail?url='+encodeURIComponent(url)+'&title='+encodeURIComponent(title),{cache:'no-store'});
           const found=await response.json();
           thumbnailUrl=response.ok?(found.thumbnailUrl||''):'';
           adminStatus.textContent=thumbnailUrl?'Found a thumbnail for '+title+'. Publishing game...':'No preview image was found. Adding the game without a thumbnail.';
