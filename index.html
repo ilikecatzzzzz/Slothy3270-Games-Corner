@@ -621,11 +621,15 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     let selectedHomeGif = null;
     let giphyRequestNumber = 0;
     function applyHomeGif(url) {
-      const home = document.getElementById('home');
-      home.style.backgroundImage = url ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')' : '';
-      home.style.backgroundSize = url ? 'cover' : '';
-      home.style.backgroundPosition = url ? 'center' : '';
-      home.style.backgroundRepeat = url ? 'no-repeat' : '';
+      const hero = document.querySelector('#home .hero');
+      if (!hero) return;
+      // Put the GIF on the hero itself so its own background doesn't cover it.
+      hero.style.backgroundImage = url
+        ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
+        : '';
+      hero.style.backgroundSize = url ? 'cover' : '';
+      hero.style.backgroundPosition = url ? 'center' : '';
+      hero.style.backgroundRepeat = url ? 'no-repeat' : '';
     }
     async function loadGiphyConfig() {
       if (giphyApiKey) return giphyApiKey;
