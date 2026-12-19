@@ -178,6 +178,16 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     .panel:not(#home) { padding-bottom: 900px; }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
+    /* Neon red glow for the home page title only. */
+    #home .hero h1 {
+      color: #fff;
+      text-shadow:
+        0 0 5px #ff1a1a,
+        0 0 10px #ff1a1a,
+        0 0 20px #ff0000,
+        0 0 38px rgba(255, 0, 0, .9),
+        0 0 60px rgba(255, 0, 0, .65);
+    }
     .hero .outline-button { min-height: 61px; padding: 0 54px; font-size: 14px; }
     .explore-label { margin: 14px 0 4px; color: #f7f7f7; font-size: 18px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
     .explore-note { margin: 0; color: #aaa; font-size: 14px; }
