@@ -474,7 +474,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.40</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.41</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -1199,7 +1199,8 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       }catch(error){accountGate.hidden=false;accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
     }
     initializeAccountGate();
-    if (location.hash === '#about') showTab('about');
+    if (location.pathname.replace(/\\/+$/, '') === '/games') showTab('games');
+    else if (location.hash === '#about') showTab('about');
     window.addEventListener('hashchange', () => {
       if (location.hash === '#about') showTab('about');
     });
@@ -1366,7 +1367,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     }
     async function loadCustomGames(){
       const list=document.getElementById('customGamesList');if(!list)return;
-      try{const data=await fetch('/api/games',{cache:'no-store'}).then(r=>r.json());adminKeybind=data.keybind||adminKeybind;list.replaceChildren();for(const game of data.games||[]){
+      try{const data=await fetch('/api/games',{cache:'no-store'}).then(r=>r.json());adminKeybind=data.keybind||adminKeybind;if(data.siteVersion){const versionLabel=document.getElementById('siteVersion');if(versionLabel)versionLabel.textContent=data.siteVersion;}list.replaceChildren();for(const game of data.games||[]){
         const card=document.createElement('article');card.className='game-card custom-game-card';card.dataset.search=(game.title+' '+game.url).toLowerCase();card.style.marginTop='20px';
         const heading=document.createElement('h2');heading.textContent=game.title;const thumbnail=document.createElement('img');thumbnail.alt=game.title+' thumbnail';thumbnail.loading='lazy';thumbnail.src=game.thumbnailUrl||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22360%22%3E%3Crect width=%22640%22 height=%22360%22 fill=%22%23181818%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-size=%2230%22%3ENo thumbnail%3C/text%3E%3C/svg%3E';thumbnail.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;margin:0 0 18px;border:1px solid #333';const play=document.createElement('button');play.type='button';play.className='outline-button';play.textContent='Play Game';play.dataset.action='play-custom';play.dataset.player='customPlayer-'+game.id;
         const player=document.createElement('div');player.id='customPlayer-'+game.id;player.style.display='none';player.style.marginTop='22px';
