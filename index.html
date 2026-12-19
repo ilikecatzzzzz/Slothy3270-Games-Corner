@@ -454,7 +454,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.28</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.29</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -648,8 +648,15 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         if (!response.ok) throw new Error(data?.meta?.msg || 'GIPHY could not load GIFs.');
         if (requestNumber !== giphyRequestNumber) return;
         const gifs = Array.isArray(data.data) ? data.data : [];
-        if (!gifs.length) { homeGifStatus.textContent = 'No GIFs found. Try another search.'; return; }
-        for (const gif of gifs) {
+        const blockedGifTerms = /\\b(?:nsfw|not safe for work|adult|xxx|porn|sexual|sex|nude|naked|sexy|erotic|fetish|kink|hentai|onlyfans|weed|marijuana|cannabis|drugs|cocaine|meth|heroin|suicide|self harm|gore|gory|blood|murder|weapon|gun|violence|violent|racist|slur|hate speech)\\b/i;
+        const safeGifs = gifs.filter(gif => {
+          const rating = String(gif.rating || '').toLowerCase();
+          const tags = Array.isArray(gif.tags) ? gif.tags.map(tag => typeof tag === 'string' ? tag : tag?.name || '').join(' ') : '';
+          const metadata = [gif.title, gif.slug, tags].filter(Boolean).join(' ');
+          return (!rating || rating === 'g') && !blockedGifTerms.test(metadata);
+        });
+        if (!safeGifs.length) { homeGifStatus.textContent = 'No school-safe GIFs found. Try a different search.'; return; }
+        for (const gif of safeGifs) {
           const previewUrl = gif.images?.fixed_width?.url || gif.images?.preview_gif?.url || gif.images?.original?.url;
           const fullUrl = gif.images?.original?.url || gif.images?.downsized_large?.url;
           if (!previewUrl || !fullUrl) continue;
@@ -672,7 +679,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
           });
           giphyResults.append(button);
         }
-        homeGifStatus.textContent = 'Choose a GIF. Search results are rated G.';
+        homeGifStatus.textContent = 'Choose a school-safe GIF. Results are rated G and filtered for inappropriate terms.';
       } catch (error) {
         if (requestNumber === giphyRequestNumber) homeGifStatus.textContent = error.message || 'Could not load GIFs.';
       }
