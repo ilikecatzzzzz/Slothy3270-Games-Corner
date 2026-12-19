@@ -75,10 +75,14 @@ export async function onRequest({request,env}) {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
     }
-    const versionParts=String(siteVersion||"1.0.60").split(".").map(Number);
-    const needsBump=versionParts.length===3&&versionParts.every(Number.isFinite)&&versionParts[0]===1&&versionParts[1]===0&&versionParts[2]<60;
+    const rawVersion=String(siteVersion||"1.0.60").trim();
+    const versionParts=rawVersion.split(".").map(part=>/^\\d+$/.test(part)?Number(part):NaN);
+    while(versionParts.length<3)versionParts.push(0);
+    const validVersion=versionParts.length===3&&versionParts.every(Number.isFinite);
+    const isOlderVersion=validVersion&&(versionParts[0]<1||(versionParts[0]===1&&(versionParts[1]<0||(versionParts[1]===0&&versionParts[2]<60))));
+    const needsBump=!validVersion||isOlderVersion;
     if(needsBump)await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('site_version','1.0.60') ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
-    return json({games:gameRows,keybind,siteVersion:needsBump?"1.0.60":siteVersion},200,{"Access-Control-Allow-Origin":"https://slothy3270-games.pages.dev","Vary":"Origin"});
+    return json({games:gameRows,keybind,siteVersion:needsBump?"1.0.60":rawVersion},200,{"Access-Control-Allow-Origin":"https://slothy3270-games.pages.dev","Vary":"Origin"});
   }
   if(request.method!=="POST")return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
   let body; try{body=await request.json();}catch{return json({error:"Invalid request."},400);}
