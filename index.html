@@ -27,7 +27,8 @@
     .customize-button { min-height: 38px; padding: 0 17px; border: 1px solid #555; border-radius: 999px; background: rgba(0,0,0,.88); color: #eee; font-size: 13px; cursor: pointer; }
     .customize-button:hover, .customize-button:focus-visible { border-color: #fff; color: #fff; }
     .utility-row .customize-button[hidden] { display: none; }
-    #customizeDialog { width: min(560px, calc(100% - 28px)); max-height: 82vh; overflow: auto; padding: 22px; border: 1px solid #555; background: #101010; color: #f5f5f5; }
+    #customizeDialog { box-sizing: border-box; width: min(560px, calc(100% - 28px)); height: min(760px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 22px; border: 1px solid #555; background: #101010; color: #f5f5f5; }
+    #customizeDialog .customize-actions { position: sticky; bottom: -22px; z-index: 2; margin: 16px -22px -22px; padding: 12px 22px 22px; background: linear-gradient(to bottom, rgba(16,16,16,.94), #101010 22%); }
     #customizeDialog::backdrop { background: rgba(0,0,0,.82); }
     #customizeDialog h2 { margin: 0 0 8px; letter-spacing: 2px; text-transform: uppercase; }
     .customize-note { color: #aaa; font-size: 13px; line-height: 1.5; }
