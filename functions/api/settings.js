@@ -28,13 +28,13 @@ export async function onRequest(context) {
 
   if (request.method === "GET") {
     const saved = await env.SETTINGS.get(`visitor:${visitorId}`, "json");
-    return json({ visitorId, redirectUrl: saved?.redirectUrl || "", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "" }, 200, headers);
+    return json({ visitorId, redirectUrl: saved?.redirectUrl || "", buttonLabel: saved?.buttonLabel || "Panic Button", panicEnabled: saved?.panicEnabled !== false, hidePanicOnFullscreen: saved?.hidePanicOnFullscreen === true, panicKeybindEnabled: saved?.panicKeybindEnabled === true, panicKeybind: saved?.panicKeybind || "", theme: saved?.theme === "light" ? "light" : "dark" }, 200, headers);
   }
 
   if (request.method === "PUT") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400, headers); }
-    if (typeof body.redirectUrl !== "string" || body.redirectUrl.length > 500) {
+    if (body.redirectUrl !== undefined && (typeof body.redirectUrl !== "string" || body.redirectUrl.length > 500)) {
       return json({ error: "Invalid destination." }, 400, headers);
     }
     const buttonLabel = typeof body.buttonLabel === "string" ? body.buttonLabel.trim() : "Panic Button";
@@ -43,13 +43,18 @@ export async function onRequest(context) {
     const panicKeybindEnabled = body.panicKeybindEnabled === true;
     const panicKeybind = typeof body.panicKeybind === "string" && body.panicKeybind.length <= 80 ? body.panicKeybind : "";
     if (!buttonLabel || buttonLabel.length > 30) return json({ error: "Button name must be 1–30 characters." }, 400, headers);
-    let destination;
-    let redirectInput = body.redirectUrl.trim();
+    let redirectInput = typeof body.redirectUrl === "string" ? body.redirectUrl.trim() : "";
+    let destination = null;
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(redirectInput)) redirectInput = "https://" + redirectInput;
-    try { destination = new URL(redirectInput); } catch { return json({ error: "Enter a valid website address, like example.com." }, 400, headers); }
-    if (!["https:", "http:"].includes(destination.protocol)) return json({ error: "Enter a valid HTTP or HTTPS website link." }, 400, headers);
-    await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify({ redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }));
-    return json({ ok: true, visitorId, redirectUrl: destination.href, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind }, 200, headers);
+    if (redirectInput) {
+      try { destination = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(redirectInput) ? redirectInput : "https://" + redirectInput); } catch { return json({ error: "Enter a valid website address, like example.com." }, 400, headers); }
+      if (!["https:", "http:"].includes(destination.protocol)) return json({ error: "Enter a valid HTTP or HTTPS website link." }, 400, headers);
+    }
+    const theme = body.theme === "light" ? "light" : "dark";
+    const previous = await env.SETTINGS.get(`visitor:${visitorId}`, "json") || {};
+    const saved = { ...previous, redirectUrl: destination?.href ?? previous.redirectUrl ?? "", buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind, theme };
+    await env.SETTINGS.put(`visitor:${visitorId}`, JSON.stringify(saved));
+    return json({ ok: true, visitorId, redirectUrl: saved.redirectUrl, buttonLabel, panicEnabled, hidePanicOnFullscreen, panicKeybindEnabled, panicKeybind, theme }, 200, headers);
   }
 
   return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "GET, PUT" });
