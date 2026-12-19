@@ -38,7 +38,7 @@ async function bingCandidates(query){
     const html=(await response.text()).slice(0,2500000);
     const found=[];
     for(const m of html.matchAll(/"(?:murl|imgurl)"\s*:\s*"([^"]+)"/gi))found.push(m[1]);
-    for(const m of html.matchAll(/https?:\\?\/\\?\/[^"'\s<>]+?\.(?:jpg|jpeg|png|webp)(?:\\?&[^"'\s<>]*)?/gi))found.push(m[0]);
+    // Only accept image URLs explicitly identified as image results; never scrape Bing's page wallpaper/logo.
     return [...new Set(found)].slice(0,20);
   }catch{return [];}
 }
