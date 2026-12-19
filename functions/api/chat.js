@@ -44,7 +44,7 @@ async function currentUser(request, db) {
   if (!token) return null;
   const tokenHash = await sha256(token);
   const row = await db.prepare(
-    "SELECT u.id, u.username FROM chat_sessions s JOIN chat_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
+    "SELECT u.id, u.username, u.created_at FROM chat_sessions s JOIN chat_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
   return row || null;
 }
@@ -73,7 +73,8 @@ async function handleRequest({ request, env }) {
 
   if (request.method === "GET" && mode === "me") {
     const user = await currentUser(request, db);
-    return json({ loggedIn: !!user, username: user?.username || "", userId: user?.id || "" });
+    const earlyAccessDeadline = Math.floor(Date.parse("2026-12-31T16:47:13-05:00") / 1000);
+    return json({ loggedIn: !!user, username: user?.username || "", userId: user?.id || "", earlyAccess: !!user && Number(user.created_at) < earlyAccessDeadline });
   }
 
   if (request.method === "GET" && mode === "messages") {
