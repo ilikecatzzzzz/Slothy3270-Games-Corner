@@ -62,10 +62,11 @@ export async function onRequest({request,env}) {
   if(!db)return json({error:"Games storage is not connected."},503);
   const url=new URL(request.url);
   if(request.method==="GET") {
-    const [games,keybind,thumbRaw]=await Promise.all([
+    const [games,keybind,thumbRaw,siteVersion]=await Promise.all([
       db.prepare("SELECT id,title,url,created_at FROM site_games ORDER BY sort_order,created_at,id").all(),
       getSetting(db,"admin_keybind","CTRL+F"),
-      getSetting(db,"game_thumbnails","{}")
+      getSetting(db,"game_thumbnails","{}"),
+      getSetting(db,"site_version","1.0.41")
     ]);
     let thumbs={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}
     const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:thumbs[g.id]||""}));
@@ -73,7 +74,7 @@ export async function onRequest({request,env}) {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
     }
-    return json({games:gameRows,keybind});
+    return json({games:gameRows,keybind,siteVersion});
   }
   if(request.method!=="POST")return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
   let body; try{body=await request.json();}catch{return json({error:"Invalid request."},400);}
@@ -123,7 +124,13 @@ export async function onRequest({request,env}) {
     let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
     for(let i=0;i<addedIds.length;i++){const thumb=normalizeGameUrl(body.games[i]?.thumbnailUrl);if(thumb)thumbs[addedIds[i]]=thumb;}
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
-    return json({ok:true,added:body.games.length});
+    const currentVersion=await getSetting(db,"site_version","1.0.41");
+    const versionParts=String(currentVersion).split(".").map(part=>/^\\d+$/.test(part)?Number(part):0);
+    while(versionParts.length<3)versionParts.push(0);
+    versionParts[2]+=body.games.length;
+    const nextVersion=versionParts.join(".");
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('site_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(nextVersion).run();
+    return json({ok:true,added:body.games.length,siteVersion:nextVersion});
   }
   if(action==="update_game") {
     const id=typeof body.id==="string"?body.id:"", href=normalizeGameUrl(body.url), title=typeof body.title==="string"?body.title.trim().slice(0,60):"";
