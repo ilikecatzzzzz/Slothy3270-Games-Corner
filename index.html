@@ -488,7 +488,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.55</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.56</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -679,7 +679,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       if (!hero) return;
       homeGifPosition = {
         x: clampGifPosition(Number(position?.x ?? 50)),
-        y: clampGifPosition(Number(position?.y ?? 50))
+        y: clampGifPosition(Number(position?.y ?? 50)),
+        scale: Math.max(1,Math.min(3,Number(position?.scale ?? 1)))
       };
       // Put the GIF on the hero itself so its own background doesn't cover it.
       hero.style.backgroundImage = url
@@ -724,6 +725,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     async function searchGiphy(query = '') {
       const requestNumber = ++giphyRequestNumber;
       giphyResults.replaceChildren();
+      if(gifSuggestions)gifSuggestions.hidden=!!query;
       homeGifStatus.textContent = query ? 'Searching GIPHY…' : 'Loading popular GIFs…';
       try {
         const key = await loadGiphyConfig();
@@ -798,7 +800,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       document.getElementById('gifCropHint').hidden = true;
       document.getElementById('gifSizeRow').hidden = true;
       homeGifPreview.removeAttribute('src');
-      homeGifPosition = { x:50, y:50 };
+      homeGifPosition = { x:50, y:50, scale:1 };
       applyHomeGif('');
       homeGifStatus.textContent = 'Home background removed.';
       for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
@@ -813,7 +815,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       selectedHomeGif = null;
       homeGifPreview.hidden = true;
       document.getElementById('gifCropHint').hidden = true;
+      document.getElementById('gifSizeRow').hidden = true;
       homeGifPreview.removeAttribute('src');
+      if(gifSuggestions)gifSuggestions.hidden=false;
       searchGiphy('');
     });
     try {
