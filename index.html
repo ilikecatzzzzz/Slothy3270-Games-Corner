@@ -503,7 +503,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.62</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.63</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -1400,8 +1400,9 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
           const response=await fetch('/api/thumbnail?url='+encodeURIComponent(url)+'&title='+encodeURIComponent(title),{cache:'no-store'});
           const found=await response.json();
           thumbnailUrl=response.ok?(found.thumbnailUrl||''):'';
-          adminStatus.textContent=thumbnailUrl?'Found a thumbnail for '+title+'. Publishing game...':'No preview image was found. Adding the game without a thumbnail.';
-        }catch(error){adminStatus.textContent='Could not find a thumbnail automatically. Adding the game without one.';}
+          if(!thumbnailUrl){adminStatus.textContent='No real thumbnail found yet. The game was not added so every published game can have a thumbnail. Try again later.';submitButton.disabled=false;return;}
+          adminStatus.textContent='Found a thumbnail for '+title+'. Publishing game...';
+        }catch(error){adminStatus.textContent='Thumbnail search is temporarily unavailable. The game was not added; try again later.';submitButton.disabled=false;return;}
       }
       stagedGames.push({title,url,thumbnailUrl});
       showAdminView('panel');renderStagedGames();
