@@ -700,7 +700,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     async function searchGiphy(query = '', isUserSearch = false) {
       const requestNumber = ++giphyRequestNumber;
       giphyResults.replaceChildren();
-      giphyResults.hidden = isUserSearch;
+      giphyResults.hidden = false;
       homeGifStatus.textContent = isUserSearch ? 'Searching GIPHY…' : 'Loading calming GIF suggestions…';
       try {
         const key = await loadGiphyConfig();
@@ -754,7 +754,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     giphySearchForm.addEventListener('submit', event => {
       event.preventDefault();
       const query = giphySearchInput.value.trim();
-      if (!query) { searchGiphy(''); return; }
+      if (!query) { searchGiphy('calming space nature rain'); return; }
       searchGiphy(query, true);
     });
     function saveHomeGif() {
