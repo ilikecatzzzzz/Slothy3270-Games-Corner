@@ -554,7 +554,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <input id="giphySearchInput" type="search" maxlength="50" placeholder="Search GIFs…" aria-label="Search GIFs">
       <button id="giphySearchButton" type="submit">Search</button>
     </form>
-    <div id="giphyResults" aria-label="Calming GIF suggestions"></div>
+    <div id="giphyResults" aria-label="GIF search results"></div>
     <img id="homeGifPreview" alt="Selected Home background preview. Drag to reposition the visible area." hidden draggable="false">
     <p class="gif-crop-hint" id="gifCropHint" hidden>Drag the GIF left, right, up, or down to choose which part appears on Home.</p>
     <p id="homeGifStatus" role="status" aria-live="polite">Loading popular GIFs…</p>
@@ -711,11 +711,10 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       giphyApiKey = data.apiKey;
       return giphyApiKey;
     }
-    async function searchGiphy(query = '', isUserSearch = false) {
+    async function searchGiphy(query = '') {
       const requestNumber = ++giphyRequestNumber;
       giphyResults.replaceChildren();
-      giphyResults.hidden = false;
-      homeGifStatus.textContent = isUserSearch ? 'Searching GIPHY…' : 'Loading calming GIF suggestions…';
+      homeGifStatus.textContent = query ? 'Searching GIPHY…' : 'Loading popular GIFs…';
       try {
         const key = await loadGiphyConfig();
         const endpoint = query ? 'search' : 'trending';
@@ -760,7 +759,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
           });
           giphyResults.append(button);
         }
-        homeGifStatus.textContent = isUserSearch ? 'Choose a school-safe GIF. Results are rated G and filtered for inappropriate terms.' : 'Choose a calming GIF, or search for something else.';
+        homeGifStatus.textContent = 'Choose a school-safe GIF. Results are rated G and filtered for inappropriate terms.';
       } catch (error) {
         if (requestNumber === giphyRequestNumber) homeGifStatus.textContent = error.message || 'Could not load GIFs.';
       }
@@ -768,8 +767,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     giphySearchForm.addEventListener('submit', event => {
       event.preventDefault();
       const query = giphySearchInput.value.trim();
-      if (!query) { searchGiphy('calming space nature rain'); return; }
-      searchGiphy(query, true);
+      if (!query) { searchGiphy(''); return; }
+      searchGiphy(query);
     });
     function saveHomeGif() {
       if (!selectedHomeGif?.url) { homeGifStatus.textContent = 'Choose a GIF first.'; return; }
@@ -803,7 +802,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       homeGifPreview.hidden = true;
       document.getElementById('gifCropHint').hidden = true;
       homeGifPreview.removeAttribute('src');
-      searchGiphy('calming space nature rain');
+      searchGiphy('');
     });
     try {
       const saved = localStorage.getItem('slothy_home_background_gif');
