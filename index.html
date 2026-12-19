@@ -488,7 +488,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.52</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.53</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -657,15 +657,15 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     const homeGifStatus = document.getElementById('homeGifStatus');
     const giphyResults = document.getElementById('giphyResults');
     const giphySearchForm = document.getElementById('giphySearchForm');
-    const giphySearchInput = document.getElementById('giphySearchInput');
+    const giphySearchInput = document.getElementById('giphySearchInput');\n    const gifSuggestions = document.getElementById('gifSuggestions');\n    const homeGifSize = document.getElementById('homeGifSize');\n    const homeGifSizeValue = document.getElementById('homeGifSizeValue');
     let giphyApiKey = '';
     let selectedHomeGif = null;
     let giphyRequestNumber = 0;
-    let homeGifPosition = { x:50, y:50 };
+    let homeGifPosition = { x:50, y:50, scale:1 };
     let gifDragPoint = null;
     function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
     function updateGifPreviewPosition() {
-      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';
+      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';\n      homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';\n      if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
     }
     function applyHomeGif(url, position = homeGifPosition) {
       const hero = document.querySelector('#home .hero');
@@ -678,7 +678,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       hero.style.backgroundImage = url
         ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
         : '';
-      hero.style.backgroundSize = url ? 'cover' : '';
+      hero.style.backgroundSize = url ? (homeGifPosition.scale*100)+'% '+(homeGifPosition.scale*100)+'%' : '';\n      hero.style.backgroundAttachment = url ? 'scroll' : '';
       hero.style.backgroundPosition = url ? homeGifPosition.x + '% ' + homeGifPosition.y + '%' : '';
       hero.style.backgroundRepeat = url ? 'no-repeat' : '';
       updateGifPreviewPosition();
@@ -703,7 +703,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     homeGifPreview.addEventListener('pointerup', stopGifDrag);
     homeGifPreview.addEventListener('pointercancel', stopGifDrag);
     homeGifPreview.addEventListener('lostpointercapture', stopGifDrag);
-    async function loadGiphyConfig() {
+    homeGifSize?.addEventListener('input',()=>{homeGifPosition.scale=Number(homeGifSize.value);updateGifPreviewPosition();homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';});\n    gifSuggestions?.addEventListener('click',event=>{const button=event.target.closest('[data-gif-query]');if(!button)return;giphySearchInput.value=button.dataset.gifQuery;searchGiphy(button.dataset.gifQuery);});\n    async function loadGiphyConfig() {
       if (giphyApiKey) return giphyApiKey;
       const response = await fetch('/api/giphy-config', { cache:'no-store' });
       const data = await response.json().catch(() => ({}));
@@ -748,7 +748,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
           button.append(image);
           button.addEventListener('click', () => {
             selectedHomeGif = { url:fullUrl, preview:previewUrl, id:gif.id };
-            homeGifPosition = { x:50, y:50 };
+            homeGifPosition = { x:50, y:50, scale:1 };
             for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
             button.classList.add('selected');
             homeGifPreview.src = previewUrl;
