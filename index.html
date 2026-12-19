@@ -76,6 +76,9 @@
     .chat-message-head strong { font-size: 13px; letter-spacing: 1px; }
     .chat-message-author { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
     .early-access-label { color:#a8e6b0; font-size:10px; font-weight:800; letter-spacing:1.5px; line-height:1.2; }
+    .early-access-settings { margin:14px 0; padding:12px 0; border-top:1px solid #333; border-bottom:1px solid #333; }
+    .early-access-settings[hidden] { display:none; }
+    #earlyAccessSettingsStatus { min-height:16px; margin:4px 0 0; font-size:12px; }
     .chat-message time { color: #777; font-size: 11px; }
     .chat-message p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
     .chat-message button { min-height: 26px; margin-top: 8px; padding: 0 9px; color: #aaa; font-size: 11px; }
@@ -365,7 +368,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.22</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.23</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -402,6 +405,10 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <h2 id="settingsTitle" tabindex="-1">Settings</h2>
     <p>Manage your account and site settings.</p>
 <section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>
+    <section class="early-access-settings" id="earlyAccessSettings" hidden>
+      <label class="setting-toggle" for="earlyAccessToggle"><input id="earlyAccessToggle" type="checkbox"> Show my EARLY ACCESS label in chat</label>
+      <p id="earlyAccessSettingsStatus" role="status" aria-live="polite"></p>
+    </section>
     <section class="account-settings">
       <h3>Account</h3>
       <label for="accountNameInput">Username</label>
@@ -617,6 +624,17 @@ function loadDeviceLayout(){try{return localStorage.getItem('slothy-device-layou
 function applyDeviceLayout(mode){const chosen=['auto','pc','mobile'].includes(mode)?mode:'auto';if(chosen==='auto')document.documentElement.removeAttribute('data-device-layout');else document.documentElement.setAttribute('data-device-layout',chosen);try{localStorage.setItem('slothy-device-layout',chosen)}catch{}const el=document.getElementById('deviceLayoutSelect');if(el)el.value=chosen}
 applyDeviceLayout(loadDeviceLayout());
 document.getElementById('deviceLayoutSelect').addEventListener('change',e=>applyDeviceLayout(e.target.value));
+    document.getElementById('earlyAccessToggle').addEventListener('change',async event=>{
+      const toggle=event.currentTarget,status=document.getElementById('earlyAccessSettingsStatus');
+      toggle.disabled=true;status.textContent='Saving...';
+      try{
+        const result=await chatPost('/api/chat',{action:'update_early_access',enabled:toggle.checked});
+        toggle.checked=!!result.earlyAccessEnabled;
+        status.textContent=toggle.checked?'Early Access label enabled.':'Early Access label disabled.';
+        if(chatIsLoggedIn&&activeConversationId)await loadConversation();
+      }catch(error){toggle.checked=!toggle.checked;status.textContent=error.message||'Could not save this setting.';}
+      finally{toggle.disabled=false;}
+    });
     const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
     const settingsStatus = document.getElementById('settingsStatus');
@@ -637,6 +655,11 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const me = await chatRequest('/api/chat?mode=me');
         document.getElementById('accountNameInput').value = me.username || '';
         document.getElementById('accountSettingsStatus').textContent = '';
+        const earlyAccessSettings = document.getElementById('earlyAccessSettings');
+        const earlyAccessToggle = document.getElementById('earlyAccessToggle');
+        earlyAccessSettings.hidden = !me.earlyAccess;
+        earlyAccessToggle.checked = !!me.earlyAccessEnabled;
+        document.getElementById('earlyAccessSettingsStatus').textContent = '';
         settingsStatus.textContent = '';
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not load settings.';
@@ -768,7 +791,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const item=document.createElement('article'); item.className='chat-message';
         const head=document.createElement('div'); head.className='chat-message-head';
         const author=document.createElement('div'); author.className='chat-message-author';
-        if(Number(message.sender_created_at)>0 && Number(message.sender_created_at)<Math.floor(Date.parse('2026-12-31T16:47:13-05:00')/1000)){
+        if(Number(message.sender_created_at)>0 && Number(message.sender_created_at)<Math.floor(Date.parse('2026-12-31T16:47:13-05:00')/1000) && Number(message.early_access_enabled)!==0){
           addChatText(author,'span','EARLY ACCESS','early-access-label');
         }
         addChatText(author,'strong',message.username);
