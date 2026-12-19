@@ -113,6 +113,17 @@
     #adminStatus { min-height:20px; color:#ddd; font-size:13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
+    .account-gate{position:fixed;z-index:5000;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.98);color:#f5f5f5}
+    .account-gate[hidden]{display:none}
+    .account-gate-card{width:min(460px,100%);padding:30px;border:1px solid #555;background:#090909;box-shadow:0 18px 70px rgba(0,0,0,.7)}
+    .account-gate-card h1{margin:0 0 10px;font-size:clamp(26px,6vw,38px);letter-spacing:2px;text-transform:uppercase}
+    .account-no-email{margin:18px 0 22px;padding:14px 10px;border:2px solid #f5f5f5;text-align:center;font-size:clamp(18px,4vw,25px);font-weight:900;line-height:1.25;letter-spacing:1px}
+    .account-gate-card label{display:block;margin:12px 0 5px;color:#ddd;font-size:13px}
+    .account-gate-card input{display:block;width:100%;min-height:46px;padding:10px;border:1px solid #555;border-radius:0;background:#050505;color:#fff}
+    .account-gate-card button{min-height:44px;padding:0 18px;border:1px solid #fff;background:#f5f5f5;color:#050505;font-weight:700;cursor:pointer}
+    .account-gate-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .account-gate-actions .secondary{background:transparent;color:#fff}
+    #accountGateStatus{min-height:22px;margin:14px 0 0;color:#ddd;font-size:13px}
     .panel { display: none; }
     .panel.active { display: block; }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
@@ -288,6 +299,23 @@
     </section>
   </main>
   <footer>Slothy3270's Games Corner</footer>
+  <section id="accountGate" class="account-gate" role="dialog" aria-modal="true" aria-labelledby="accountGateTitle">
+    <div class="account-gate-card">
+      <h1 id="accountGateTitle">Create your account</h1>
+      <div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
+      <form id="accountGateForm">
+        <label for="accountGateName">Name / Username</label>
+        <input id="accountGateName" name="username" type="text" minlength="3" maxlength="18" autocomplete="username" autocapitalize="none" placeholder="Choose a username" required>
+        <label for="accountGatePassword">Password</label>
+        <input id="accountGatePassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" placeholder="Create a password" required>
+        <div class="account-gate-actions">
+          <button id="accountGateSubmit" type="submit">Create account</button>
+          <button id="accountGateSwitch" class="secondary" type="button">I already have an account</button>
+        </div>
+      </form>
+      <p id="accountGateStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <p>Choose your Panic Button options and redirect link.</p>
@@ -605,6 +633,48 @@
         }
       } catch(error){document.getElementById('chatStatus').textContent=error.message;}
     }
+    // Every visitor must create or sign in to a Slothy account before using the portal.
+    let accountGateMode='create';
+    const accountGate=document.getElementById('accountGate');
+    const accountGateForm=document.getElementById('accountGateForm');
+    const accountGateStatus=document.getElementById('accountGateStatus');
+    function setAccountGateMode(mode){
+      accountGateMode=mode;
+      const login=mode==='login';
+      document.getElementById('accountGateTitle').textContent=login?'Log in':'Create your account';
+      document.getElementById('accountGatePassword').autocomplete=login?'current-password':'new-password';
+      document.getElementById('accountGateSubmit').textContent=login?'Log in':'Create account';
+      document.getElementById('accountGateSwitch').textContent=login?'Create a new account':'I already have an account';
+      accountGateStatus.textContent='';
+    }
+    document.getElementById('accountGateSwitch').addEventListener('click',()=>setAccountGateMode(accountGateMode==='create'?'login':'create'));
+    accountGateForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const username=document.getElementById('accountGateName').value.trim();
+      const password=document.getElementById('accountGatePassword').value;
+      accountGateStatus.textContent=accountGateMode==='create'?'Creating your account...':'Logging in...';
+      document.getElementById('accountGateSubmit').disabled=true;
+      try{
+        await chatPost('/api/chat',{action:accountGateMode,username,password});
+        const me=await chatRequest('/api/chat?mode=me');
+        if(!me.loggedIn)throw new Error('Account sign-in could not be confirmed. Please try again.');
+        accountGate.hidden=true;
+        document.getElementById('accountGatePassword').value='';
+        await openChat();
+        accountGateStatus.textContent='';
+      }catch(error){accountGateStatus.textContent=error.message||'Could not sign in.';}
+      finally{document.getElementById('accountGateSubmit').disabled=false;}
+    });
+    async function initializeAccountGate(){
+      accountGate.hidden=false;
+      try{
+        const me=await chatRequest('/api/chat?mode=me');
+        if(me.loggedIn){accountGate.hidden=true;await openChat();}
+        else{setAccountGateMode('create');document.getElementById('accountGateName').focus();}
+      }catch(error){accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
+    }
+    initializeAccountGate();
+
     document.getElementById('chatAuthForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const status=document.getElementById('chatStatus');
@@ -650,7 +720,7 @@
       catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
     document.getElementById('chatLogout').addEventListener('click',async()=>{
-      try{await chatPost('/api/chat',{action:'logout'});chatIsLoggedIn=false;activeConversationId='';document.getElementById('chatPassword').value='';await openChat();document.getElementById('chatStatus').textContent='You are logged out.';}
+      try{await chatPost('/api/chat',{action:'logout'});chatIsLoggedIn=false;activeConversationId='';document.getElementById('chatPassword').value='';await openChat();accountGate.hidden=false;setAccountGateMode('login');document.getElementById('accountGateStatus').textContent='You are logged out. Log in again to continue.';}
       catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
 
