@@ -19,7 +19,7 @@
     .game-card h2{margin:0 0 14px;font-size:22px;overflow-wrap:anywhere}
     button{min-height:44px;padding:0 24px;border:2px solid #f2f2f2;border-radius:0;background:transparent;color:#fff;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
     button:hover{background:#fff;color:#050505}
-    .player{display:none;width:min(1000px,94%);max-width:1000px;margin:8px auto 0}
+    .player{display:none;position:relative;left:50%;width:100vw;max-width:none;margin:-8px 0 0;transform:translateX(-50%)}
     .player.open{display:block}
     .player-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
     .player-actions button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;border:1px solid #777;background:#080808;color:#fff;cursor:pointer}
@@ -31,7 +31,7 @@
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
     [hidden]{display:none!important}
-    @media(max-width:600px){.page{padding-top:30px}h1{letter-spacing:3px}.game-card{padding:16px}.player{width:100%;max-width:100%}}
+    @media(max-width:600px){.page{padding-top:30px}h1{letter-spacing:3px}.game-card{padding:16px}.player{width:100vw;max-width:none}}
   </style>
 </head>
 <body>
