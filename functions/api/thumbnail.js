@@ -46,7 +46,7 @@ export async function onRequest({request}){
     const searchResponse=await fetch(searchUrl,{headers:{"User-Agent":"Mozilla/5.0","Accept":"text/html"},redirect:"follow",signal:AbortSignal.timeout(8000)});
     if(!searchResponse.ok)return json({thumbnailUrl:"",source:"none"});
     const searchHtml=(await searchResponse.text()).slice(0,2000000);
-    const matches=[...searchHtml.matchAll(/\"murl\"\\s*:\\s*\"(https?:\\/\\/[^\"]+)\"/g)];
+    const matches=[...searchHtml.matchAll(/"murl"\s*:\s*"(https?:\/\/[^"]+)"/g)];
     for(const match of matches.slice(0,12)){
       let candidate="";
       try{candidate=JSON.parse('"'+match[1]+'"');}catch{continue;}
