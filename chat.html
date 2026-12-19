@@ -100,6 +100,37 @@
 
 
 
+
+    /* Chat workspace layout and controls */
+    .chat-wrap{width:min(1180px,98%);padding:18px 0 36px}
+    .chat-shell{min-height:calc(100vh - 110px);border-color:#252525}
+    .chat-heading{padding:14px 18px}
+    .chat-workspace{grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 190px)}
+    .chat-sidebar{display:flex;flex-direction:column;gap:10px;padding:12px;background:#050505}
+    .chat-conversations{flex:1;min-height:140px;overflow-y:auto}
+    .chat-create-sidebar{display:grid;grid-template-columns:1fr;gap:7px;padding:8px 0;border:0}
+    .chat-create-sidebar input{width:100%;min-width:0}
+    .chat-friends-toggle{width:100%;min-height:40px;padding:8px 10px;border:1px solid #333;background:#111;color:#eee;text-align:left;cursor:pointer}
+    .chat-friends-toggle span{display:inline-block;width:22px;color:#aaa}
+    .chat-friends-panel{min-height:0;max-height:42vh;overflow:auto;border-top:1px solid #292929;padding-top:8px}
+    .chat-sidebar.friends-collapsed .chat-friends-panel{display:none}
+    .chat-sidebar.friends-collapsed .chat-conversations{flex:1}
+    .chat-send-arrow{width:44px;min-width:44px;padding:0!important;font-size:19px;line-height:1}
+    .chat-theme-control{display:flex;align-items:center;gap:7px;color:#999;font-size:12px}
+    .chat-theme-control select{min-height:32px;padding:4px 8px;border:1px solid #555;background:#090909;color:#fff}
+    body[data-chat-theme="light"]{background:#f2f3f5;color:#171717}
+    body[data-chat-theme="light"] .chat-shell,body[data-chat-theme="light"] .chat-sidebar{background:#fff;color:#171717;border-color:#d4d7dc}
+    body[data-chat-theme="light"] .chat-heading,body[data-chat-theme="light"] .chat-main-head,body[data-chat-theme="light"] .chat-compose,body[data-chat-theme="light"] .chat-footer{border-color:#d4d7dc}
+    body[data-chat-theme="light"] .chat-sidebar h3,body[data-chat-theme="light"] .chat-main-head small,body[data-chat-theme="light"] .chat-heading span,body[data-chat-theme="light"] .chat-note,body[data-chat-theme="light"] .chat-empty{color:#626873}
+    body[data-chat-theme="light"] .chat-side-button,body[data-chat-theme="light"] .chat-list-button,body[data-chat-theme="light"] .chat-message,body[data-chat-theme="light"] .chat-friends-toggle{background:#f5f6f8;color:#171717;border-color:#d4d7dc}
+    body[data-chat-theme="light"] .chat-list-button.active{background:#e7e9ed;border-color:#777}
+    body[data-chat-theme="light"] .chat-auth input,body[data-chat-theme="light"] .chat-compose input,body[data-chat-theme="light"] .chat-side-form input,body[data-chat-theme="light"] .chat-create-sidebar input,body[data-chat-theme="light"] .chat-details input{background:#fff;color:#171717;border-color:#c5c9d0}
+    body[data-chat-theme="light"] .chat-auth button,body[data-chat-theme="light"] .chat-side-form button,body[data-chat-theme="light"] .chat-create-sidebar button,body[data-chat-theme="light"] .chat-footer button{color:#171717;border-color:#aaa}
+    body[data-chat-theme="light"] .chat-compose button.primary{background:#171717;color:#fff;border-color:#171717}
+    body[data-chat-theme="light"] .chat-theme-control select{background:#fff;color:#171717;border-color:#bbb}
+    @media(max-width:700px){.chat-workspace{grid-template-columns:190px minmax(0,1fr)}.chat-sidebar{border-right:1px solid #292929;border-bottom:0;padding:8px}.chat-main{min-height:520px}.chat-wrap{width:100%;padding:8px 0 24px}.chat-shell{border-left:0;border-right:0}}
+    @media(max-width:520px){.chat-workspace{grid-template-columns:145px minmax(0,1fr)}.chat-main-head{padding:12px}.chat-messages{min-height:280px}.chat-compose{gap:5px;padding:8px}.chat-footer{flex-wrap:wrap}.chat-footer small{display:none}}
+
     #gamesAdminDialog { width:min(560px,calc(100% - 28px)); max-height:88vh; overflow:auto; padding:24px; border:1px solid #555; border-radius:0; background:#101010; color:#f5f5f5; }
     #gamesAdminDialog::backdrop { background:rgba(0,0,0,.82); }
     #gamesAdminDialog h2 { margin:0 0 10px; letter-spacing:2px; text-transform:uppercase; }
@@ -232,14 +263,19 @@
           </div>
           <div id="chatRoom" hidden>
             <div class="chat-workspace">
-              <aside class="chat-sidebar">
+              <aside class="chat-sidebar" id="chatSidebar">
                 <section class="chat-conversations">
                   <h3>Your chats</h3>
-                  <button class="chat-side-button" type="button" id="newChatToggle">+ New group chat</button>
+                  <button class="chat-side-button" type="button" id="newChatToggle">+ Create chat</button>
+                  <form class="chat-new-form chat-create-sidebar" id="newChatForm" hidden>
+                    <input id="newChatName" maxlength="40" placeholder="Chat name" aria-label="Chat name">
+                    <input id="newChatMembers" placeholder="Friend usernames, comma separated" aria-label="Friend usernames" required>
+                    <button type="submit">Create</button>
+                  </form>
                   <div id="chatConversationList"><p class="chat-note">No chats yet.</p></div>
                 </section>
-                <details class="chat-tools">
-                  <summary>Friends & requests</summary>
+                <button class="chat-friends-toggle" type="button" id="chatFriendsToggle" aria-expanded="true" aria-controls="chatFriendsPanel"><span id="chatFriendsArrow">▾</span> Friends</button>
+                <section class="chat-friends-panel" id="chatFriendsPanel">
                   <form class="chat-side-form" id="friendRequestForm">
                     <input id="friendUsername" type="text" maxlength="18" placeholder="Username" aria-label="Friend username" required>
                     <button type="submit">Add</button>
@@ -248,17 +284,12 @@
                   <h3>Friend requests</h3>
                   <div id="chatIncomingRequests"><p class="chat-note">No pending requests.</p></div>
                   <p id="chatSidebarStatus" class="chat-sidebar-status" role="status" aria-live="polite"></p>
-                </details>
+                </section>
               </aside>
               <section class="chat-main">
                 <div class="chat-main-head">
                   <div><h2 id="activeChatTitle">Your messages</h2><small id="activeChatSubtitle">Choose a conversation or create one.</small></div>
                 </div>
-                <form class="chat-new-form" id="newChatForm" hidden>
-                  <input id="newChatName" maxlength="40" placeholder="Chat name (optional)" aria-label="Chat name">
-                  <input id="newChatMembers" placeholder="Friend usernames, comma separated" aria-label="Friend usernames" required>
-                  <button type="submit">Create chat</button>
-                </form>
                 <details class="chat-details">
                   <summary>Chat details</summary>
                   <div class="chat-members" id="activeChatMembers" hidden></div>
@@ -270,10 +301,13 @@
                 <div class="chat-messages" id="chatMessages" aria-live="polite"><p class="chat-empty">Your private conversations will appear here.</p></div>
                 <form class="chat-compose" id="chatCompose">
                   <input id="chatMessageInput" type="text" maxlength="500" autocomplete="off" placeholder="Write a message..." aria-label="Chat message" required disabled>
-                  <button class="primary" type="submit" disabled>Send</button>
+                  <button class="primary chat-send-arrow" type="submit" aria-label="Send message" title="Send message" disabled>➤</button>
                 </form>
                 <div class="chat-footer" style="justify-content:flex-start">
                   <button class="logout" type="button" id="chatLogout">Log out</button>
+                  <label class="chat-theme-control" for="chatThemeSelect">Theme
+                    <select id="chatThemeSelect" aria-label="Chat color theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+                  </label>
                   <small>Private chats · Be respectful · Don't share personal information</small>
                 </div>
                 <p id="chatRoomStatus" class="chat-note" style="padding:0 18px 12px;margin:0" role="status" aria-live="polite"></p>
@@ -624,8 +658,20 @@
     });
     document.getElementById('newChatToggle').addEventListener('click',()=>{
       const form=document.getElementById('newChatForm');form.hidden=!form.hidden;
+      document.getElementById('newChatToggle').textContent=form.hidden?'+ Create chat':'− Cancel';
       if(!form.hidden)document.getElementById('newChatMembers').focus();
     });
+    document.getElementById('chatFriendsToggle').addEventListener('click',()=>{
+      const sidebar=document.getElementById('chatSidebar');
+      const collapsed=sidebar.classList.toggle('friends-collapsed');
+      document.getElementById('chatFriendsToggle').setAttribute('aria-expanded',String(!collapsed));
+      document.getElementById('chatFriendsArrow').textContent=collapsed?'▸':'▾';
+    });
+    const chatThemeSelect=document.getElementById('chatThemeSelect');
+    function applyChatTheme(theme){const chosen=theme==='light'?'light':'dark';document.body.dataset.chatTheme=chosen;chatThemeSelect.value=chosen;try{localStorage.setItem('slothy-chat-theme',chosen);}catch{}}
+    let savedChatTheme='dark';try{savedChatTheme=localStorage.getItem('slothy-chat-theme')||'dark';}catch{}
+    applyChatTheme(savedChatTheme);
+    chatThemeSelect.addEventListener('change',()=>applyChatTheme(chatThemeSelect.value));
     document.getElementById('newChatForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const names=document.getElementById('newChatMembers').value.split(',').map(x=>x.trim()).filter(Boolean);
