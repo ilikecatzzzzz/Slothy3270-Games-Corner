@@ -124,7 +124,7 @@
       const frame=player.querySelector('iframe');
       const wasExpanded=player.classList.contains('expanded');
       player.classList.remove('open','expanded');
-      if(wasExpanded)unlockPageScroll();
+      if(wasExpanded){unlockPageScroll();window.parent.postMessage('slothy-games-fullscreen-exit','*');}
       frame.src='about:blank';
       frame.dataset.started='';
     }
@@ -176,7 +176,7 @@
             if(!frame.dataset.started){frame.src=game.url;frame.dataset.started='1';}
             player.scrollIntoView({behavior:'smooth',block:'start'});
           });
-          expand.addEventListener('click',()=>{setPlayerExpanded(player,!player.classList.contains('expanded'));});
+          expand.addEventListener('click',()=>{const expanded=!player.classList.contains('expanded');setPlayerExpanded(player,expanded);window.parent.postMessage(expanded?'slothy-games-fullscreen-enter':'slothy-games-fullscreen-exit','*');});
           close.addEventListener('click',()=>closePlayer(player));
           actions.append(expand,close);
           player.append(actions,frame);
