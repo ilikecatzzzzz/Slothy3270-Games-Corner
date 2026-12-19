@@ -16,7 +16,7 @@
     .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
     .outline-button:hover { background: #fff; color: #050505; }
     .site-nav { display: none; }
-    .utility-row { position: fixed; z-index: 900; left: 16px; bottom: 16px; display: flex; align-items: center; padding: 8px; background: rgba(0,0,0,.94); border: 1px solid #333; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+    .utility-row { position: fixed; z-index: 900; left: 16px; top: 16px; display: flex; align-items: center; gap: 8px; padding: 8px; background: rgba(0,0,0,.94); border: 1px solid #333; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
     .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
@@ -24,6 +24,20 @@
     .search-wrap { display: flex; justify-content: flex-end; align-items: center; }
     .settings-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 2px; padding: 0; border: 0; background: transparent; color: #aaa; line-height: 1; cursor: pointer; }
     .settings-button:hover, .settings-button:focus-visible { color: #fff; }
+    .customize-button { min-height: 30px; padding: 0 10px; border: 1px solid #555; background: transparent; color: #ddd; font-size: 12px; cursor: pointer; }
+    .customize-button:hover, .customize-button:focus-visible { border-color: #fff; color: #fff; }
+    .utility-row .customize-button[hidden] { display: none; }
+    #customizeDialog { width: min(560px, calc(100% - 28px)); max-height: 82vh; overflow: auto; padding: 22px; border: 1px solid #555; background: #101010; color: #f5f5f5; }
+    #customizeDialog::backdrop { background: rgba(0,0,0,.82); }
+    #customizeDialog h2 { margin: 0 0 8px; letter-spacing: 2px; text-transform: uppercase; }
+    .customize-note { color: #aaa; font-size: 13px; line-height: 1.5; }
+    .gif-category-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 16px 0; }
+    .gif-category-list a, .customize-actions button { display: flex; min-height: 40px; align-items: center; justify-content: center; padding: 8px; border: 1px solid #555; background: #171717; color: #eee; text-decoration: none; cursor: pointer; }
+    #homeGifUrl { width: 100%; min-height: 42px; padding: 10px; border: 1px solid #555; background: #050505; color: #fff; }
+    #homeGifPreview { display: block; width: 100%; max-height: 220px; object-fit: cover; margin-top: 12px; background: #080808; }
+    .customize-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .customize-actions .apply-gif { background: #eee; color: #111; border-color: #eee; }
+    #homeGifStatus { min-height: 18px; color: #aaa; font-size: 12px; }
     .settings-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     #settingsDialog { width: min(440px, calc(100% - 32px)); padding: 26px; border: 1px solid #555; border-radius: 0; background: #101010; color: #f5f5f5; }
     #settingsDialog::backdrop { background: rgba(0,0,0,.78); }
@@ -207,6 +221,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
 </head>
 <body>
   <div class="utility-row" aria-label="Site tools">
+    <button class="customize-button" id="customizeHomeButton" type="button" data-action="open-customize" hidden>Customize</button>
     <button class="settings-button" type="button" data-action="open-settings" onclick="openSettings()" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"></path><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.55 2.55l-.1-.1a1.8 1.8 0 0 0-3.07 1.27v.18a1.8 1.8 0 0 1-3.6 0v-.15a1.8 1.8 0 0 0-3.07-1.27l-.1.1a1.8 1.8 0 1 1-2.55-2.55l.1-.1a1.8 1.8 0 0 0-1.27-3.07h-.18a1.8 1.8 0 0 1 0-3.6h.15a1.8 1.8 0 0 0 1.27-3.07l-.1-.1a1.8 1.8 0 1 1 2.55-2.55l.1.1a1.8 1.8 0 0 0 3.07-1.27v-.18a1.8 1.8 0 0 1 3.6 0v.15a1.8 1.8 0 0 0 3.07 1.27l.1-.1a1.8 1.8 0 1 1 2.55 2.55l-.1.1a1.8 1.8 0 0 0 1.27 3.07h.18a1.8 1.8 0 0 1 0 3.6h-.15A1.8 1.8 0 0 0 19.4 15Z"></path></svg></button>
   </div>
   <main>
@@ -388,6 +403,26 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <button class="primary" type="button" data-action="save-and-close-settings">Close</button>
     </div>
   </dialog>
+  <dialog id="customizeDialog" aria-labelledby="customizeTitle">
+    <h2 id="customizeTitle">Customize Home</h2>
+    <p class="customize-note">Choose a calming GIF for the Home screen only. Other pages keep their normal backgrounds.</p>
+    <strong>Featured calming searches</strong>
+    <div class="gif-category-list">
+      <a href="https://tenor.com/search/rain-window-gifs" target="_blank" rel="noopener noreferrer">Rainy window</a>
+      <a href="https://tenor.com/search/peaceful-space-gifs" target="_blank" rel="noopener noreferrer">Peaceful space</a>
+      <a href="https://tenor.com/search/calm-nature-gifs" target="_blank" rel="noopener noreferrer">Nature</a>
+      <a href="https://tenor.com/search/ocean-waves-night-gifs" target="_blank" rel="noopener noreferrer">Ocean / night</a>
+    </div>
+    <label for="homeGifUrl">Select GIF — paste a direct GIF image URL</label>
+    <input id="homeGifUrl" type="url" inputmode="url" placeholder="https://…/background.gif">
+    <img id="homeGifPreview" alt="Selected Home background preview" hidden>
+    <p id="homeGifStatus" role="status" aria-live="polite">Use a direct GIF URL. The category links open Tenor in a new tab.</p>
+    <div class="customize-actions">
+      <button type="button" data-action="clear-home-gif">Remove background</button>
+      <button type="button" data-action="close-customize">Cancel</button>
+      <button type="button" class="apply-gif" data-action="apply-home-gif">Apply GIF</button>
+    </div>
+  </dialog>
   <script>
     function showAboutTab(tabName) {
       const creator = tabName === 'creator';
@@ -402,6 +437,35 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     document.getElementById('aboutCreatorTab').addEventListener('click', () => showAboutTab('creator'));
 
     const developmentStartedAt = new Date('2026-12-10T16:47:13-05:00');
+    const homeGifUrlInput = document.getElementById('homeGifUrl');
+    const homeGifPreview = document.getElementById('homeGifPreview');
+    const homeGifStatus = document.getElementById('homeGifStatus');
+    function validGifUrl(value) {
+      try { const u = new URL(value); return (u.protocol === 'https:' || u.protocol === 'http:') && /\.gif(?:$|[?#])/i.test(u.href); } catch { return false; }
+    }
+    function applyHomeGif(url) {
+      const home = document.getElementById('home');
+      home.style.backgroundImage = url ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')' : '';
+      home.style.backgroundSize = url ? 'cover' : '';
+      home.style.backgroundPosition = url ? 'center' : '';
+      home.style.backgroundRepeat = url ? 'no-repeat' : '';
+    }
+    function saveHomeGif() {
+      const url = homeGifUrlInput.value.trim();
+      if (!validGifUrl(url)) { homeGifStatus.textContent = 'Enter a direct GIF image URL ending in .gif.'; return; }
+      try { localStorage.setItem('slothy_home_background_gif', url); applyHomeGif(url); homeGifStatus.textContent = 'Home background saved on this device.'; document.getElementById('customizeDialog').close(); }
+      catch { homeGifStatus.textContent = 'Could not save this background in this browser.'; }
+    }
+    function clearHomeGif() {
+      try { localStorage.removeItem('slothy_home_background_gif'); } catch {}
+      homeGifUrlInput.value = ''; homeGifPreview.hidden = true; homeGifPreview.removeAttribute('src'); applyHomeGif(''); homeGifStatus.textContent = 'Home background removed.';
+    }
+    homeGifUrlInput.addEventListener('input', () => {
+      const url = homeGifUrlInput.value.trim();
+      if (validGifUrl(url)) { homeGifPreview.src = url; homeGifPreview.hidden = false; homeGifStatus.textContent = 'Preview ready. Select Apply GIF to save it.'; }
+      else { homeGifPreview.hidden = true; homeGifPreview.removeAttribute('src'); }
+    });
+    try { const saved = localStorage.getItem('slothy_home_background_gif'); if (saved && validGifUrl(saved)) { applyHomeGif(saved); homeGifUrlInput.value = saved; } } catch {}
     function addCalendarMonths(date, count) {
       const next = new Date(date);
       const day = next.getDate();
@@ -431,6 +495,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     }
     updateDevelopmentCounter();
     setInterval(updateDevelopmentCounter, 1000);
+    document.getElementById('customizeHomeButton').hidden = !document.getElementById('home').classList.contains('active');
 
     function showTab(tabName) {
       const target = document.getElementById(tabName);
@@ -447,6 +512,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       } else if (location.hash === '#about') {
         history.replaceState(null, '', location.pathname + location.search);
       }
+      const customizeButton = document.getElementById('customizeHomeButton');
+      if (customizeButton) customizeButton.hidden = tabName !== 'home';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -461,6 +528,10 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
           case 'quit-game': hideGame(); break;
           case 'show-games': showTab('games'); break;
           case 'open-settings': openSettings(); break;
+          case 'open-customize': if (document.getElementById('home').classList.contains('active')) document.getElementById('customizeDialog').showModal(); break;
+          case 'close-customize': document.getElementById('customizeDialog').close(); break;
+          case 'apply-home-gif': saveHomeGif(); break;
+          case 'clear-home-gif': clearHomeGif(); break;
           case 'save-and-close-settings': saveSettings(); break;
           case 'reset-classroom': saveSettings(true); break;
           case 'play-soflo': showGame(); break;
