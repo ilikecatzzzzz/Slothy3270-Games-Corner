@@ -74,6 +74,8 @@
     .chat-message { padding: 12px; border: 1px solid #292929; background: #0d0d0d; overflow-wrap: anywhere; }
     .chat-message-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
     .chat-message-head strong { font-size: 13px; letter-spacing: 1px; }
+    .chat-message-author { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+    .early-access-label { color:#a8e6b0; font-size:10px; font-weight:800; letter-spacing:1.5px; line-height:1.2; }
     .chat-message time { color: #777; font-size: 11px; }
     .chat-message p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
     .chat-message button { min-height: 26px; margin-top: 8px; padding: 0 9px; color: #aaa; font-size: 11px; }
@@ -363,7 +365,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.21</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.22</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -397,7 +399,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <div class="logout-confirm-actions"><button id="confirmLogoutYes" type="button">YES</button><button id="confirmLogoutNo" type="button">NO</button></div>
   </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle" tabindex="-1" autofocus>Settings</h2>
+    <h2 id="settingsTitle" tabindex="-1">Settings</h2>
     <p>Manage your account and site settings.</p>
 <section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>
     <section class="account-settings">
@@ -623,6 +625,8 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     async function openSettings() {
       settingsStatus.textContent = 'Loading saved link...';
       settingsDialog.showModal();
+      // Keep Safari from opening the first select control when the dialog receives focus.
+      document.getElementById('settingsTitle').focus({ preventScroll: true });
       const layoutSelect=document.getElementById('deviceLayoutSelect');if(layoutSelect)layoutSelect.value=loadDeviceLayout();
       try {
         const response = await fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' });
@@ -763,7 +767,12 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       for(const message of data.messages){
         const item=document.createElement('article'); item.className='chat-message';
         const head=document.createElement('div'); head.className='chat-message-head';
-        addChatText(head,'strong',message.username);
+        const author=document.createElement('div'); author.className='chat-message-author';
+        if(Number(message.sender_created_at)>0 && Number(message.sender_created_at)<Math.floor(Date.parse('2026-12-31T16:47:13-05:00')/1000)){
+          addChatText(author,'span','EARLY ACCESS','early-access-label');
+        }
+        addChatText(author,'strong',message.username);
+        head.append(author);
         const time=document.createElement('time'); time.textContent=new Date(message.created_at*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); head.append(time);
         addChatText(item,'p',filterChatMessage(message.body));
         const report=document.createElement('button'); report.type='button'; report.textContent='Report';
