@@ -415,33 +415,44 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
 }
 
 
-    /* Space atmosphere, global neon typography, and click feedback. */
+    /* Deep-black space background with a restrained star field. */
     body {
-      background-color:#03040b !important;
+      background-color:#020205 !important;
       background-image:
-        radial-gradient(ellipse at 18% 22%, rgba(38,55,112,.28), transparent 38%),
-        radial-gradient(ellipse at 82% 68%, rgba(74,20,82,.20), transparent 42%),
-        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.95) 50%, transparent 100%),
-        radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,.85) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 38% 64%, rgba(255,255,255,.8) 50%, transparent 100%),
-        radial-gradient(1px 1px at 88% 82%, rgba(255,255,255,.9) 50%, transparent 100%),
-        radial-gradient(1px 1px at 56% 38%, rgba(255,255,255,.7) 50%, transparent 100%),
-        radial-gradient(1px 1px at 24% 88%, rgba(255,255,255,.8) 50%, transparent 100%),
-        linear-gradient(145deg,#03040b 0%,#080b19 48%,#05030c 100%) !important;
+        radial-gradient(1px 1px at 4% 8%,rgba(255,255,255,.85) 50%,transparent 100%),
+        radial-gradient(1px 1px at 11% 39%,rgba(255,255,255,.65) 50%,transparent 100%),
+        radial-gradient(1.5px 1.5px at 18% 76%,rgba(255,255,255,.8) 50%,transparent 100%),
+        radial-gradient(1px 1px at 26% 17%,rgba(255,255,255,.7) 50%,transparent 100%),
+        radial-gradient(1px 1px at 34% 53%,rgba(255,255,255,.8) 50%,transparent 100%),
+        radial-gradient(1.5px 1.5px at 43% 91%,rgba(255,255,255,.65) 50%,transparent 100%),
+        radial-gradient(1px 1px at 51% 28%,rgba(255,255,255,.8) 50%,transparent 100%),
+        radial-gradient(1px 1px at 60% 68%,rgba(255,255,255,.7) 50%,transparent 100%),
+        radial-gradient(1.5px 1.5px at 69% 12%,rgba(255,255,255,.85) 50%,transparent 100%),
+        radial-gradient(1px 1px at 77% 46%,rgba(255,255,255,.65) 50%,transparent 100%),
+        radial-gradient(1px 1px at 86% 83%,rgba(255,255,255,.8) 50%,transparent 100%),
+        radial-gradient(1px 1px at 95% 25%,rgba(255,255,255,.7) 50%,transparent 100%),
+        radial-gradient(ellipse at 50% 120%,rgba(25,28,65,.22),transparent 58%),
+        #020205 !important;
       background-attachment:fixed !important;
-      background-size:cover !important;
+      background-size:100% 100% !important;
     }
+    /* Text glow should be visible but never overpower the text. */
     *:not(svg):not(path) {
-      text-shadow:0 0 2px currentColor,0 0 7px currentColor,0 0 13px color-mix(in srgb,currentColor 45%,transparent);
+      text-shadow:0 0 2px currentColor;
     }
-    button, [role="button"], input[type="button"], input[type="submit"], a.outline-button {
+    button,[role="button"],input[type="button"],input[type="submit"],a.outline-button {
       transition:box-shadow .16s ease,border-color .16s ease,filter .16s ease;
     }
     .neon-click,
-    button:active, [role="button"]:active, input[type="button"]:active, input[type="submit"]:active, a.outline-button:active {
+    button:active,[role="button"]:active,input[type="button"]:active,input[type="submit"]:active,a.outline-button:active {
+      border-color:rgba(255,23,68,.9) !important;
+      box-shadow:0 0 2px rgba(255,23,68,.65),0 0 6px rgba(255,23,68,.42) !important;
+      filter:brightness(1.06);
+    }
+    /* Keep the home-screen primary action noticeably brighter than other buttons. */
+    #home .neon-click,#home button:active,#home [role="button"]:active {
       border-color:#ff1744 !important;
-      box-shadow:0 0 5px #ff1744,0 0 12px #ff1744,0 0 24px rgba(255,23,68,.9),inset 0 0 10px rgba(255,23,68,.28) !important;
-      filter:brightness(1.2);
+      box-shadow:0 0 4px #ff1744,0 0 11px rgba(255,23,68,.75),0 0 18px rgba(255,23,68,.38) !important;
     }
 
   </style>
@@ -533,7 +544,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.65</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.66</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
