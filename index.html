@@ -598,7 +598,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <h3>Add a game site</h3>
         <p>Add a name and website URL. The site will be available to everyone in the Games tab and will open inside an iframe when supported by that website.</p>
         <button class="primary" id="adminAddGameButton" type="button">Add Game Site</button>
-        <div id="adminStagedGames"></div><div class="admin-main"><h3>Manage published games</h3><p>Edit a game's name, URL, or thumbnail, or delete it.</p><div id="adminExistingGamesList"></div></div>
+        <div id="adminStagedGames"></div><div class="admin-main"><h3>Manage published games</h3><p>Edit a game's name, URL, or thumbnail, or delete it.</p><div class="admin-actions" style="justify-content:flex-start"><button id="adminFindMissingThumbnails" type="button">Find Missing Thumbnails</button></div><div id="adminExistingGamesList"></div></div>
         <div class="admin-actions"><button class="primary" id="adminPublishGames" type="button" disabled>Publish for everyone</button></div>
       </div>
       <div class="admin-main">
@@ -1409,6 +1409,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       submitButton.disabled=false;
     });
     document.getElementById('adminPublishGames').addEventListener('click',publishStagedGames);
+    document.getElementById('adminFindMissingThumbnails').addEventListener('click',findMissingGameThumbnails);
     document.getElementById('adminKeybindCapture').addEventListener('keydown',e=>{e.preventDefault();const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(!['Control','Alt','Shift','Meta'].includes(e.key)&&/^[a-z0-9]$/i.test(e.key)){parts.push(e.key.toUpperCase());e.currentTarget.value=parts.join('+');}});
     document.getElementById('adminKeybindForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Saving shortcut...';try{const d=await adminPost({action:'save_keybind',keybind:document.getElementById('adminKeybindCapture').value,currentPassword:document.getElementById('adminKeybindPassword').value});adminKeybind=d.keybind;document.getElementById('adminKeybindPassword').value='';adminStatus.textContent='Shortcut updated to '+adminKeybind+'.';}catch(err){adminStatus.textContent=err.message;}});
     document.getElementById('adminPasswordForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Changing password...';try{await adminPost({action:'change_password',currentPassword:document.getElementById('adminCurrentPassword').value,newPassword:document.getElementById('adminNewPassword').value});document.getElementById('adminCurrentPassword').value='';document.getElementById('adminNewPassword').value='';adminStatus.textContent='Admin password changed.';}catch(err){adminStatus.textContent=err.message;}});
@@ -1435,6 +1436,33 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       frame.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){const pts=[...pointers.values()];const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(pinchStart>0)view.scale=clamp(pinchScale*dist/pinchStart,1,3);}else{const rect=frame.getBoundingClientRect();view.x=clamp(view.x-(e.clientX-prev.x)/rect.width*100,0,100);view.y=clamp(view.y-(e.clientY-prev.y)/rect.height*100,0,100);}render();});
       const stop=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=0;};frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.append(image);controls.append(zoom,zoomLabel);editor.append(frame,controls,url,error);render();if(initialUrl)setUrl();
       return {element:editor,getUrl:()=>url.value.trim(),getView:()=>({...view})};
+    }
+    async function findMissingGameThumbnails(){
+      const button=document.getElementById('adminFindMissingThumbnails');
+      if(!button)return;
+      button.disabled=true;
+      try{
+        const data=await fetch('/api/games',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Could not load games.');return r.json();});
+        const missing=(data.games||[]).filter(game=>!game.thumbnailUrl);
+        if(!missing.length){adminStatus.textContent='Every current game already has a thumbnail.';return;}
+        let found=0,failed=0,checked=0;
+        for(const game of missing){
+          checked++;
+          adminStatus.textContent='Searching for thumbnails: '+checked+' of '+missing.length+' — '+game.title;
+          try{
+            const response=await fetch('/api/thumbnail?url='+encodeURIComponent(game.url)+'&title='+encodeURIComponent(game.title),{cache:'no-store'});
+            const result=await response.json();
+            if(response.ok&&result.thumbnailUrl){
+              await adminPost({action:'update_game',id:game.id,title:game.title,url:game.url,thumbnailUrl:result.thumbnailUrl,thumbnailView:game.thumbnailView||{x:50,y:50,scale:1}});
+              found++;
+            }else failed++;
+          }catch(error){failed++;}
+        }
+        await loadCustomGames();
+        await renderExistingGames();
+        adminStatus.textContent='Thumbnail scan finished. Added '+found+' thumbnail(s). '+failed+' game(s) had no usable match.';
+      }catch(error){adminStatus.textContent='Thumbnail scan failed: '+error.message;}
+      finally{button.disabled=false;}
     }
     async function renderExistingGames(){
       const root=document.getElementById('adminExistingGamesList');if(!root)return;
