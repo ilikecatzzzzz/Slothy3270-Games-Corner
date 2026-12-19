@@ -312,7 +312,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.16</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.17</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -561,6 +561,14 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
     }
+function applyTheme(mode){
+  const chosen = mode === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', chosen);
+  const select = document.getElementById('themeSelect');
+  if (select) select.value = chosen;
+}
+const themeSelect = document.getElementById('themeSelect');
+if (themeSelect) themeSelect.addEventListener('change', event => applyTheme(event.target.value));
 function loadDeviceLayout(){try{return localStorage.getItem('slothy-device-layout')||'auto'}catch{return 'auto'}}
 function applyDeviceLayout(mode){const chosen=['auto','pc','mobile'].includes(mode)?mode:'auto';if(chosen==='auto')document.documentElement.removeAttribute('data-device-layout');else document.documentElement.setAttribute('data-device-layout',chosen);try{localStorage.setItem('slothy-device-layout',chosen)}catch{}const el=document.getElementById('deviceLayoutSelect');if(el)el.value=chosen}
 applyDeviceLayout(loadDeviceLayout());
