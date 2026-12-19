@@ -245,7 +245,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     .panel { padding-bottom: 0; }
     .panel:not(#home) { padding-bottom: 900px; }
     .hero.has-home-gif { min-height:100vh; position:relative; isolation:isolate; }
-    .hero.has-home-gif::before { content:''; position:absolute; inset:0; z-index:-1; background-image:var(--home-gif-url); background-repeat:no-repeat; background-position:center; background-size:contain; transform:scale(var(--home-gif-scale,1)); pointer-events:none; }
+    .hero.has-home-gif::before { content:''; position:absolute; inset:0; z-index:-1; background-image:var(--home-gif-url); background-repeat:no-repeat; background-position:center; background-size:cover; transform:scale(var(--home-gif-scale,1)); pointer-events:none; }
     @media (min-width:761px) { #homeGifPreview { resize:both; overflow:auto; min-width:220px; min-height:124px; max-width:100%; max-height:55vh; } }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
@@ -494,7 +494,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.56</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.57</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -676,10 +676,10 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     let gifDragPoint = null;
     const gifPointers = new Map();
     let gifPinchStart = 0, gifPinchScale = 1;
-    function gifBackgroundSize() { return 'contain'; }
+    function gifBackgroundSize() { return 'cover'; }
     function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
     function updateGifPreviewPosition() {
-      homeGifPreview.style.objectFit = 'contain';
+      homeGifPreview.style.objectFit = 'cover';
       homeGifPreview.style.objectPosition = '50% 50%';
       homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';
       if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
