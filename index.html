@@ -288,6 +288,11 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       outline: 2px solid #fff !important;
       outline-offset: 3px;
     }
+    /* Show a white outline on every button while it is being pressed. */
+    button:active, [role="button"]:active {
+      outline: 2px solid #fff !important;
+      outline-offset: -2px;
+    }
     /* About tabs use an inset outline so it never gets clipped by the tab row. */
     .about-tabs { overflow: visible; padding: 4px; }
     .about-tab { position: relative; flex: 0 0 auto; margin: 0; }
