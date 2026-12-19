@@ -62,14 +62,15 @@ export async function onRequest({request,env}) {
   if(!db)return json({error:"Games storage is not connected."},503);
   const url=new URL(request.url);
   if(request.method==="GET") {
-    const [games,keybind,thumbRaw,siteVersion]=await Promise.all([
+    const [games,keybind,thumbRaw,viewRaw,siteVersion]=await Promise.all([
       db.prepare("SELECT id,title,url,created_at FROM site_games ORDER BY sort_order,created_at,id").all(),
       getSetting(db,"admin_keybind","CTRL+F"),
       getSetting(db,"game_thumbnails","{}"),
-      getSetting(db,"site_version","1.0.50")
+      getSetting(db,"game_thumbnail_views","{}"),
+      getSetting(db,"site_version","1.0.51")
     ]);
-    let thumbs={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}
-    const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:thumbs[g.id]||""}));
+    let thumbs={},views={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}try{views=JSON.parse(viewRaw||"{}");}catch{}
+    const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:typeof thumbs[g.id]==="string"?thumbs[g.id]:"",thumbnailView:views[g.id]||{x:50,y:50,scale:1}}));
     if(url.searchParams.get("mode")==="admin") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
@@ -124,7 +125,7 @@ export async function onRequest({request,env}) {
     let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
     for(let i=0;i<addedIds.length;i++){const thumb=normalizeGameUrl(body.games[i]?.thumbnailUrl);if(thumb)thumbs[addedIds[i]]=thumb;}
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
-    const currentVersion=await getSetting(db,"site_version","1.0.50");
+    const currentVersion=await getSetting(db,"site_version","1.0.51");
     const versionParts=String(currentVersion).split(".").map(part=>/^\\d+$/.test(part)?Number(part):0);
     while(versionParts.length<3)versionParts.push(0);
     versionParts[2]+=body.games.length;
@@ -141,6 +142,10 @@ export async function onRequest({request,env}) {
     let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
     const thumb=normalizeGameUrl(body.thumbnailUrl);if(thumb)thumbs[id]=thumb;else delete thumbs[id];
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
+    let views={};try{views=JSON.parse(await getSetting(db,"game_thumbnail_views","{}"));}catch{}
+    const v=body.thumbnailView||{},num=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
+    views[id]={x:Math.max(0,Math.min(100,num(v.x,50))),y:Math.max(0,Math.min(100,num(v.y,50))),scale:Math.max(1,Math.min(3,num(v.scale,1)))};
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnail_views',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(views)).run();
     return json({ok:true});
   }
   if(action==="delete_game") {
@@ -149,6 +154,8 @@ export async function onRequest({request,env}) {
     let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
     delete thumbs[id];
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
+    let views={};try{views=JSON.parse(await getSetting(db,"game_thumbnail_views","{}"));}catch{}delete views[id];
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnail_views',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(views)).run();
     return json({ok:true});
   }
   if(action==="save_keybind") {
