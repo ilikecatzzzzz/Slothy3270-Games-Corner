@@ -67,7 +67,7 @@ export async function onRequest({request,env}) {
       getSetting(db,"admin_keybind","CTRL+F"),
       getSetting(db,"game_thumbnails","{}"),
       getSetting(db,"game_thumbnail_views","{}"),
-      getSetting(db,"site_version","1.0.54")
+      getSetting(db,"site_version","1.0.55")
     ]);
     let thumbs={},views={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}try{views=JSON.parse(viewRaw||"{}");}catch{}
     const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:typeof thumbs[g.id]==="string"?thumbs[g.id]:"",thumbnailView:views[g.id]||{x:50,y:50,scale:1}}));
@@ -125,7 +125,7 @@ export async function onRequest({request,env}) {
     let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
     for(let i=0;i<addedIds.length;i++){const thumb=normalizeGameUrl(body.games[i]?.thumbnailUrl);if(thumb)thumbs[addedIds[i]]=thumb;}
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
-    const currentVersion=await getSetting(db,"site_version","1.0.54");
+    const currentVersion=await getSetting(db,"site_version","1.0.55");
     const versionParts=String(currentVersion).split(".").map(part=>/^\\d+$/.test(part)?Number(part):0);
     while(versionParts.length<3)versionParts.push(0);
     versionParts[2]+=body.games.length;
