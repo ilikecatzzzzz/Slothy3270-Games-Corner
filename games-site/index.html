@@ -174,7 +174,6 @@
             for(const other of document.querySelectorAll('.player.open'))if(other!==player)closePlayer(other);
             player.classList.add('open');
             if(!frame.dataset.started){frame.src=game.url;frame.dataset.started='1';}
-            player.scrollIntoView({behavior:'smooth',block:'start'});
           });
           expand.addEventListener('click',()=>{const expanded=!player.classList.contains('expanded');setPlayerExpanded(player,expanded);window.parent.postMessage(expanded?'slothy-games-fullscreen-enter':'slothy-games-fullscreen-exit','*');});
           close.addEventListener('click',()=>closePlayer(player));
