@@ -29,11 +29,9 @@
     .player-actions button:hover{background:#fff;color:#050505}
     .player-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
     iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:0;border:1px solid #333;background:#000}
-    .player.expanded{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
-    .player:fullscreen,.player.expanded{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
-    .player:fullscreen iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100vw,177.78dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
-    .player.expanded iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100vw,177.78dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
-    .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px}
+    .player.expanded,.player:fullscreen{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
+    .player.expanded iframe,.player:fullscreen iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(var(--screen-width,100vw),calc(var(--screen-height,100dvh)*16/9));height:min(var(--screen-height,100dvh),calc(var(--screen-width,100vw)*9/16));aspect-ratio:16/9;min-height:0;max-width:none;max-height:none;border:0;background:#000}
+    .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px;margin:0}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
     [hidden]{display:none!important}
     @media(max-width:600px){.page{padding-top:30px}h1{letter-spacing:3px}.game-card{padding:16px}.player{width:100%;max-width:100%}}
@@ -63,6 +61,22 @@
       if(list.children.length&&visible===0)message.textContent='No games match that search.';
     }
     let savedScrollY=0;
+    function measureFullscreenViewport(player){
+      const viewport=window.visualViewport;
+      const width=Math.round(viewport?.width||document.documentElement.clientWidth||window.innerWidth);
+      const height=Math.round(viewport?.height||document.documentElement.clientHeight||window.innerHeight);
+      player.style.setProperty('--screen-width',width+'px');
+      player.style.setProperty('--screen-height',height+'px');
+    }
+    function refreshExpandedViewport(){
+      document.querySelectorAll('.player.expanded').forEach(measureFullscreenViewport);
+    }
+    window.addEventListener('resize',refreshExpandedViewport,{passive:true});
+    window.addEventListener('orientationchange',()=>setTimeout(refreshExpandedViewport,100),{passive:true});
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize',refreshExpandedViewport,{passive:true});
+      window.visualViewport.addEventListener('scroll',refreshExpandedViewport,{passive:true});
+    }
     function lockPageScroll(){
       if(document.documentElement.classList.contains('game-fullscreen'))return;
       savedScrollY=window.scrollY||window.pageYOffset||0;
@@ -76,6 +90,10 @@
       document.documentElement.classList.remove('game-fullscreen');
       document.body.classList.remove('game-fullscreen');
       document.documentElement.style.removeProperty('--locked-scroll-top');
+      document.querySelectorAll('.player').forEach(player=>{
+        player.style.removeProperty('--screen-width');
+        player.style.removeProperty('--screen-height');
+      });
       window.scrollTo(0,savedScrollY);
     }
     window.addEventListener('touchmove',event=>{
@@ -92,16 +110,17 @@
         window.scrollTo({top:0,behavior:'instant'});
         lockPageScroll();
         player.classList.add('expanded');
+        measureFullscreenViewport(player);
         try{
           if(player.requestFullscreen) await player.requestFullscreen();
           else if(player.webkitRequestFullscreen) player.webkitRequestFullscreen();
         }catch(error){
-          // Keep the CSS fullscreen overlay active when the browser or embedding page
-          // blocks the Fullscreen API. This still fills the Games page viewport.
           player.classList.add('expanded');
           lockPageScroll();
-          console.warn('Using CSS fullscreen fallback because native fullscreen was blocked.',error);
+          measureFullscreenViewport(player);
+          console.warn('Using CSS fullscreen fallback because the Fullscreen API was blocked.',error);
         }
+        measureFullscreenViewport(player);
       }else{
         player.classList.remove('expanded');
         if(document.fullscreenElement===player&&document.exitFullscreen){
@@ -117,6 +136,7 @@
       if(active&&active.classList&&active.classList.contains('player')){
         active.classList.add('expanded');
         lockPageScroll();
+        measureFullscreenViewport(active);
       }else{
         document.querySelectorAll('.player.expanded').forEach(player=>player.classList.remove('expanded'));
         unlockPageScroll();
