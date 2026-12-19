@@ -36,6 +36,11 @@
     .settings-actions button { min-height: 38px; padding: 0 16px; border: 1px solid #777; background: transparent; color: #fff; cursor: pointer; }
     .settings-actions button.primary { background: #f5f5f5; color: #050505; border-color: #f5f5f5; }
     #settingsStatus { min-height: 20px; margin: 8px 0 0; font-size: 13px; }
+    .account-settings { margin:18px 0; padding:14px 0; border-top:1px solid #333; border-bottom:1px solid #333; }
+    .account-settings h3 { margin:0 0 10px; font-size:14px; letter-spacing:2px; text-transform:uppercase; }
+    .account-settings label { display:block; margin:8px 0 5px; color:#ccc; font-size:13px; }
+    #accountNameInput { display:block; width:100%; min-height:42px; padding:9px; border:1px solid #555; background:#050505; color:#fff; }
+    #accountSettingsStatus { min-height:18px; margin:8px 0 0; color:#ddd; font-size:13px; }
     .chat-wrap { width: min(900px, 94%); margin: 0 auto; padding: 42px 0 90px; }
     .chat-shell { min-height: 560px; border: 1px solid #343434; background: #090909; display: flex; flex-direction: column; }
     .chat-heading { padding: 20px 22px; border-bottom: 1px solid #292929; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -225,22 +230,7 @@
       <div class="chat-wrap">
         <div class="chat-shell">
           <div class="chat-heading"><h1>Games Corner Chat</h1><span id="chatWelcome">Sign in to join the chat.</span></div>
-          <div id="chatAuth" class="chat-auth">
-            <h2 id="chatAuthTitle">Create account</h2>
-            <p id="chatAuthDescription">Choose a username that isn't taken and create a password. Your account will be saved so you can log in again later.</p>
-            <form id="chatAuthForm">
-              <label for="chatUsername">Username</label>
-              <input id="chatUsername" name="username" type="text" minlength="3" maxlength="18" autocomplete="username" autocapitalize="none" placeholder="3–18 letters, numbers, or underscores" required>
-              <label for="chatPassword">Password</label>
-              <input id="chatPassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" placeholder="Enter a password" required>
-              <button class="primary" id="chatAuthSubmit" type="submit">Create account</button>
-            </form>
-            <div class="chat-switch">
-              <button type="button" data-chat-mode="create" aria-pressed="true">Create account</button>
-              <button type="button" data-chat-mode="login" aria-pressed="false">Log in</button>
-            </div>
-            <p id="chatStatus" role="status" aria-live="polite"></p>
-          </div>
+          <div id="chatAuth" class="chat-auth" hidden><p id="chatStatus" role="status" aria-live="polite"></p></div>
           <div id="chatRoom" hidden>
             <div class="chat-workspace">
               <aside class="chat-sidebar">
@@ -284,7 +274,6 @@
                   <button class="primary" type="submit" disabled>Send</button>
                 </form>
                 <div class="chat-footer" style="justify-content:flex-start">
-                  <button class="logout" type="button" id="chatLogout">Log out</button>
                   <small>Private chats · Be respectful · Don't share personal information</small>
                 </div>
                 <p id="chatRoomStatus" class="chat-note" style="padding:0 18px 12px;margin:0" role="status" aria-live="polite"></p>
@@ -318,7 +307,17 @@
   </section>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
-    <p>Choose your Panic Button options and redirect link.</p>
+    <p>Manage your account and Panic Button options.</p>
+    <section class="account-settings">
+      <h3>Account</h3>
+      <label for="accountNameInput">Username</label>
+      <input id="accountNameInput" type="text" minlength="3" maxlength="18" autocomplete="username">
+      <div class="settings-actions" style="justify-content:flex-start">
+        <button type="button" id="saveAccountNameButton">Change name</button>
+        <button type="button" id="accountLogoutButton">Log out</button>
+      </div>
+      <p id="accountSettingsStatus" role="status" aria-live="polite"></p>
+    </section>
     <label class="setting-toggle" for="panicEnabledInput">
       <input id="panicEnabledInput" type="checkbox" checked>
       <span>Panic Button (show announcement bar)</span>
@@ -438,6 +437,9 @@
         redirectUrlInput.value = data.redirectUrl || '';
         panicEnabledInput.checked = data.panicEnabled !== false;
         currentVisitorId = data.visitorId || '';
+        const me = await chatRequest('/api/chat?mode=me');
+        document.getElementById('accountNameInput').value = me.username || '';
+        document.getElementById('accountSettingsStatus').textContent = '';
         settingsStatus.textContent = '';
       } catch (error) {
         settingsStatus.textContent = error.message || 'Could not load settings.';
@@ -485,7 +487,6 @@
       }
     }
 
-    let chatAuthMode = 'create';
     let chatPollTimer = null;
     let chatIsLoggedIn = false;
     let activeConversationId = '';
@@ -499,18 +500,6 @@
     }
     function chatPost(url, payload) {
       return chatRequest(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-    }
-    function setChatAuthMode(mode) {
-      chatAuthMode = mode;
-      const login = mode === 'login';
-      document.getElementById('chatAuthTitle').textContent = login ? 'Log in' : 'Create account';
-      document.getElementById('chatAuthDescription').textContent = login
-        ? 'Log in with an account you already created.'
-        : 'Choose a username that is not taken and create a password. Your account will be saved for next time.';
-      document.getElementById('chatAuthSubmit').textContent = login ? 'Log in' : 'Create account';
-      document.getElementById('chatPassword').setAttribute('autocomplete', login ? 'current-password' : 'new-password');
-      document.querySelectorAll('[data-chat-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chatMode === mode)));
-      document.getElementById('chatStatus').textContent = '';
     }
     function addChatText(parent, tag, value, className) {
       const node = document.createElement(tag);
@@ -610,9 +599,9 @@
         const data=await chatRequest('/api/chat?mode=me');
         chatIsLoggedIn=data.loggedIn;
         chatCurrentUserId=data.userId||'';
-        document.getElementById('chatAuth').hidden=chatIsLoggedIn;
+        document.getElementById('chatAuth').hidden=true;
         document.getElementById('chatRoom').hidden=!chatIsLoggedIn;
-        document.getElementById('chatWelcome').textContent=chatIsLoggedIn?'Signed in as '+data.username:'Sign in to join the chat.';
+        document.getElementById('chatWelcome').textContent=chatIsLoggedIn?'Signed in as '+data.username:'Sign in on the Home page to join the chat.';
         if(chatIsLoggedIn){
           await refreshChatDashboard();
           if(activeConversationId && chatDashboard.chats.some(x=>x.id===activeConversationId)) await loadConversation();
@@ -629,7 +618,7 @@
         } else {
           if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
           activeConversationId='';
-          setChatAuthMode('create');
+          document.getElementById('chatStatus').textContent='Sign in on the Home page to use chat.';
         }
       } catch(error){document.getElementById('chatStatus').textContent=error.message;}
     }
@@ -675,16 +664,33 @@
     }
     initializeAccountGate();
 
-    document.getElementById('chatAuthForm').addEventListener('submit',async event=>{
-      event.preventDefault();
-      const status=document.getElementById('chatStatus');
-      const username=document.getElementById('chatUsername').value.trim();
-      const password=document.getElementById('chatPassword').value;
-      status.textContent=chatAuthMode==='login'?'Logging in...':'Creating account...';
-      try{await chatPost('/api/chat',{action:chatAuthMode,username,password});document.getElementById('chatPassword').value='';await openChat();}
-      catch(error){status.textContent=error.message;}
+    document.getElementById('saveAccountNameButton').addEventListener('click',async()=>{
+      const status=document.getElementById('accountSettingsStatus');
+      const username=document.getElementById('accountNameInput').value.trim();
+      status.textContent='Saving name...';
+      try{
+        const result=await chatPost('/api/chat',{action:'update_username',username});
+        document.getElementById('chatWelcome').textContent='Signed in as '+result.username;
+        status.textContent='Username updated.';
+      }catch(error){status.textContent=error.message||'Could not change username.';}
     });
-    document.querySelectorAll('[data-chat-mode]').forEach(button=>button.addEventListener('click',()=>setChatAuthMode(button.dataset.chatMode)));
+    document.getElementById('accountLogoutButton').addEventListener('click',async()=>{
+      const status=document.getElementById('accountSettingsStatus');
+      status.textContent='Logging out...';
+      try{
+        await chatPost('/api/chat',{action:'logout'});
+        if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
+        chatIsLoggedIn=false;activeConversationId='';
+        settingsDialog.close();
+        accountGate.hidden=false;
+        setAccountGateMode('create');
+        document.getElementById('accountGateName').value='';
+        document.getElementById('accountGatePassword').value='';
+        accountGateStatus.textContent='You are logged out. Create a new account or log back in.';
+        document.getElementById('accountGateName').focus();
+      }catch(error){status.textContent=error.message||'Could not log out.';}
+    });
+
     document.getElementById('friendRequestForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const input=document.getElementById('friendUsername');
@@ -717,10 +723,6 @@
       const input=document.getElementById('chatMessageInput'),message=input.value.trim();
       if(!message||!activeConversationId)return;
       try{await chatPost('/api/social',{action:'send_message',conversationId:activeConversationId,message});input.value='';document.getElementById('chatRoomStatus').textContent='';await loadConversation();}
-      catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
-    });
-    document.getElementById('chatLogout').addEventListener('click',async()=>{
-      try{await chatPost('/api/chat',{action:'logout'});chatIsLoggedIn=false;activeConversationId='';document.getElementById('chatPassword').value='';await openChat();accountGate.hidden=false;setAccountGateMode('login');document.getElementById('accountGateStatus').textContent='You are logged out. Log in again to continue.';}
       catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
 
