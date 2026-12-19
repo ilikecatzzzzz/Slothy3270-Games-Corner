@@ -630,7 +630,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <input class="admin-field" id="adminGameTitle" maxlength="60" placeholder="Game name">
         <label for="adminGameUrl">Website URL</label>
         <input class="admin-field" id="adminGameUrl" type="text" inputmode="url" placeholder="https://example.com" required>
-        <label for="adminGameThumbnail">Thumbnail image URL (optional)</label>
+        <label for="adminGameThumbnail">Thumbnail image URL (optional — found automatically if blank)</label>
         <input class="admin-field" id="adminGameThumbnail" type="url" inputmode="url" placeholder="Paste a direct image URL">
         <div class="admin-actions"><button id="adminCancelAddGame" type="button">Cancel</button><button class="primary" type="submit">Add Game Site</button></div>
       </form>
@@ -1379,13 +1379,26 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     }
     document.getElementById('adminAddGameForm').addEventListener('submit',async e=>{
       e.preventDefault();
+      const submitButton=e.currentTarget.querySelector('button[type="submit"]');
+      submitButton.disabled=true;
       let url=document.getElementById('adminGameUrl').value.trim();
-      if(!/^https?:\/\//i.test(url))url='https://'+url;
+      if(!/^https?:\\/\\//i.test(url))url='https://'+url;
       let title=document.getElementById('adminGameTitle').value.trim();
       if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}
-      stagedGames.push({title,url,thumbnailUrl:document.getElementById('adminGameThumbnail').value.trim()});
+      let thumbnailUrl=document.getElementById('adminGameThumbnail').value.trim();
+      if(!thumbnailUrl){
+        adminStatus.textContent='Looking for a game thumbnail...';
+        try{
+          const response=await fetch('/api/thumbnail?url='+encodeURIComponent(url),{cache:'no-store'});
+          const found=await response.json();
+          thumbnailUrl=response.ok?(found.thumbnailUrl||''):'';
+          adminStatus.textContent=thumbnailUrl?'Found a thumbnail for '+title+'. Publishing game...':'No preview image was found. Adding the game without a thumbnail.';
+        }catch(error){adminStatus.textContent='Could not find a thumbnail automatically. Adding the game without one.';}
+      }
+      stagedGames.push({title,url,thumbnailUrl});
       showAdminView('panel');renderStagedGames();
       await publishStagedGames();
+      submitButton.disabled=false;
     });
     document.getElementById('adminPublishGames').addEventListener('click',publishStagedGames);
     document.getElementById('adminKeybindCapture').addEventListener('keydown',e=>{e.preventDefault();const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(!['Control','Alt','Shift','Meta'].includes(e.key)&&/^[a-z0-9]$/i.test(e.key)){parts.push(e.key.toUpperCase());e.currentTarget.value=parts.join('+');}});
