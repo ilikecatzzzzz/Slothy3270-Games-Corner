@@ -473,7 +473,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.35</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.36</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -552,11 +552,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
   </dialog>
   <dialog id="gamesAdminDialog" aria-labelledby="gamesAdminTitle">
     <h2 id="gamesAdminTitle">Dev Menu</h2>
-    <div id="gameUploadProgress" class="game-upload-progress" role="status" aria-live="polite">
-      <div class="game-upload-progress-track"><div id="gameUploadProgressFill" class="game-upload-progress-fill"></div></div>
-      <p id="gameUploadProgressText">Ready to publish</p>
-    </div>
-    <section id="adminUnlockView">
+        <section id="adminUnlockView">
       <p>Enter the site admin password to unlock developer controls.</p>
       <form id="adminUnlockForm">
         <label for="adminUnlockPassword">Admin password</label>
@@ -600,13 +596,18 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     </section>
     <section id="adminAddGameView" hidden>
       <h3>Add Game Site</h3>
+      <div id="gameUploadProgress" class="game-upload-progress" role="status" aria-live="polite">
+      <div class="game-upload-progress-track"><div id="gameUploadProgressFill" class="game-upload-progress-fill"></div></div>
+      <p id="gameUploadProgressText">Ready to publish</p>
+    </div>
+
       <form id="adminAddGameForm">
         <label for="adminGameTitle">Game name</label>
         <input class="admin-field" id="adminGameTitle" maxlength="60" placeholder="Game name">
         <label for="adminGameUrl">Website URL</label>
-        <input class="admin-field" id="adminGameUrl" type="url" inputmode="url" placeholder="https://example.com" required>
+        <input class="admin-field" id="adminGameUrl" type="text" inputmode="url" placeholder="https://example.com" required>
         <label for="adminGameThumbnail">Thumbnail image URL (optional)</label>
-        <input class="admin-field" id="adminGameThumbnail" type="url" inputmode="url" placeholder="https://example.com/thumbnail.jpg">
+        <input class="admin-field" id="adminGameThumbnail" type="text" inputmode="url" placeholder="https://example.com/thumbnail.jpg">
         <div class="admin-actions"><button id="adminCancelAddGame" type="button">Cancel</button><button class="primary" type="submit">Add Game Site</button></div>
       </form>
     </section>
@@ -1292,16 +1293,17 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       document.getElementById('adminGameUrl').value='';
       document.getElementById('adminGameThumbnail').value='';
       showAdminView('add');
-      const urlField=document.getElementById('adminGameUrl');
-      urlField.blur();
-      if(document.activeElement&&typeof document.activeElement.blur==='function')document.activeElement.blur();
       const progress=document.getElementById('gameUploadProgress');
       const fill=document.getElementById('gameUploadProgressFill');
       const progressText=document.getElementById('gameUploadProgressText');
       progress.classList.add('active');
+      progress.style.display='block';
       fill.classList.remove('complete');
       fill.style.width='0%';
       progressText.textContent='Ready — enter game details to begin publishing.';
+      document.getElementById('adminAddGameView').setAttribute('tabindex','-1');
+      document.getElementById('adminAddGameView').focus();
+      document.getElementById('adminGameUrl').blur();
     });
     document.getElementById('adminCancelAddGame').addEventListener('click',()=>{showAdminView('panel');renderStagedGames();});
     async function publishStagedGames(){
