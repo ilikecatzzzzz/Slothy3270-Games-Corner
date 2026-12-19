@@ -68,7 +68,7 @@ export async function onRequest({request,env}) {
     ]);
     if(url.searchParams.get("mode")==="admin") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
-      return json({ok:true,keybind});
+      return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
     }
     return json({games:games.results||[],keybind});
   }
@@ -91,6 +91,19 @@ export async function onRequest({request,env}) {
   if(action==="logout") {
     await db.prepare("DELETE FROM games_admin_sessions WHERE token_hash=?").bind(await digest(token)).run();
     return json({ok:true},200,{"Set-Cookie":clearCookie()});
+  }
+  if(action==="set_owner_account") {
+    const ownerUserId=typeof body.ownerUserId==="string"?body.ownerUserId.trim():"";
+    if(!ownerUserId || !await db.prepare("SELECT id FROM chat_users WHERE id=?").bind(ownerUserId).first()) return json({error:"Sign in to a valid Slothy account first."},400);
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('owner_user_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(ownerUserId).run();
+    const enabled=(await getSetting(db,"owner_enabled","0"))==="1";
+    return json({ok:true,ownerEnabled:enabled});
+  }
+  if(action==="set_owner_enabled") {
+    if(typeof body.enabled!=="boolean") return json({error:"Choose whether the OWNER badge is on or off."},400);
+    if(!(await getSetting(db,"owner_user_id",""))) return json({error:"Set the owner account first."},400);
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('owner_enabled',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.enabled?"1":"0").run();
+    return json({ok:true,ownerEnabled:body.enabled});
   }
   if(action==="save_games") {
     if(!Array.isArray(body.games)||body.games.length<1||body.games.length>50)return json({error:"Add between 1 and 50 games before saving."},400);
