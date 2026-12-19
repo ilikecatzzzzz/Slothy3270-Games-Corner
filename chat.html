@@ -261,22 +261,7 @@
       <div class="chat-wrap">
         <div class="chat-shell">
           <div class="chat-heading"><h1>Games Corner Chat</h1><span id="chatWelcome">Sign in to join the chat.</span></div>
-          <div id="chatAuth" class="chat-auth">
-            <h2 id="chatAuthTitle">Create account</h2>
-            <p id="chatAuthDescription">Choose any username that isn't taken (3–18 characters; symbols are allowed) and create a password. Your account will be saved so you can log in again later.</p>
-            <form id="chatAuthForm">
-              <label for="chatUsername">Username</label>
-              <input id="chatUsername" name="username" type="text" minlength="3" maxlength="18" autocomplete="username" autocapitalize="none" placeholder="3–18 characters; symbols allowed" required>
-              <label for="chatPassword">Password</label>
-              <input id="chatPassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" placeholder="Enter a password" required>
-              <button class="primary" id="chatAuthSubmit" type="submit">Create account</button>
-            </form>
-            <div class="chat-switch">
-              <button type="button" data-chat-mode="create" aria-pressed="true">Create account</button>
-              <button type="button" data-chat-mode="login" aria-pressed="false">Log in</button>
-            </div>
-            <p id="chatStatus" role="status" aria-live="polite"></p>
-          </div>
+          <div id="chatAuth" class="chat-auth"><p id="chatStatus" role="status" aria-live="polite">Sign in on the Home page to use chat.</p></div>
           <div id="chatRoom" hidden>
             <div class="chat-workspace">
               <aside class="chat-sidebar" id="chatSidebar">
@@ -327,7 +312,6 @@
                   <button class="primary chat-send-arrow" type="submit" aria-label="Send message" title="Send message" disabled>➤</button>
                 </form>
                 <div class="chat-footer" style="justify-content:flex-start">
-                  <button class="logout" type="button" id="chatLogout">Log out</button>
                   <label class="chat-theme-control" for="chatThemeSelect">Theme
                     <select id="chatThemeSelect" aria-label="Chat color theme"><option value="dark">Dark</option><option value="light">Light</option></select>
                   </label>
@@ -672,7 +656,8 @@
         chatCurrentUserId=data.userId||'';
         document.getElementById('chatAuth').hidden=chatIsLoggedIn;
         document.getElementById('chatRoom').hidden=!chatIsLoggedIn;
-        document.getElementById('chatWelcome').textContent=chatIsLoggedIn?'Signed in as '+data.username:'Sign in to join the chat.';
+        document.getElementById('chatWelcome').textContent=chatIsLoggedIn?'Signed in as '+data.username:'Sign in on the Home page to join the chat.';
+        document.getElementById('chatStatus').textContent=chatIsLoggedIn?'':'Please sign in on the main Home page first.';
         if(chatIsLoggedIn){
           await refreshChatDashboard();
           if(activeConversationId && chatDashboard.chats.some(x=>x.id===activeConversationId)) await loadConversation();
@@ -689,20 +674,10 @@
         } else {
           if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
           activeConversationId='';
-          setChatAuthMode('create');
+          document.getElementById('chatStatus').textContent='Please sign in on the main Home page first.';
         }
       } catch(error){document.getElementById('chatStatus').textContent=error.message;}
     }
-    document.getElementById('chatAuthForm').addEventListener('submit',async event=>{
-      event.preventDefault();
-      const status=document.getElementById('chatStatus');
-      const username=document.getElementById('chatUsername').value.trim();
-      const password=document.getElementById('chatPassword').value;
-      status.textContent=chatAuthMode==='login'?'Logging in...':'Creating account...';
-      try{await chatPost('/api/chat',{action:chatAuthMode,username,password});document.getElementById('chatPassword').value='';await openChat();}
-      catch(error){status.textContent=error.message;}
-    });
-    document.querySelectorAll('[data-chat-mode]').forEach(button=>button.addEventListener('click',()=>setChatAuthMode(button.dataset.chatMode)));
     document.getElementById('friendRequestForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const input=document.getElementById('friendUsername');
@@ -757,10 +732,6 @@
       const input=document.getElementById('chatMessageInput'),message=input.value.trim();
       if(!message||!activeConversationId)return;
       try{await chatPost('/api/social',{action:'send_message',conversationId:activeConversationId,message});input.value='';document.getElementById('chatRoomStatus').textContent='';await loadConversation();}
-      catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
-    });
-    document.getElementById('chatLogout').addEventListener('click',async()=>{
-      try{await chatPost('/api/chat',{action:'logout'});chatIsLoggedIn=false;activeConversationId='';document.getElementById('chatPassword').value='';await openChat();document.getElementById('chatStatus').textContent='You are logged out.';}
       catch(error){document.getElementById('chatRoomStatus').textContent=error.message;}
     });
 
