@@ -108,6 +108,7 @@
     },{capture:true});
     function setPlayerExpanded(player,expanded){
       player.classList.toggle('expanded',expanded);
+      window.parent.postMessage({type:'games-player-expanded',expanded},'https://slothy3270-games.pages.dev');
       if(expanded) player.scrollIntoView({behavior:'smooth',block:'start'});
     }
     document.addEventListener('fullscreenchange',()=>{
