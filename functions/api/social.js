@@ -29,7 +29,7 @@ export async function onRequest({request,env}){
   const [conversation,members,messages]=await Promise.all([
    db.prepare("SELECT id,name,created_by,created_at FROM chat_conversations WHERE id=?").bind(id).first(),
    db.prepare("SELECT u.id,u.username FROM chat_conversation_members m JOIN chat_users u ON u.id=m.user_id WHERE m.conversation_id=? ORDER BY u.username").bind(id).all(),
-   db.prepare("SELECT m.id,m.sender_id,m.username,m.body,m.created_at,u.created_at AS sender_created_at,COALESCE(p.early_access_enabled,1) AS early_access_enabled FROM chat_conversation_messages m JOIN chat_users u ON u.id=m.sender_id LEFT JOIN chat_user_preferences p ON p.user_id=u.id WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100").bind(id).all()
+   db.prepare("SELECT m.id,m.sender_id,m.username,m.body,m.created_at,u.created_at AS sender_created_at,COALESCE(p.early_access_enabled,1) AS early_access_enabled,CASE WHEN m.sender_id=(SELECT value FROM games_site_settings WHERE key='owner_user_id') AND (SELECT value FROM games_site_settings WHERE key='owner_enabled')='1' THEN 1 ELSE 0 END AS owner_enabled FROM chat_conversation_messages m JOIN chat_users u ON u.id=m.sender_id LEFT JOIN chat_user_preferences p ON p.user_id=u.id WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100").bind(id).all()
   ]);
   return json({conversation,members:members.results||[],messages:(messages.results||[]).reverse()});
  }
