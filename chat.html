@@ -160,7 +160,27 @@
     #adminStatus { min-height:20px; color:#ddd; font-size:13px; }
     #gameSearch { width: min(100%, 220px); height: 25px; padding: 2px 5px; border: 1px solid #444; border-radius: 0; outline: none; background: #080808; color: white; font-size: 14px; }
     #gameSearch:focus { border-color: #aaa; }
-    .panel { display: none; }
+html[data-device-layout="pc"] body{min-width:900px}
+html[data-device-layout="mobile"] body{width:100%;max-width:600px;min-width:0;margin-left:auto;margin-right:auto}
+html[data-device-layout="mobile"] .chat-workspace{grid-template-columns:1fr}
+html[data-device-layout="mobile"] .chat-sidebar{display:block;padding:12px 16px;border-right:0;border-bottom:1px solid #292929}
+html[data-device-layout="mobile"] .chat-main{min-height:440px}
+html[data-device-layout="mobile"] .chat-heading{align-items:flex-start;flex-direction:column}
+html[data-device-layout="mobile"] .chat-compose{padding:10px}
+html[data-device-layout="mobile"] .chat-messages{padding:10px}
+html[data-device-layout="mobile"] .hero{min-height:520px;padding:70px 18px}
+html[data-device-layout="mobile"] .hero h1{font-size:36px;letter-spacing:3px}
+html[data-device-layout="mobile"] iframe{min-height:350px}
+.device-layout-setting{display:block;margin:16px 0;padding:14px 0;border-top:1px solid #333}
+.device-layout-setting label{display:block;margin-bottom:8px;color:#ddd;font-size:13px}
+.device-layout-setting select{width:100%;min-height:42px;padding:8px;border:1px solid #555;background:#050505;color:#fff}
+#logoutConfirmDialog{width:min(380px,calc(100% - 32px));padding:26px;border:1px solid #555;background:#101010;color:#fff;text-align:center}
+#logoutConfirmDialog::backdrop{background:rgba(0,0,0,.8)}
+#logoutConfirmDialog h2{margin:0 0 20px;font-size:19px;line-height:1.4}
+.logout-confirm-actions{display:flex;justify-content:center;gap:10px}
+.logout-confirm-actions button{flex:1;min-height:44px;border:0;color:#fff;font-weight:700;cursor:pointer}
+#confirmLogoutYes{background:#16833c}
+#confirmLogoutNo{background:#b52b2b}\n    .panel { display: none; }
     .panel.active { display: block; }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
@@ -328,10 +348,24 @@
       <div class="content-area"><h1 class="section-title">About</h1><p class="muted">Welcome to Slothy3270's Games Corner.</p></div>
     </section>
   </main>
+  <section id="accountGate" class="account-gate" role="dialog" aria-modal="true" aria-labelledby="accountGateTitle">
+    <div class="account-gate-card">
+      <h1 id="accountGateTitle">Create your account</h1>
+      <div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
+      <form id="accountGateForm">
+        <label for="accountGateName">Name / Username</label>
+        <input id="accountGateName" name="username" type="text" minlength="3" maxlength="18" autocomplete="username" autocapitalize="none" placeholder="Choose a username" required>
+        <label for="accountGatePassword">Password</label>
+        <input id="accountGatePassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" placeholder="Enter your password" required>
+        <div class="account-gate-actions"><button id="accountGateSubmit" type="submit">Create account</button><button id="accountGateSwitch" class="secondary" type="button">I already have an account</button></div>
+      </form>
+      <p id="accountGateStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <p>Choose your Panic Button options and redirect link.</p>
-    <label class="setting-toggle" for="panicEnabledInput">
+<section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>\n    <label class="setting-toggle" for="panicEnabledInput">
       <input id="panicEnabledInput" type="checkbox" checked>
       <span>Panic Button (show announcement bar)</span>
     </label>
@@ -434,7 +468,10 @@
       if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
     }
-    const settingsDialog = document.getElementById('settingsDialog');
+function loadDeviceLayout(){try{return localStorage.getItem('slothy-device-layout')||'auto'}catch{return 'auto'}}
+function applyDeviceLayout(mode){const chosen=['auto','pc','mobile'].includes(mode)?mode:'auto';if(chosen==='auto')document.documentElement.removeAttribute('data-device-layout');else document.documentElement.setAttribute('data-device-layout',chosen);try{localStorage.setItem('slothy-device-layout',chosen)}catch{}const el=document.getElementById('deviceLayoutSelect');if(el)el.value=chosen}
+applyDeviceLayout(loadDeviceLayout());
+document.getElementById('deviceLayoutSelect').addEventListener('change',e=>applyDeviceLayout(e.target.value));\n    const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
     const panicEnabledInput = document.getElementById('panicEnabledInput');
     const settingsStatus = document.getElementById('settingsStatus');
@@ -442,7 +479,7 @@
 
     async function openSettings() {
       settingsStatus.textContent = 'Loading saved link...';
-      settingsDialog.showModal();
+      settingsDialog.showModal();\n      const layoutSelect=document.getElementById('deviceLayoutSelect');if(layoutSelect)layoutSelect.value=loadDeviceLayout();
       try {
         const response = await fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' });
         const data = await response.json();
@@ -763,9 +800,49 @@
     if (gamesAdminDialog) document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
 
     loadCustomGames();
-    // This standalone page opens the existing chat UI and uses the same-origin chat APIs/session.
+    // Standalone Chat shares the main site's account and session.
+    let accountGateMode='create';
+    const accountGate=document.getElementById('accountGate');
+    const accountGateForm=document.getElementById('accountGateForm');
+    const accountGateStatus=document.getElementById('accountGateStatus');
+    function setAccountGateMode(mode){
+      accountGateMode=mode;
+      const login=mode==='login';
+      document.getElementById('accountGateTitle').textContent=login?'Log in':'Create your account';
+      document.getElementById('accountGatePassword').autocomplete=login?'current-password':'new-password';
+      document.getElementById('accountGatePassword').placeholder=login?'Enter your password':'Create a password';
+      document.getElementById('accountGateSubmit').textContent=login?'Log in':'Create account';
+      document.getElementById('accountGateSwitch').textContent=login?'Create a new account':'I already have an account';
+      accountGateStatus.textContent='';
+    }
+    document.getElementById('accountGateSwitch').addEventListener('click',()=>setAccountGateMode(accountGateMode==='create'?'login':'create'));
+    accountGateForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const username=document.getElementById('accountGateName').value.trim();
+      const password=document.getElementById('accountGatePassword').value;
+      accountGateStatus.textContent=accountGateMode==='create'?'Creating your account...':'Logging in...';
+      document.getElementById('accountGateSubmit').disabled=true;
+      try{
+        await chatPost('/api/chat',{action:accountGateMode,username,password});
+        const me=await chatRequest('/api/chat?mode=me');
+        if(!me.loggedIn)throw new Error('Account sign-in could not be confirmed. Please try again.');
+        accountGate.hidden=true;
+        document.getElementById('accountGatePassword').value='';
+        await openChat();
+        accountGateStatus.textContent='';
+      }catch(error){accountGateStatus.textContent=error.message||'Could not sign in.';}
+      finally{document.getElementById('accountGateSubmit').disabled=false;}
+    });
+    async function initializeAccountGate(){
+      accountGate.hidden=false;
+      try{
+        const me=await chatRequest('/api/chat?mode=me');
+        if(me.loggedIn){accountGate.hidden=true;await openChat();}
+        else setAccountGateMode('create');
+      }catch(error){accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
+    }
     showTab('chat');
-    openChat();
+    initializeAccountGate();
   </script>
 </body>
 </html>
