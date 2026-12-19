@@ -1199,7 +1199,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       }catch(error){accountGate.hidden=false;accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
     }
     initializeAccountGate();
-    if (location.pathname.replace(/\\/+$/, '') === '/games') showTab('games');
+    if (location.pathname.replace(/\/+$/, '') === '/games') showTab('games');
     else if (location.hash === '#about') showTab('about');
     window.addEventListener('hashchange', () => {
       if (location.hash === '#about') showTab('about');
