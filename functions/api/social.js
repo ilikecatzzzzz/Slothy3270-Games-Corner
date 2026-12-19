@@ -10,6 +10,7 @@ async function areFriends(db,a,b){const row=await db.prepare("SELECT id FROM cha
 async function isMember(db,conversationId,userId){return !!(await db.prepare("SELECT 1 AS yes FROM chat_conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,userId).first());}
 export async function onRequest({request,env}){
  const db=env.CHAT_DB;if(!db)return fail("Chat database is not connected.",503);
+ await db.prepare("CREATE TABLE IF NOT EXISTS chat_user_preferences (user_id TEXT PRIMARY KEY, early_access_enabled INTEGER NOT NULL DEFAULT 1)").run();
  const user=await auth(request,db);if(!user)return fail("Log in to use friends and chats.",401);
  const url=new URL(request.url),mode=url.searchParams.get("mode")||"";
  if(request.method==="GET"&&mode==="dashboard"){
@@ -28,7 +29,7 @@ export async function onRequest({request,env}){
   const [conversation,members,messages]=await Promise.all([
    db.prepare("SELECT id,name,created_by,created_at FROM chat_conversations WHERE id=?").bind(id).first(),
    db.prepare("SELECT u.id,u.username FROM chat_conversation_members m JOIN chat_users u ON u.id=m.user_id WHERE m.conversation_id=? ORDER BY u.username").bind(id).all(),
-   db.prepare("SELECT m.id,m.sender_id,m.username,m.body,m.created_at,u.created_at AS sender_created_at FROM chat_conversation_messages m JOIN chat_users u ON u.id=m.sender_id WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100").bind(id).all()
+   db.prepare("SELECT m.id,m.sender_id,m.username,m.body,m.created_at,u.created_at AS sender_created_at,COALESCE(p.early_access_enabled,1) AS early_access_enabled FROM chat_conversation_messages m JOIN chat_users u ON u.id=m.sender_id LEFT JOIN chat_user_preferences p ON p.user_id=u.id WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100").bind(id).all()
   ]);
   return json({conversation,members:members.results||[],messages:(messages.results||[]).reverse()});
  }
