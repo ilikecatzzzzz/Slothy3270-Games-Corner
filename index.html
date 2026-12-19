@@ -1382,9 +1382,9 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       const submitButton=e.currentTarget.querySelector('button[type="submit"]');
       submitButton.disabled=true;
       let url=document.getElementById('adminGameUrl').value.trim();
-      if(!/^https?:\\/\\//i.test(url))url='https://'+url;
+      if(!/^https?:\/\//i.test(url))url='https://'+url;
       let title=document.getElementById('adminGameTitle').value.trim();
-      if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}
+      if(!title){try{title=new URL(url).hostname.replace(/^www\./,'');}catch{title='New Game';}}
       let thumbnailUrl=document.getElementById('adminGameThumbnail').value.trim();
       if(!thumbnailUrl){
         adminStatus.textContent='Looking for a game thumbnail...';
