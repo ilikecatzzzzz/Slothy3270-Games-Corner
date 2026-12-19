@@ -39,9 +39,10 @@
     .giphy-result { display:block; min-width:0; padding:4px; border:2px solid #333; border-radius:10px; background:#171717; cursor:pointer; }
     .giphy-result:hover,.giphy-result:focus-visible,.giphy-result.selected { border-color:#fff; }
     .giphy-result img { display:block; width:100%; height:104px; object-fit:cover; border-radius:6px; }
-    #homeGifPreview[hidden] { display:none; }
-    #homeGifPreview { display:block; width:100%; height:220px; aspect-ratio:16/9; object-fit:contain; object-position:50% 50%; margin-top:10px; background:#080808; border-radius:10px; cursor:grab; touch-action:none; user-select:none; -webkit-user-drag:none; }
-    #homeGifPreview:active { cursor:grabbing; }
+    #homeGifPreviewFrame[hidden] { display:none; }
+    #homeGifPreviewFrame { position:relative; width:100%; height:220px; aspect-ratio:16/9; margin-top:10px; overflow:hidden; background:#080808; border-radius:10px; cursor:grab; touch-action:none; user-select:none; }
+    #homeGifPreview { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:50% 50%; margin:0; border:0; pointer-events:none; -webkit-user-drag:none; transform-origin:center center; }
+    #homeGifPreviewFrame:active { cursor:grabbing; }
     .gif-crop-hint { margin:7px 0 0; color:#aaa; font-size:12px; }
     .gif-fit-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
     .gif-fit-options button { min-height:36px; padding:7px 11px; border:1px solid #555; border-radius:9px; background:#171717; color:#eee; cursor:pointer; }
@@ -245,8 +246,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     .panel { padding-bottom: 0; }
     .panel:not(#home) { padding-bottom: 900px; }
     .hero.has-home-gif { min-height:100vh; position:relative; isolation:isolate; }
-    .hero.has-home-gif::before { content:''; position:absolute; inset:0; z-index:-1; background-image:var(--home-gif-url); background-repeat:no-repeat; background-position:center; background-size:cover; transform:scale(var(--home-gif-scale,1)); pointer-events:none; }
-    @media (min-width:761px) { #homeGifPreview { resize:both; overflow:auto; min-width:220px; min-height:124px; max-width:100%; max-height:55vh; } }
+    .hero.has-home-gif::before { content:''; position:absolute; inset:0; z-index:-1; background-color:#080808; background-image:var(--home-gif-url); background-repeat:no-repeat; background-position:var(--home-gif-position,50% 50%); background-size:cover; transform:scale(var(--home-gif-scale,1)); pointer-events:none; }
+    @media (min-width:761px) { #homeGifPreviewFrame { resize:both; min-width:220px; min-height:124px; max-width:100%; max-height:55vh; } }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
     .hero .outline-button { min-height: 61px; padding: 0 54px; font-size: 14px; }
@@ -494,7 +495,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.57</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.58</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -562,7 +563,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     </form>
     <div class="gif-suggestions" id="gifSuggestions" aria-label="GIF categories"><button type="button" data-gif-query="nature">Nature</button><button type="button" data-gif-query="space">Space</button><button type="button" data-gif-query="rain">Rain</button></div>
     <div id="giphyResults" aria-label="GIF search results"></div>
-    <img id="homeGifPreview" alt="Selected Home background preview. Drag to reposition the visible area." hidden draggable="false">
+    <div id="homeGifPreviewFrame" hidden><img id="homeGifPreview" alt="Selected Home background preview." draggable="false"></div>
     <p class="gif-crop-hint" id="gifCropHint" hidden>Pinch to zoom on touchscreens, or use the frame sizer on PC.</p>
     <label class="gif-size-row" id="gifSizeRow" hidden>Size <input id="homeGifSize" type="range" min="1" max="3" step="0.01" value="1"><span id="homeGifSizeValue">100%</span></label>
     <p id="homeGifStatus" role="status" aria-live="polite">Loading popular GIFs…</p>
@@ -679,16 +680,17 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     function gifBackgroundSize() { return 'cover'; }
     function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
     function updateGifPreviewPosition() {
-      homeGifPreview.style.objectFit = 'cover';
-      homeGifPreview.style.objectPosition = '50% 50%';
+      homeGifPreview.style.objectPosition = homeGifPosition.x+'% '+homeGifPosition.y+'%';
       homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';
+      const hero=document.querySelector('#home .hero');
+      if(hero)hero.style.setProperty('--home-gif-position',homeGifPosition.x+'% '+homeGifPosition.y+'%');
       if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
     }
     function applyHomeGif(url, position = homeGifPosition) {
       const hero = document.querySelector('#home .hero');
       if (!hero) return;
       hero.classList.toggle('has-home-gif',!!url);
-      homeGifPosition = { x:50, y:50, scale: Math.max(1,Math.min(3,Number(position?.scale ?? 1))) };
+      homeGifPosition = { x:clampGifPosition(Number(position?.x ?? 50)), y:clampGifPosition(Number(position?.y ?? 50)), scale: Math.max(1,Math.min(3,Number(position?.scale ?? 1))) };
       // Put the GIF on the hero itself so its own background doesn't cover it.
       hero.style.backgroundImage = url
         ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
@@ -696,25 +698,28 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       hero.style.backgroundImage = url ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48))' : '';
       hero.style.setProperty('--home-gif-url',url ? 'url(' + JSON.stringify(url) + ')' : 'none');
       hero.style.setProperty('--home-gif-scale',String(homeGifPosition.scale));
+      hero.style.setProperty('--home-gif-position',homeGifPosition.x+'% '+homeGifPosition.y+'%');
       updateGifPreviewPosition();
     }
-    homeGifPreview.addEventListener('pointerdown', event => {
+    const homeGifPreviewFrame=document.getElementById('homeGifPreviewFrame');
+    homeGifPreviewFrame.addEventListener('pointerdown', event => {
       if (!selectedHomeGif) return;
-      homeGifPreview.setPointerCapture(event.pointerId);
+      homeGifPreviewFrame.setPointerCapture(event.pointerId);
       gifPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(gifPointers.size===2){const pts=[...gifPointers.values()];gifPinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);gifPinchScale=homeGifPosition.scale;}
       event.preventDefault();
     });
-    homeGifPreview.addEventListener('pointermove', event => {
+    homeGifPreviewFrame.addEventListener('pointermove', event => {
       if (!gifPointers.has(event.pointerId) || !selectedHomeGif) return;
       gifPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(gifPointers.size>=2){const pts=[...gifPointers.values()];const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(gifPinchStart>0)homeGifPosition.scale=Math.max(1,Math.min(3,gifPinchScale*distance/gifPinchStart));}
+      else {const rect=homeGifPreviewFrame.getBoundingClientRect();homeGifPosition.x=clampGifPosition(homeGifPosition.x-(event.movementX/rect.width)*100);homeGifPosition.y=clampGifPosition(homeGifPosition.y-(event.movementY/rect.height)*100);}
       updateGifPreviewPosition();
     });
     function stopGifDrag(event){gifPointers.delete(event.pointerId);if(gifPointers.size<2)gifPinchStart=0;}
-    homeGifPreview.addEventListener('pointerup', stopGifDrag);
-    homeGifPreview.addEventListener('pointercancel', stopGifDrag);
-    homeGifPreview.addEventListener('lostpointercapture', stopGifDrag);
+    homeGifPreviewFrame.addEventListener('pointerup', stopGifDrag);
+    homeGifPreviewFrame.addEventListener('pointercancel', stopGifDrag);
+    homeGifPreviewFrame.addEventListener('lostpointercapture', stopGifDrag);
     homeGifSize?.addEventListener('input',()=>{homeGifPosition.scale=Number(homeGifSize.value);updateGifPreviewPosition();homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';});
     gifSuggestions?.addEventListener('click',event=>{const button=event.target.closest('[data-gif-query]');if(!button)return;giphySearchInput.value=button.dataset.gifQuery;searchGiphy(button.dataset.gifQuery);});
     async function loadGiphyConfig() {
@@ -767,7 +772,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
             for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
             button.classList.add('selected');
             homeGifPreview.src = previewUrl;
-            homeGifPreview.hidden = false;
+            homeGifPreviewFrame.hidden = false;
             document.getElementById('gifCropHint').hidden = false;
             document.getElementById('gifSizeRow').hidden = false;
             
@@ -800,7 +805,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     function clearHomeGif() {
       try { localStorage.removeItem('slothy_home_background_gif'); localStorage.removeItem('slothy_home_background_gif_position'); } catch {}
       selectedHomeGif = null;
-      homeGifPreview.hidden = true;
+      homeGifPreviewFrame.hidden = true;
       document.getElementById('gifCropHint').hidden = true;
       document.getElementById('gifSizeRow').hidden = true;
       homeGifPreview.removeAttribute('src');
@@ -811,13 +816,13 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     }
     document.getElementById('customizeDialog').addEventListener('close', () => {
       if (!selectedHomeGif) {
-        homeGifPreview.hidden = true;
+        homeGifPreviewFrame.hidden = true;
         homeGifPreview.removeAttribute('src');
       }
     });
     document.querySelector('[data-action="open-customize"]').addEventListener('click', () => {
       selectedHomeGif = null;
-      homeGifPreview.hidden = true;
+      homeGifPreviewFrame.hidden = true;
       document.getElementById('gifCropHint').hidden = true;
       document.getElementById('gifSizeRow').hidden = true;
       homeGifPreview.removeAttribute('src');
