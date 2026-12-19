@@ -40,7 +40,7 @@
     .giphy-result:hover,.giphy-result:focus-visible,.giphy-result.selected { border-color:#fff; }
     .giphy-result img { display:block; width:100%; height:104px; object-fit:cover; border-radius:6px; }
     #homeGifPreview[hidden] { display:none; }
-    #homeGifPreview { display:block; width:100%; height:220px; aspect-ratio:16/9; object-fit:cover; object-position:50% 50%; margin-top:10px; background:#080808; border-radius:10px; cursor:grab; touch-action:none; user-select:none; -webkit-user-drag:none; }
+    #homeGifPreview { display:block; width:100%; height:220px; aspect-ratio:16/9; object-fit:contain; object-position:50% 50%; margin-top:10px; background:#080808; border-radius:10px; cursor:grab; touch-action:none; user-select:none; -webkit-user-drag:none; }
     #homeGifPreview:active { cursor:grabbing; }
     .gif-crop-hint { margin:7px 0 0; color:#aaa; font-size:12px; }
     .gif-fit-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
@@ -244,7 +244,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     /* Extra scroll room only inside menu pages, not the Home page. */
     .panel { padding-bottom: 0; }
     .panel:not(#home) { padding-bottom: 900px; }
-    .hero.has-home-gif { min-height:100vh; }
+    .hero.has-home-gif { min-height:100vh; position:relative; isolation:isolate; }
+    .hero.has-home-gif::before { content:''; position:absolute; inset:0; z-index:-1; background-image:var(--home-gif-url); background-repeat:no-repeat; background-position:center; background-size:contain; transform:scale(var(--home-gif-scale,1)); pointer-events:none; }
+    @media (min-width:761px) { #homeGifPreview { resize:both; overflow:auto; min-width:220px; min-height:124px; max-width:100%; max-height:55vh; } }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
     .hero .outline-button { min-height: 61px; padding: 0 54px; font-size: 14px; }
@@ -492,7 +494,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.55</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.56</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -561,11 +563,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <div class="gif-suggestions" id="gifSuggestions" aria-label="GIF categories"><button type="button" data-gif-query="nature">Nature</button><button type="button" data-gif-query="space">Space</button><button type="button" data-gif-query="rain">Rain</button></div>
     <div id="giphyResults" aria-label="GIF search results"></div>
     <img id="homeGifPreview" alt="Selected Home background preview. Drag to reposition the visible area." hidden draggable="false">
-    <p class="gif-crop-hint" id="gifCropHint" hidden>Drag the GIF in any direction to position it.</p>
-    <div class="gif-fit-options" id="gifFitOptions" hidden aria-label="Choose how the GIF fills the screen">
-      <button type="button" data-gif-fit="width" aria-pressed="true">Crop top &amp; bottom</button>
-      <button type="button" data-gif-fit="height" aria-pressed="false">Crop sides</button>
-    </div>
+    <p class="gif-crop-hint" id="gifCropHint" hidden>Pinch to zoom on touchscreens, or use the frame sizer on PC.</p>
     <label class="gif-size-row" id="gifSizeRow" hidden>Size <input id="homeGifSize" type="range" min="1" max="3" step="0.01" value="1"><span id="homeGifSizeValue">100%</span></label>
     <p id="homeGifStatus" role="status" aria-live="polite">Loading popular GIFs…</p>
     <p class="giphy-attribution">Powered by GIPHY</p>
@@ -674,64 +672,46 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     let giphyApiKey = '';
     let selectedHomeGif = null;
     let giphyRequestNumber = 0;
-    let homeGifPosition = { x:50, y:50, scale:1, fit:'width' };
+    let homeGifPosition = { x:50, y:50, scale:1 };
     let gifDragPoint = null;
-    const gifFitOptions = document.getElementById('gifFitOptions');
-    function gifBackgroundSize() {
-      const amount = (homeGifPosition.scale * 100) + '%';
-      return homeGifPosition.fit === 'height' ? 'auto ' + amount : amount + ' auto';
-    }
-    gifFitOptions?.addEventListener('click', event => {
-      const button = event.target.closest('[data-gif-fit]');
-      if (!button) return;
-      homeGifPosition.fit = button.dataset.gifFit === 'height' ? 'height' : 'width';
-      gifFitOptions.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed',String(item===button)));
-      updateGifPreviewPosition();
-    });
+    const gifPointers = new Map();
+    let gifPinchStart = 0, gifPinchScale = 1;
+    function gifBackgroundSize() { return 'contain'; }
     function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
     function updateGifPreviewPosition() {
-      homeGifPreview.style.objectFit = homeGifPosition.fit === 'height' ? 'contain' : 'cover';
-      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';
+      homeGifPreview.style.objectFit = 'contain';
+      homeGifPreview.style.objectPosition = '50% 50%';
       homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';
-      if(gifFitOptions)gifFitOptions.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.gifFit===homeGifPosition.fit)));
       if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
     }
     function applyHomeGif(url, position = homeGifPosition) {
       const hero = document.querySelector('#home .hero');
       if (!hero) return;
       hero.classList.toggle('has-home-gif',!!url);
-      homeGifPosition = {
-        x: clampGifPosition(Number(position?.x ?? 50)),
-        y: clampGifPosition(Number(position?.y ?? 50)),
-        scale: Math.max(1,Math.min(3,Number(position?.scale ?? 1)))
-      };
+      homeGifPosition = { x:50, y:50, scale: Math.max(1,Math.min(3,Number(position?.scale ?? 1))) };
       // Put the GIF on the hero itself so its own background doesn't cover it.
       hero.style.backgroundImage = url
         ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
         : '';
-      hero.style.backgroundSize = url ? gifBackgroundSize() : '';
-      hero.style.backgroundAttachment = url ? 'scroll' : '';
-      hero.style.backgroundPosition = url ? homeGifPosition.x + '% ' + homeGifPosition.y + '%' : '';
-      hero.style.backgroundRepeat = url ? 'no-repeat' : '';
+      hero.style.backgroundImage = url ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48))' : '';
+      hero.style.setProperty('--home-gif-url',url ? 'url(' + JSON.stringify(url) + ')' : 'none');
+      hero.style.setProperty('--home-gif-scale',String(homeGifPosition.scale));
       updateGifPreviewPosition();
     }
     homeGifPreview.addEventListener('pointerdown', event => {
       if (!selectedHomeGif) return;
-      gifDragPoint = { x:event.clientX, y:event.clientY };
       homeGifPreview.setPointerCapture(event.pointerId);
+      gifPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(gifPointers.size===2){const pts=[...gifPointers.values()];gifPinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);gifPinchScale=homeGifPosition.scale;}
       event.preventDefault();
     });
     homeGifPreview.addEventListener('pointermove', event => {
-      if (!gifDragPoint || !selectedHomeGif) return;
-      const rect = homeGifPreview.getBoundingClientRect();
-      const dx = event.clientX - gifDragPoint.x;
-      const dy = event.clientY - gifDragPoint.y;
-      gifDragPoint = { x:event.clientX, y:event.clientY };
-      homeGifPosition.x = clampGifPosition(homeGifPosition.x - dx / Math.max(1, rect.width) * 100);
-      homeGifPosition.y = clampGifPosition(homeGifPosition.y - dy / Math.max(1, rect.height) * 100);
+      if (!gifPointers.has(event.pointerId) || !selectedHomeGif) return;
+      gifPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(gifPointers.size>=2){const pts=[...gifPointers.values()];const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(gifPinchStart>0)homeGifPosition.scale=Math.max(1,Math.min(3,gifPinchScale*distance/gifPinchStart));}
       updateGifPreviewPosition();
     });
-    function stopGifDrag() { gifDragPoint = null; }
+    function stopGifDrag(event){gifPointers.delete(event.pointerId);if(gifPointers.size<2)gifPinchStart=0;}
     homeGifPreview.addEventListener('pointerup', stopGifDrag);
     homeGifPreview.addEventListener('pointercancel', stopGifDrag);
     homeGifPreview.addEventListener('lostpointercapture', stopGifDrag);
@@ -790,7 +770,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
             homeGifPreview.hidden = false;
             document.getElementById('gifCropHint').hidden = false;
             document.getElementById('gifSizeRow').hidden = false;
-            gifFitOptions.hidden = false;
+            
             updateGifPreviewPosition();
             homeGifStatus.textContent = 'GIF selected. Drag the preview to frame it, then tap Apply GIF.';
           });
