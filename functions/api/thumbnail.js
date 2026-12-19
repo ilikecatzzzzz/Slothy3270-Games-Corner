@@ -34,9 +34,32 @@ export async function onRequest({request}){
       const link=(html.match(/<link\b[^>]*rel=["'][^"']*image_src[^"']*["'][^>]*>/i)||[])[0]||"";
       image=(link.match(/href\s*=\s*["']([^"']+)["']/i)||[])[1]||"";
     }
-    if(!image)return json({thumbnailUrl:""});
-    const resolved=safeUrl(new URL(image,finalUrl).href);
-    if(!resolved)return json({thumbnailUrl:""});
-    return json({thumbnailUrl:resolved.href});
+    if(image){
+      const resolved=safeUrl(new URL(image,finalUrl).href);
+      if(resolved)return json({thumbnailUrl:resolved.href,source:"website"});
+    }
+
+    // Fallback: search Bing Images for the named game and use the first direct image result.
+    const gameTitle=(new URL(request.url).searchParams.get("title")||"").trim().slice(0,100);
+    if(!gameTitle)return json({thumbnailUrl:"",source:"none"});
+    const searchUrl="https://www.bing.com/images/search?q="+encodeURIComponent(gameTitle+" game thumbnail cover artwork")+"&form=HDRSC3";
+    const searchResponse=await fetch(searchUrl,{headers:{"User-Agent":"Mozilla/5.0","Accept":"text/html"},redirect:"follow",signal:AbortSignal.timeout(8000)});
+    if(!searchResponse.ok)return json({thumbnailUrl:"",source:"none"});
+    const searchHtml=(await searchResponse.text()).slice(0,2000000);
+    const matches=[...searchHtml.matchAll(/"murl"\s*:\s*"((?:\\\\.|[^"\\\\])+)"/g)];
+    for(const match of matches.slice(0,12)){
+      let candidate="";
+      try{candidate=JSON.parse('"'+match[1]+'"');}catch{continue;}
+      candidate=candidate.replace(/\\u0026/g,"&").replace(/&amp;/g,"&");
+      const imageUrl=safeUrl(candidate);
+      if(!imageUrl)continue;
+      try{
+        const check=await fetch(imageUrl.href,{method:"HEAD",redirect:"follow",headers:{"User-Agent":"Mozilla/5.0"},signal:AbortSignal.timeout(5000)});
+        const finalImage=safeUrl(check.url);
+        const contentType=(check.headers.get("content-type")||"").toLowerCase();
+        if(check.ok&&finalImage&&contentType.startsWith("image/"))return json({thumbnailUrl:finalImage.href,source:"image-search"});
+      }catch{}
+    }
+    return json({thumbnailUrl:"",source:"none"});
   }catch{return json({thumbnailUrl:""});}
 }
