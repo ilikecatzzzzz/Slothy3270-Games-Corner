@@ -333,7 +333,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     </section>
   </main>
   <footer>Slothy3270's Games Corner</footer>
-  <section id="accountGate" class="account-gate" role="dialog" aria-modal="true" aria-labelledby="accountGateTitle">
+  <section id="accountGate" class="account-gate" hidden role="dialog" aria-modal="true" aria-labelledby="accountGateTitle">
     <div class="account-gate-card">
       <h1 id="accountGateTitle">Create your account</h1>
       <div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
@@ -357,6 +357,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <p>Manage your account and site settings.</p>
+<section class="device-layout-setting"><label for="themeSelect">Appearance</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select></section>
 <section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>
     <section class="account-settings">
       <h3>Account</h3>
@@ -533,6 +534,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not load settings.');
         redirectUrlInput.value = data.redirectUrl || '';
+        applyTheme(data.theme || 'dark');
         currentVisitorId = data.visitorId || '';
         const me = await chatRequest('/api/chat?mode=me');
         document.getElementById('accountNameInput').value = me.username || '';
@@ -568,11 +570,12 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
           method: 'PUT',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redirectUrl: normalizedLink, panicEnabled: true })
+          body: JSON.stringify({ redirectUrl: normalizedLink, panicEnabled: true, theme: document.getElementById('themeSelect').value })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
         redirectUrlInput.value = data.redirectUrl;
+        applyTheme(data.theme || 'dark');
 
         currentVisitorId = data.visitorId || currentVisitorId;
         settingsStatus.textContent = handoffWindow
@@ -757,12 +760,12 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       finally{document.getElementById('accountGateSubmit').disabled=false;}
     });
     async function initializeAccountGate(){
-      accountGate.hidden=false;
+      accountGate.hidden=true;
       try{
         const me=await chatRequest('/api/chat?mode=me');
         if(me.loggedIn){accountGate.hidden=true;await openChat();}
-        else{setAccountGateMode('create');document.getElementById('accountGateName').focus();}
-      }catch(error){accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
+        else{accountGate.hidden=false;setAccountGateMode('create');}
+      }catch(error){accountGate.hidden=false;accountGateStatus.textContent='Could not connect to accounts. Please refresh and try again.';}
     }
     initializeAccountGate();
     if (location.hash === '#about') showTab('about');
