@@ -1287,10 +1287,9 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     function renderStagedGames(){const list=document.getElementById('adminStagedGames');list.replaceChildren();if(!stagedGames.length){const p=document.createElement('p');p.textContent='No new games added yet.';list.append(p);}stagedGames.forEach((g,i)=>{const row=document.createElement('div');row.className='admin-game-row';row.textContent=(i+1)+'. '+g.title+' — '+g.url;list.append(row);});document.getElementById('adminPublishGames').disabled=!stagedGames.length;}
     document.getElementById('adminSetOwnerAccount').addEventListener('click',async()=>{const status=document.getElementById('adminOwnerStatus');status.textContent='Checking your logged-in Slothy account...';try{const me=await fetch('/api/chat?mode=me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());if(!me.loggedIn||!me.userId)throw new Error('Log in to your Slothy account on Home first.');const result=await adminPost({action:'set_owner_account',ownerUserId:me.userId});document.getElementById('adminOwnerEnabled').disabled=false;document.getElementById('adminOwnerEnabled').checked=!!result.ownerEnabled;status.textContent='Owner account set to '+me.username+'. You can now turn the OWNER badge on or off.';}catch(err){status.textContent=err.message;}});
     document.getElementById('adminOwnerEnabled').addEventListener('change',async e=>{const toggle=e.currentTarget,status=document.getElementById('adminOwnerStatus');toggle.disabled=true;try{const result=await adminPost({action:'set_owner_enabled',enabled:toggle.checked});toggle.checked=!!result.ownerEnabled;status.textContent=toggle.checked?'OWNER badge is ON for your account.':'OWNER badge is OFF.';}catch(err){toggle.checked=!toggle.checked;status.textContent=err.message;}finally{toggle.disabled=false;}});
-    document.getElementById('adminAddGameButton').addEventListener('click',()=>{document.getElementById('adminGameTitle').value='';document.getElementById('adminGameUrl').value='';document.getElementById('adminGameThumbnail').value='';showAdminView('add');document.getElementById('adminGameUrl').focus();});
+    document.getElementById('adminAddGameButton').addEventListener('click',()=>{document.getElementById('adminGameTitle').value='';document.getElementById('adminGameUrl').value='';document.getElementById('adminGameThumbnail').value='';showAdminView('add');});
     document.getElementById('adminCancelAddGame').addEventListener('click',()=>{showAdminView('panel');renderStagedGames();});
-    document.getElementById('adminAddGameForm').addEventListener('submit',e=>{e.preventDefault();let url=document.getElementById('adminGameUrl').value.trim();if(!/^https?:\/\//i.test(url))url='https://'+url;let title=document.getElementById('adminGameTitle').value.trim();if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}stagedGames.push({title,url,thumbnailUrl:document.getElementById('adminGameThumbnail').value.trim()});showAdminView('panel');renderStagedGames();adminStatus.textContent='Game added to your publish list. You can add another.';});
-    document.getElementById('adminPublishGames').addEventListener('click',async()=>{
+    async function publishStagedGames(){
       if(!stagedGames.length)return;
       const progress=document.getElementById('gameUploadProgress');
       const fill=document.getElementById('gameUploadProgressFill');
@@ -1311,7 +1310,18 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         fill.style.width='100%';progressText.textContent='Upload failed — check the message below and try again.';
         adminStatus.textContent=err.message;
       }finally{publishButton.disabled=!stagedGames.length;}
+    }
+    document.getElementById('adminAddGameForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      let url=document.getElementById('adminGameUrl').value.trim();
+      if(!/^https?:\/\//i.test(url))url='https://'+url;
+      let title=document.getElementById('adminGameTitle').value.trim();
+      if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}
+      stagedGames.push({title,url,thumbnailUrl:document.getElementById('adminGameThumbnail').value.trim()});
+      showAdminView('panel');renderStagedGames();
+      await publishStagedGames();
     });
+    document.getElementById('adminPublishGames').addEventListener('click',publishStagedGames);
     document.getElementById('adminKeybindCapture').addEventListener('keydown',e=>{e.preventDefault();const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(!['Control','Alt','Shift','Meta'].includes(e.key)&&/^[a-z0-9]$/i.test(e.key)){parts.push(e.key.toUpperCase());e.currentTarget.value=parts.join('+');}});
     document.getElementById('adminKeybindForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Saving shortcut...';try{const d=await adminPost({action:'save_keybind',keybind:document.getElementById('adminKeybindCapture').value,currentPassword:document.getElementById('adminKeybindPassword').value});adminKeybind=d.keybind;document.getElementById('adminKeybindPassword').value='';adminStatus.textContent='Shortcut updated to '+adminKeybind+'.';}catch(err){adminStatus.textContent=err.message;}});
     document.getElementById('adminPasswordForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Changing password...';try{await adminPost({action:'change_password',currentPassword:document.getElementById('adminCurrentPassword').value,newPassword:document.getElementById('adminNewPassword').value});document.getElementById('adminCurrentPassword').value='';document.getElementById('adminNewPassword').value='';adminStatus.textContent='Admin password changed.';}catch(err){adminStatus.textContent=err.message;}});
