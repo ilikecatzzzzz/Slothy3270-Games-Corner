@@ -10,6 +10,14 @@
   <link rel="shortcut icon" type="image/png" href="https://ssl.gstatic.com/classroom/ic_product_classroom_32.png">
   <style>
     * { box-sizing: border-box; }
+    /* Keep page scrolling locked while a menu or modal is open; scroll only inside that surface. */
+    body:has(dialog[open]), body:has(.account-gate:not([hidden])) { overflow:hidden; overscroll-behavior:none; }
+    dialog[open] { box-sizing:border-box; max-height:calc(100dvh - 28px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+    #settingsDialog, #logoutConfirmDialog { max-height:calc(100dvh - 28px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+    #gamesAdminDialog { max-height:calc(100dvh - 28px); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+    .account-gate { overflow:hidden; overscroll-behavior:none; }
+    .account-gate-card { max-height:calc(100dvh - 44px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+
     html { scroll-behavior: smooth; }
     body { margin: 0; min-height: 100vh; background: #050505; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
