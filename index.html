@@ -368,7 +368,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.23</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.24</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -447,6 +447,61 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <button type="button" class="apply-gif" data-action="apply-home-gif">Apply GIF</button>
     </div>
   </dialog>
+  <dialog id="gamesAdminDialog" aria-labelledby="gamesAdminTitle">
+    <h2 id="gamesAdminTitle">Dev Menu</h2>
+    <section id="adminUnlockView">
+      <p>Enter the site admin password to unlock developer controls.</p>
+      <form id="adminUnlockForm">
+        <label for="adminUnlockPassword">Admin password</label>
+        <input class="admin-field" id="adminUnlockPassword" type="password" autocomplete="current-password" required>
+        <div class="admin-actions"><button class="primary" type="submit">Unlock</button></div>
+      </form>
+    </section>
+    <section id="adminPanelView" hidden>
+      <p>Developer controls</p>
+      <div class="admin-main">
+        <h3>Add a game site</h3>
+        <p>Add a name and website URL. The site will be available to everyone in the Games tab and will open inside an iframe when supported by that website.</p>
+        <button class="primary" id="adminAddGameButton" type="button">Add Game Site</button>
+        <div id="adminStagedGames"></div>
+        <div class="admin-actions"><button class="primary" id="adminPublishGames" type="button" disabled>Publish for everyone</button></div>
+      </div>
+      <div class="admin-main">
+        <h3>OWNER badge</h3>
+        <label class="setting-toggle"><input id="adminOwnerEnabled" type="checkbox" disabled> Show OWNER badge</label>
+        <p id="adminOwnerStatus" class="muted">Owner account setup is required before this switch can be enabled.</p>
+      </div>
+      <div class="admin-main">
+        <h3>Admin keyboard shortcut</h3>
+        <form id="adminKeybindForm">
+          <input class="admin-field" id="adminKeybindCapture" aria-label="Keyboard shortcut" readonly value="CTRL+F">
+          <input class="admin-field" id="adminKeybindPassword" type="password" placeholder="Current admin password" required>
+          <div class="admin-actions"><button type="submit">Save shortcut</button></div>
+        </form>
+      </div>
+      <div class="admin-main">
+        <h3>Change admin password</h3>
+        <form id="adminPasswordForm">
+          <input class="admin-field" id="adminCurrentPassword" type="password" placeholder="Current password" required>
+          <input class="admin-field" id="adminNewPassword" type="password" placeholder="New password (8–128 characters)" minlength="8" maxlength="128" required>
+          <div class="admin-actions"><button type="submit">Change password</button></div>
+        </form>
+      </div>
+      <div class="admin-actions"><button id="adminLogoutButton" type="button">Lock Dev Menu</button></div>
+    </section>
+    <section id="adminAddGameView" hidden>
+      <h3>Add Game Site</h3>
+      <form id="adminAddGameForm">
+        <label for="adminGameTitle">Game name</label>
+        <input class="admin-field" id="adminGameTitle" maxlength="60" placeholder="Game name">
+        <label for="adminGameUrl">Website URL</label>
+        <input class="admin-field" id="adminGameUrl" type="url" inputmode="url" placeholder="https://example.com" required>
+        <div class="admin-actions"><button id="adminCancelAddGame" type="button">Cancel</button><button class="primary" type="submit">Add Game Site</button></div>
+      </form>
+    </section>
+    <p id="adminStatus" role="status" aria-live="polite"></p>
+    <div class="admin-actions"><button id="adminCloseButton" type="button">Close</button></div>
+  </dialog>
   <script>
     function showAboutTab(tabName) {
       const creator = tabName === 'creator';
@@ -457,8 +512,18 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       document.getElementById('aboutSiteTab').setAttribute('aria-selected', String(!creator));
       document.getElementById('aboutCreatorTab').setAttribute('aria-selected', String(creator));
     }
-    document.getElementById('aboutSiteTab').addEventListener('click', () => showAboutTab('site'));
-    document.getElementById('aboutCreatorTab').addEventListener('click', () => showAboutTab('creator'));
+    let aboutSiteClicks=0, aboutCreatorClicks=0, devMenuUnlocked=false;
+    function countDevMenuClick(which) {
+      if(devMenuUnlocked)return;
+      if(which==='site')aboutSiteClicks++;
+      else if(aboutSiteClicks>=2)aboutCreatorClicks++;
+      else {aboutSiteClicks=0;aboutCreatorClicks=0;}
+      if(aboutSiteClicks>=2 && aboutCreatorClicks>=7) {
+        devMenuUnlocked=true;aboutSiteClicks=0;aboutCreatorClicks=0;openGamesAdmin();
+      }
+    }
+    document.getElementById('aboutSiteTab').addEventListener('click', () => { countDevMenuClick('site'); showAboutTab('site'); });
+    document.getElementById('aboutCreatorTab').addEventListener('click', () => { countDevMenuClick('creator'); showAboutTab('creator'); });
 
     const developmentStartedAt = new Date('2026-12-10T16:47:13-05:00');
     const homeGifUrlInput = document.getElementById('homeGifUrl');
