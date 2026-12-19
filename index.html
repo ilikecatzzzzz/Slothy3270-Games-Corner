@@ -368,7 +368,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.24</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.25</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -468,8 +468,10 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       </div>
       <div class="admin-main">
         <h3>OWNER badge</h3>
+        <p class="muted">Choose the Slothy account that belongs to the site owner. The OWNER badge is separate from EARLY ACCESS.</p>
+        <button id="adminSetOwnerAccount" type="button">Set my logged-in account as owner</button>
         <label class="setting-toggle"><input id="adminOwnerEnabled" type="checkbox" disabled> Show OWNER badge</label>
-        <p id="adminOwnerStatus" class="muted">Owner account setup is required before this switch can be enabled.</p>
+        <p id="adminOwnerStatus" class="muted">Sign in to your Slothy account on Home, then set it as the owner account.</p>
       </div>
       <div class="admin-main">
         <h3>Admin keyboard shortcut</h3>
@@ -856,6 +858,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const item=document.createElement('article'); item.className='chat-message';
         const head=document.createElement('div'); head.className='chat-message-head';
         const author=document.createElement('div'); author.className='chat-message-author';
+        if(Number(message.owner_enabled)===1)addChatText(author,'span','OWNER','owner-label');
         if(Number(message.sender_created_at)>0 && Number(message.sender_created_at)<Math.floor(Date.parse('2026-12-31T16:47:13-05:00')/1000) && Number(message.early_access_enabled)!==0){
           addChatText(author,'span','EARLY ACCESS','early-access-label');
         }
@@ -1040,12 +1043,14 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     async function openGamesAdmin(){
       adminStatus.textContent='Checking admin access...';
       if(!gamesAdminDialog.open)gamesAdminDialog.showModal();
-      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;showAdminView('panel');renderStagedGames();adminStatus.textContent='';}
+      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();adminStatus.textContent='';}
       catch{showAdminView('unlock');document.getElementById('adminUnlockPassword').value='';document.getElementById('adminUnlockPassword').focus();adminStatus.textContent='';}
     }
     if (gamesAdminDialog) {
-    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;showAdminView('panel');renderStagedGames();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
     function renderStagedGames(){const list=document.getElementById('adminStagedGames');list.replaceChildren();if(!stagedGames.length){const p=document.createElement('p');p.textContent='No new games added yet.';list.append(p);}stagedGames.forEach((g,i)=>{const row=document.createElement('div');row.className='admin-game-row';row.textContent=(i+1)+'. '+g.title+' — '+g.url;list.append(row);});document.getElementById('adminPublishGames').disabled=!stagedGames.length;}
+    document.getElementById('adminSetOwnerAccount').addEventListener('click',async()=>{const status=document.getElementById('adminOwnerStatus');status.textContent='Checking your logged-in Slothy account...';try{const me=await fetch('/api/chat?mode=me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());if(!me.loggedIn||!me.userId)throw new Error('Log in to your Slothy account on Home first.');const result=await adminPost({action:'set_owner_account',ownerUserId:me.userId});document.getElementById('adminOwnerEnabled').disabled=false;document.getElementById('adminOwnerEnabled').checked=!!result.ownerEnabled;status.textContent='Owner account set to '+me.username+'. You can now turn the OWNER badge on or off.';}catch(err){status.textContent=err.message;}});
+    document.getElementById('adminOwnerEnabled').addEventListener('change',async e=>{const toggle=e.currentTarget,status=document.getElementById('adminOwnerStatus');toggle.disabled=true;try{const result=await adminPost({action:'set_owner_enabled',enabled:toggle.checked});toggle.checked=!!result.ownerEnabled;status.textContent=toggle.checked?'OWNER badge is ON for your account.':'OWNER badge is OFF.';}catch(err){toggle.checked=!toggle.checked;status.textContent=err.message;}finally{toggle.disabled=false;}});
     document.getElementById('adminAddGameButton').addEventListener('click',()=>{document.getElementById('adminGameTitle').value='';document.getElementById('adminGameUrl').value='';showAdminView('add');document.getElementById('adminGameUrl').focus();});
     document.getElementById('adminCancelAddGame').addEventListener('click',()=>{showAdminView('panel');renderStagedGames();});
     document.getElementById('adminAddGameForm').addEventListener('submit',e=>{e.preventDefault();let url=document.getElementById('adminGameUrl').value.trim();if(!/^https?:\/\//i.test(url))url='https://'+url;let title=document.getElementById('adminGameTitle').value.trim();if(!title){try{title=new URL(url).hostname.replace(/^www\\./,'');}catch{title='New Game';}}stagedGames.push({title,url});showAdminView('panel');renderStagedGames();adminStatus.textContent='Game added to your publish list. You can add another.';});
