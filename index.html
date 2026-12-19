@@ -268,16 +268,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     .muted { color: #aaa; line-height: 1.6; }
     .about-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; border-bottom:1px solid #333; }
     .about-tab { padding:12px 16px; border:1px solid transparent; border-radius:8px; background:transparent; color:#999; cursor:pointer; }
-    .about-tab.active { border-color:#ff2424; color:#fff; box-shadow:0 0 5px #ff2424,0 0 12px rgba(255,20,20,.75),inset 0 0 8px rgba(255,20,20,.12); }
-    /* Consistent red-neon focus outline for every interactive control after it is clicked or keyboard-focused. */
-    :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus {
-      outline:2px solid #ff2424 !important;
-      outline-offset:3px;
-      box-shadow:0 0 5px #ff2424,0 0 12px rgba(255,20,20,.8) !important;
-    }
-    :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus:not(:focus-visible) {
-      outline:2px solid #ff2424 !important;
-    }
+    .about-tab.active { border-color:#ff2424; color:#fff; box-shadow:none; }
     .about-panel[hidden] { display:none; }
     .about-counter-title { margin:28px 0 10px; font-size:16px; letter-spacing:1px; text-transform:uppercase; }
     .development-counter { margin:0; color:#fff; font-size:clamp(18px,3vw,25px); line-height:1.6; overflow-wrap:anywhere; }
@@ -435,24 +426,6 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         #020205 !important;
       background-attachment:fixed !important;
       background-size:100% 100% !important;
-    }
-    /* Text glow should be visible but never overpower the text. */
-    *:not(svg):not(path) {
-      text-shadow:0 0 2px currentColor;
-    }
-    button,[role="button"],input[type="button"],input[type="submit"],a.outline-button {
-      transition:box-shadow .16s ease,border-color .16s ease,filter .16s ease;
-    }
-    .neon-click,
-    button:active,[role="button"]:active,input[type="button"]:active,input[type="submit"]:active,a.outline-button:active {
-      border-color:rgba(255,23,68,.9) !important;
-      box-shadow:0 0 2px rgba(255,23,68,.65),0 0 6px rgba(255,23,68,.42) !important;
-      filter:brightness(1.06);
-    }
-    /* Keep the home-screen primary action noticeably brighter than other buttons. */
-    #home .neon-click,#home button:active,#home [role="button"]:active {
-      border-color:#ff1744 !important;
-      box-shadow:0 0 4px #ff1744,0 0 11px rgba(255,23,68,.75),0 0 18px rgba(255,23,68,.38) !important;
     }
 
   </style>
@@ -1540,21 +1513,6 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     loadCustomGames();
   </script>
 
-  <script>
-    // Brief neon-red feedback after every button or button-like control is clicked.
-    (() => {
-      let lastButton=null, clearTimer=null;
-      document.addEventListener('click', event => {
-        const target=event.target instanceof Element ? event.target.closest('button,[role="button"],input[type="button"],input[type="submit"],a.outline-button') : null;
-        if(!target)return;
-        if(lastButton)lastButton.classList.remove('neon-click');
-        lastButton=target;
-        target.classList.add('neon-click');
-        clearTimeout(clearTimer);
-        clearTimer=setTimeout(()=>{target.classList.remove('neon-click');if(lastButton===target)lastButton=null;},700);
-      },true);
-    })();
-  </script>
 
 </body>
 </html>
