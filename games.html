@@ -161,47 +161,6 @@
     <section id="games" class="panel">
       <div class="content-area">
         <h1 class="section-title">Games</h1>
-        <article class="game-card" id="sofloCard">
-          <h2>SoFlo Wheelie Life</h2>
-          <p class="muted">Click Play Game to open SoFlo below. To play directly on SoFlo Games instead, click “Play at SoFloGames.com”.</p>
-          <button class="outline-button" type="button" data-action="play-soflo">Play Game</button>
-          <div id="player">
-            <div class="player-actions" id="inlinePlayerActions">
-              <button class="icon-button" type="button" data-action="toggle-fullscreen" id="enterGameFullscreenButton" aria-label="Full screen" title="Full screen">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
-              </button>
-              <button class="icon-button" type="button" data-action="quit-game" aria-label="Close game" title="Close game">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </div>
-            <p class="muted">When SoFlo opens, click “Play at SoFloGames.com” — the game will still load here.</p>
-            <iframe title="SoFlo Games" src="https://soflogames.com/" data-game-src="https://soflogames.com/" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          </div>
-        </article>
-        <article class="game-card" id="run3Card" style="margin-top:20px">
-          <h2>Run 3</h2>
-          <p class="muted">Run through space tunnels, jump gaps, and rotate the tunnel to change gravity.</p>
-          <button class="outline-button" type="button" data-action="play-run3">Play Game</button>
-          <div id="run3Player" style="display:none;margin-top:22px">
-            <div class="player-actions">
-              <button class="icon-button" type="button" data-action="toggle-fullscreen" aria-label="Full screen" title="Full screen">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
-              </button>
-              <button class="icon-button" type="button" data-action="quit-game" aria-label="Close game" title="Close game">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </div>
-            <iframe
-              src="https://run3.org"
-              data-game-src="https://run3.org"
-              title="Run 3 Game"
-              width="800"
-              height="600"
-              style="border: none;"
-              allowfullscreen>
-            </iframe>
-          </div>
-        </article>
         <div id="customGamesList"></div>
         <p id="noResults" class="muted" hidden>No games match that search.</p>
       </div>
