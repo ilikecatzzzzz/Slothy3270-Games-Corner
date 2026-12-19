@@ -74,7 +74,9 @@ async function handleRequest({ request, env }) {
   if (request.method === "GET" && mode === "me") {
     const user = await currentUser(request, db);
     const earlyAccessDeadline = Math.floor(Date.parse("2026-12-31T16:47:13-05:00") / 1000);
-    return json({ loggedIn: !!user, username: user?.username || "", userId: user?.id || "", earlyAccess: !!user && Number(user.created_at) < earlyAccessDeadline });
+    if (user) await db.prepare("CREATE TABLE IF NOT EXISTS chat_user_preferences (user_id TEXT PRIMARY KEY, early_access_enabled INTEGER NOT NULL DEFAULT 1)").run();
+    const preference = user ? await db.prepare("SELECT early_access_enabled FROM chat_user_preferences WHERE user_id=?").bind(user.id).first() : null;
+    return json({ loggedIn: !!user, username: user?.username || "", userId: user?.id || "", earlyAccess: !!user && Number(user.created_at) < earlyAccessDeadline, earlyAccessEnabled: !!user && (preference?.early_access_enabled ?? 1) === 1 });
   }
 
   if (request.method === "GET" && mode === "messages") {
@@ -131,6 +133,15 @@ async function handleRequest({ request, env }) {
 
   const user = await currentUser(request, db);
   if (!user) return error("Log in to use chat.", 401);
+
+  if (action === "update_early_access") {
+    const earlyAccessDeadline = Math.floor(Date.parse("2026-12-31T16:47:13-05:00") / 1000);
+    if (Number(user.created_at) >= earlyAccessDeadline) return error("This account is not eligible for Early Access.", 403);
+    if (typeof body.enabled !== "boolean") return error("Choose whether to show the Early Access label.");
+    await db.prepare("CREATE TABLE IF NOT EXISTS chat_user_preferences (user_id TEXT PRIMARY KEY, early_access_enabled INTEGER NOT NULL DEFAULT 1)").run();
+    await db.prepare("INSERT INTO chat_user_preferences (user_id,early_access_enabled) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET early_access_enabled=excluded.early_access_enabled").bind(user.id, body.enabled ? 1 : 0).run();
+    return json({ ok: true, earlyAccessEnabled: body.enabled });
+  }
 
   if (action === "update_username") {
     if (!validUsername(body.username)) return error("Use 3–18 characters for your username. Symbols are allowed.");
