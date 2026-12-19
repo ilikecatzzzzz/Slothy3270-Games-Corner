@@ -232,14 +232,19 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
   
     /* Global rounded UI and smooth motion polish. */
     :where(button, input, select, textarea, dialog, iframe, .game-card,
-      .chat-shell, .chat-message, .chat-sidebar, .chat-side-button,
-      .chat-list-button, .chat-inbox-request, .account-gate-card,
+      .chat-shell, .chat-workspace, .chat-sidebar, .chat-main, .chat-heading,
+      .chat-auth, .chat-message, .chat-compose, .chat-footer, .chat-new-form,
+      .chat-side-form, .chat-tools, .chat-details, .chat-members,
+      .chat-side-button, .chat-list-button, .chat-inbox-request,
+      .chat-conversation-list, .chat-empty, .account-gate-card,
       .admin-game-row, .outline-button, .customize-button,
       .settings-actions button, .chat-auth button, .chat-compose button,
       .chat-side-form button, .chat-new-form button, .chat-inbox-request button,
       .player-actions .icon-button, .about-panel, #homeGifPreview) {
       border-radius: 12px !important;
     }
+    .chat-shell { overflow: hidden; }
+    .chat-heading, .chat-compose, .chat-footer { overflow: hidden; }
     .settings-button { border-radius: 50% !important; }
     .customize-button { border-radius: 999px !important; }
     .logout-confirm-actions button { border-radius: 10px !important; }
@@ -288,10 +293,14 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       outline: 2px solid #fff !important;
       outline-offset: 3px;
     }
-    /* Show a white outline on every button while it is being pressed. */
+    /* Show a contrasting outline on buttons while they are being pressed. */
     button:active, [role="button"]:active {
       outline: 2px solid #fff !important;
       outline-offset: -2px;
+    }
+    html[data-theme="light"] #chat button:active,
+    html[data-theme="light"] #chat [role="button"]:active {
+      outline-color: #000 !important;
     }
     /* About tabs use an inset outline so it never gets clipped by the tab row. */
     .about-tabs { overflow: visible; padding: 4px; }
