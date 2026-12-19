@@ -30,7 +30,7 @@
     .player-actions button:hover{background:#fff;color:#050505}
     .player-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
     iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:0;border:1px solid #333;background:#000}
-    .player.expanded{position:relative!important;width:100%;max-width:none;height:120vh;min-height:700px;margin:18px 0 0;padding:0;background:#000;display:block;overflow:hidden}
+    .player.expanded{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;min-height:0;margin:0;padding:0;background:#000;display:block;overflow:hidden}
     .player.expanded iframe{position:absolute;inset:0;width:100%;height:100%;transform:none;aspect-ratio:auto;min-width:100%;min-height:100%;max-width:none;max-height:none;border:0;background:#000}
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px;margin:0}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
@@ -108,8 +108,6 @@
     },{capture:true});
     function setPlayerExpanded(player,expanded){
       player.classList.toggle('expanded',expanded);
-      window.parent.postMessage({type:'games-player-expanded',expanded},'https://slothy3270-games.pages.dev');
-      if(expanded) player.scrollIntoView({behavior:'smooth',block:'start'});
     }
     document.addEventListener('fullscreenchange',()=>{
       const active=document.fullscreenElement;
