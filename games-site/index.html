@@ -30,8 +30,8 @@
     .player-actions button:hover{background:#fff;color:#050505}
     .player-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
     iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:0;border:1px solid #333;background:#000}
-    .player.expanded,.player:fullscreen{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
-    .player.expanded iframe,.player:fullscreen iframe{position:absolute;inset:0;width:100vw;height:100vh;height:100dvh;transform:none;aspect-ratio:auto;min-width:100%;min-height:100%;max-width:none;max-height:none;border:0;background:#000}
+    .player.expanded{position:relative!important;width:100%;max-width:none;height: min(82vh, 900px);min-height:420px;margin:18px 0 0;padding:0;background:#000;display:block;overflow:hidden}
+    .player.expanded iframe{position:absolute;inset:0;width:100%;height:100%;transform:none;aspect-ratio:auto;min-width:100%;min-height:100%;max-width:none;max-height:none;border:0;background:#000}
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px;margin:0}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
     [hidden]{display:none!important}
@@ -106,31 +106,9 @@
     window.addEventListener('keydown',event=>{
       if(document.documentElement.classList.contains('game-fullscreen')&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))event.preventDefault();
     },{capture:true});
-    async function setPlayerExpanded(player,expanded){
-      if(expanded){
-        window.scrollTo({top:0,behavior:'instant'});
-        lockPageScroll();
-        player.classList.add('expanded');
-        measureFullscreenViewport(player);
-        try{
-          if(player.requestFullscreen) await player.requestFullscreen();
-          else if(player.webkitRequestFullscreen) player.webkitRequestFullscreen();
-        }catch(error){
-          player.classList.add('expanded');
-          lockPageScroll();
-          measureFullscreenViewport(player);
-          console.warn('Using CSS fullscreen fallback because the Fullscreen API was blocked.',error);
-        }
-        measureFullscreenViewport(player);
-      }else{
-        player.classList.remove('expanded');
-        if(document.fullscreenElement===player&&document.exitFullscreen){
-          try{await document.exitFullscreen();}catch(error){console.error(error);}
-        }else if(document.webkitFullscreenElement===player&&document.webkitExitFullscreen){
-          document.webkitExitFullscreen();
-        }
-        unlockPageScroll();
-      }
+    function setPlayerExpanded(player,expanded){
+      player.classList.toggle('expanded',expanded);
+      if(expanded) player.scrollIntoView({behavior:'smooth',block:'start'});
     }
     document.addEventListener('fullscreenchange',()=>{
       const active=document.fullscreenElement;
