@@ -13,13 +13,14 @@ export async function onRequest({request,env}){
  const user=await auth(request,db);if(!user)return fail("Log in to use friends and chats.",401);
  const url=new URL(request.url),mode=url.searchParams.get("mode")||"";
  if(request.method==="GET"&&mode==="dashboard"){
-  const [friends,incoming,outgoing,chats]=await Promise.all([
+  const [friends,incoming,outgoing,chats,friendActivity]=await Promise.all([
    db.prepare("SELECT u.id,u.username FROM chat_friend_requests r JOIN chat_users u ON u.id=CASE WHEN r.from_user_id=? THEN r.to_user_id ELSE r.from_user_id END WHERE r.status='accepted' AND (r.from_user_id=? OR r.to_user_id=?) ORDER BY u.username").bind(user.id,user.id,user.id).all(),
    db.prepare("SELECT r.id,u.username,r.created_at FROM chat_friend_requests r JOIN chat_users u ON u.id=r.from_user_id WHERE r.to_user_id=? AND r.status='pending' ORDER BY r.created_at DESC").bind(user.id).all(),
    db.prepare("SELECT r.id,u.username,r.created_at FROM chat_friend_requests r JOIN chat_users u ON u.id=r.to_user_id WHERE r.from_user_id=? AND r.status='pending' ORDER BY r.created_at DESC").bind(user.id).all(),
-   db.prepare("SELECT c.id,c.name,c.created_at,(SELECT COUNT(*) FROM chat_conversation_members cm WHERE cm.conversation_id=c.id) AS member_count,(SELECT m.body FROM chat_conversation_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,(SELECT m.created_at FROM chat_conversation_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_at FROM chat_conversations c JOIN chat_conversation_members mine ON mine.conversation_id=c.id WHERE mine.user_id=? ORDER BY COALESCE(last_at,c.created_at) DESC").bind(user.id).all()
+   db.prepare("SELECT c.id,c.name,c.created_at,(SELECT COUNT(*) FROM chat_conversation_members cm WHERE cm.conversation_id=c.id) AS member_count,(SELECT m.body FROM chat_conversation_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,(SELECT m.created_at FROM chat_conversation_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_at FROM chat_conversations c JOIN chat_conversation_members mine ON mine.conversation_id=c.id WHERE mine.user_id=? ORDER BY COALESCE(last_at,c.created_at) DESC").bind(user.id).all(),
+   db.prepare("SELECT u.id,u.username,COUNT(m.id) AS message_count,MAX(m.created_at) AS last_at FROM chat_friend_requests r JOIN chat_users u ON u.id=CASE WHEN r.from_user_id=? THEN r.to_user_id ELSE r.from_user_id END JOIN chat_conversation_members mine ON mine.user_id=? JOIN chat_conversation_members other ON other.user_id=u.id AND other.conversation_id=mine.conversation_id JOIN chat_conversation_messages m ON m.conversation_id=mine.conversation_id AND m.sender_id=u.id WHERE r.status='accepted' AND (r.from_user_id=? OR r.to_user_id=?) GROUP BY u.id,u.username ORDER BY message_count DESC,last_at DESC").bind(user.id,user.id,user.id,user.id).all()
   ]);
-  return json({friends:friends.results||[],incoming:incoming.results||[],outgoing:outgoing.results||[],chats:chats.results||[]});
+  return json({friends:friends.results||[],friendActivity:friendActivity.results||[],incoming:incoming.results||[],outgoing:outgoing.results||[],chats:chats.results||[]});
  }
  if(request.method==="GET"&&mode==="conversation"){
   const id=url.searchParams.get("id")||"";if(!id)return fail("Choose a chat.");
