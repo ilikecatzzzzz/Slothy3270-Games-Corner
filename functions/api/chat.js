@@ -131,6 +131,17 @@ async function handleRequest({ request, env }) {
   const user = await currentUser(request, db);
   if (!user) return error("Log in to use chat.", 401);
 
+  if (action === "update_username") {
+    if (!validUsername(body.username)) return error("Use 3–18 characters for your username. Symbols are allowed.");
+    const username = body.username.trim();
+    try {
+      await db.prepare("UPDATE chat_users SET username=? WHERE id=?").bind(username, user.id).run();
+    } catch (cause) {
+      return error("That username is already taken. Try another one.", 409);
+    }
+    return json({ ok: true, username });
+  }
+
   if (action === "send") {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 300) return error("Messages must be 1–300 characters.");
