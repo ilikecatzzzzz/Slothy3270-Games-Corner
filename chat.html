@@ -101,6 +101,21 @@
 
 
 
+
+    .chat-add-friends-button{width:100%;min-height:38px;padding:8px 10px;border:1px solid #555;background:#101010;color:#eee;text-align:left;cursor:pointer}
+    .chat-friend-picker{width:100%;padding:9px;border:1px solid #3a3a3a;background:#0b0b0b}
+    .chat-friend-picker[hidden]{display:none!important}
+    .chat-friend-picker input{width:100%;min-height:36px;padding:8px;border:1px solid #444;background:#050505;color:#fff}
+    .chat-friend-picker-list{max-height:190px;overflow:auto;margin-top:7px}
+    .chat-friend-option{display:flex;align-items:center;gap:8px;padding:7px 5px;color:#ddd;font-size:13px}
+    .chat-friend-option input{width:16px;min-height:16px;flex:0 0 auto}
+    .chat-friend-option small{margin-left:auto;color:#888}
+    .chat-view-friends{display:block;width:100%;margin-top:8px;padding:9px 5px;border:0;background:transparent;color:inherit;text-align:left;font-weight:800;text-decoration:underline;cursor:pointer}
+    .chat-selected-friends{margin:0;color:#999;font-size:12px;overflow-wrap:anywhere}
+    body[data-chat-theme="light"] .chat-add-friends-button,body[data-chat-theme="light"] .chat-friend-picker{background:#fff;color:#171717;border-color:#d4d7dc}
+    body[data-chat-theme="light"] .chat-friend-picker input{background:#fff;color:#171717;border-color:#c5c9d0}
+    body[data-chat-theme="light"] .chat-friend-option{color:#171717}
+
     /* Chat workspace layout and controls */
     .chat-wrap{width:min(1180px,98%);padding:18px 0 36px}
     .chat-shell{min-height:calc(100vh - 110px);border-color:#252525}
@@ -270,8 +285,15 @@
                   <button class="chat-side-button" type="button" id="newChatToggle">+ Create chat</button>
                   <form class="chat-new-form chat-create-sidebar" id="newChatForm" hidden>
                     <input id="newChatName" maxlength="40" placeholder="Chat name" aria-label="Chat name">
-                    <input id="newChatMembers" placeholder="Friend usernames, comma separated" aria-label="Friend usernames" required>
-                    <button type="submit">Create</button>
+                    <button class="chat-add-friends-button" type="button" id="chatAddFriendsToggle">＋ Add friends</button>
+                    <div class="chat-friend-picker" id="chatFriendPicker" hidden>
+                      <input id="chatFriendSearch" type="search" placeholder="Search friends..." aria-label="Search friends">
+                      <div class="chat-friend-picker-list" id="chatFriendPickerList"><p class="chat-note">Your friends will appear here.</p></div>
+                      <button type="button" class="chat-view-friends" id="chatViewFriends" hidden>View friends page</button>
+                    </div>
+                    <input id="newChatMembers" type="hidden" aria-label="Selected friend usernames">
+                    <p class="chat-selected-friends" id="chatSelectedFriends">No friends selected</p>
+                    <button type="submit">Create chat</button>
                   </form>
                   <div id="chatConversationList"><p class="chat-note">No chats yet.</p></div>
                 </section>
@@ -526,7 +548,38 @@
       parent.append(node);
       return node;
     }
-    async function refreshChatDashboard() {
+    const selectedChatFriends = new Set();
+    let showAllChatFriends = false;
+    function renderChatFriendPicker() {
+      const list=document.getElementById('chatFriendPickerList');
+      if(!list||!chatDashboard)return;
+      const activity=chatDashboard.friendActivity||[];
+      const friends=chatDashboard.friends||[];
+      const activityIds=new Set(activity.map(friend=>friend.id));
+      const ranked=[...activity,...friends.filter(friend=>!activityIds.has(friend.id))];
+      const query=(document.getElementById('chatFriendSearch')?.value||'').trim().toLowerCase();
+      const filtered=ranked.filter(friend=>friend.username.toLowerCase().includes(query));
+      const visible=showAllChatFriends||query?filtered:filtered.slice(0,8);
+      list.replaceChildren();
+      if(!visible.length)addChatText(list,'p',query?'No friends match your search.':'Add friends to start a chat.','chat-note');
+      for(const friend of visible){
+        const label=document.createElement('label');label.className='chat-friend-option';
+        const check=document.createElement('input');check.type='checkbox';check.checked=selectedChatFriends.has(friend.username);
+        check.addEventListener('change',()=>{if(check.checked)selectedChatFriends.add(friend.username);else selectedChatFriends.delete(friend.username);syncSelectedChatFriends();});
+        const name=document.createElement('span');name.textContent=friend.username;
+        label.append(check,name);
+        if((chatDashboard.friendActivity||[]).some(item=>item.id===friend.id)){const count=document.createElement('small');count.textContent='Most talked to';label.append(count);}
+        list.append(label);
+      }
+      const more=document.getElementById('chatViewFriends');
+      more.hidden=filtered.length<=8;
+      more.textContent=showAllChatFriends?'Show fewer friends':'View friends page';
+    }
+    function syncSelectedChatFriends(){
+      document.getElementById('newChatMembers').value=[...selectedChatFriends].join(',');
+      document.getElementById('chatSelectedFriends').textContent=selectedChatFriends.size?[...selectedChatFriends].join(', '):'No friends selected';
+    }
+        async function refreshChatDashboard() {
       const data = await chatRequest('/api/social?mode=dashboard');
       chatDashboard = data;
       const list = document.getElementById('chatConversationList');
@@ -544,6 +597,7 @@
       friends.replaceChildren();
       if (!data.friends.length) addChatText(friends,'p','No friends yet. Add someone by username.','chat-note');
       for (const friend of data.friends) addChatText(friends,'div',friend.username,'chat-note');
+      renderChatFriendPicker();
       const requests = document.getElementById('chatIncomingRequests');
       requests.replaceChildren();
       if (!data.incoming.length) addChatText(requests,'p','No pending requests.','chat-note');
@@ -657,6 +711,14 @@
       try{const result=await chatPost('/api/social',{action:'friend_request',username:input.value.trim()});status.textContent=result.message;input.value='';await refreshChatDashboard();}
       catch(error){status.textContent=error.message;}
     });
+    document.getElementById('chatAddFriendsToggle').addEventListener('click',()=>{
+      const picker=document.getElementById('chatFriendPicker');picker.hidden=!picker.hidden;
+      if(!picker.hidden){renderChatFriendPicker();document.getElementById('chatFriendSearch').focus();}
+    });
+    document.getElementById('chatFriendSearch').addEventListener('input',()=>renderChatFriendPicker());
+    document.getElementById('chatViewFriends').addEventListener('click',()=>{
+      showAllChatFriends=!showAllChatFriends;renderChatFriendPicker();
+    });
     document.getElementById('newChatToggle').addEventListener('click',()=>{
       const form=document.getElementById('newChatForm');form.hidden=!form.hidden;
       document.getElementById('newChatToggle').textContent=form.hidden?'+ Create chat':'− Cancel';
@@ -675,7 +737,8 @@
     chatThemeSelect.addEventListener('change',()=>applyChatTheme(chatThemeSelect.value));
     document.getElementById('newChatForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const names=document.getElementById('newChatMembers').value.split(',').map(x=>x.trim()).filter(Boolean);
+      const names=[...selectedChatFriends];
+      if(!names.length){document.getElementById('chatSidebarStatus').textContent='Choose at least one friend.';document.getElementById('chatFriendPicker').hidden=false;return;}
       try{
         const result=await chatPost('/api/social',{action:'create_chat',name:document.getElementById('newChatName').value,usernames:names});
         document.getElementById('newChatName').value='';document.getElementById('newChatMembers').value='';
