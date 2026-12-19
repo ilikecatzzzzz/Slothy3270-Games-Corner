@@ -660,7 +660,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     const giphyResults = document.getElementById('giphyResults');
     const giphySearchForm = document.getElementById('giphySearchForm');
     const giphySearchInput = document.getElementById('giphySearchInput');
-    const gifSuggestions = document.getElementById('gifSuggestions');\n    const homeGifSize = document.getElementById('homeGifSize');\n    const homeGifSizeValue = document.getElementById('homeGifSizeValue');
+    const gifSuggestions = document.getElementById('gifSuggestions');
+    const homeGifSize = document.getElementById('homeGifSize');
+    const homeGifSizeValue = document.getElementById('homeGifSizeValue');
     let giphyApiKey = '';
     let selectedHomeGif = null;
     let giphyRequestNumber = 0;
@@ -668,7 +670,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     let gifDragPoint = null;
     function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
     function updateGifPreviewPosition() {
-      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';\n      homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';\n      if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
+      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';
+      homeGifPreview.style.transform = 'scale(' + homeGifPosition.scale + ')';
+      if(homeGifSize){homeGifSize.value=String(homeGifPosition.scale);homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';}
     }
     function applyHomeGif(url, position = homeGifPosition) {
       const hero = document.querySelector('#home .hero');
@@ -681,7 +685,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       hero.style.backgroundImage = url
         ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
         : '';
-      hero.style.backgroundSize = url ? (homeGifPosition.scale*100)+'% '+(homeGifPosition.scale*100)+'%' : '';\n      hero.style.backgroundAttachment = url ? 'scroll' : '';
+      hero.style.backgroundSize = url ? (homeGifPosition.scale*100)+'% '+(homeGifPosition.scale*100)+'%' : '';
+      hero.style.backgroundAttachment = url ? 'scroll' : '';
       hero.style.backgroundPosition = url ? homeGifPosition.x + '% ' + homeGifPosition.y + '%' : '';
       hero.style.backgroundRepeat = url ? 'no-repeat' : '';
       updateGifPreviewPosition();
@@ -706,7 +711,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     homeGifPreview.addEventListener('pointerup', stopGifDrag);
     homeGifPreview.addEventListener('pointercancel', stopGifDrag);
     homeGifPreview.addEventListener('lostpointercapture', stopGifDrag);
-    homeGifSize?.addEventListener('input',()=>{homeGifPosition.scale=Number(homeGifSize.value);updateGifPreviewPosition();homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';});\n    gifSuggestions?.addEventListener('click',event=>{const button=event.target.closest('[data-gif-query]');if(!button)return;giphySearchInput.value=button.dataset.gifQuery;searchGiphy(button.dataset.gifQuery);});\n    async function loadGiphyConfig() {
+    homeGifSize?.addEventListener('input',()=>{homeGifPosition.scale=Number(homeGifSize.value);updateGifPreviewPosition();homeGifSizeValue.textContent=Math.round(homeGifPosition.scale*100)+'%';});
+    gifSuggestions?.addEventListener('click',event=>{const button=event.target.closest('[data-gif-query]');if(!button)return;giphySearchInput.value=button.dataset.gifQuery;searchGiphy(button.dataset.gifQuery);});
+    async function loadGiphyConfig() {
       if (giphyApiKey) return giphyApiKey;
       const response = await fetch('/api/giphy-config', { cache:'no-store' });
       const data = await response.json().catch(() => ({}));
