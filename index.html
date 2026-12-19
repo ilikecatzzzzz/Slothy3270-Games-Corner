@@ -320,7 +320,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.2</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.3</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -356,7 +356,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
   </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
-    <p>Manage your account and Panic Button options.</p>
+    <p>Manage your account and site settings.</p>
 <section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>
     <section class="account-settings">
       <h3>Account</h3>
@@ -368,10 +368,6 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       </div>
       <p id="accountSettingsStatus" role="status" aria-live="polite"></p>
     </section>
-    <label class="setting-toggle" for="panicEnabledInput">
-      <input id="panicEnabledInput" type="checkbox" checked>
-      <span>Panic Button (show announcement bar)</span>
-    </label>
     <label for="redirectUrlInput">Redirect link</label>
     <input id="redirectUrlInput" type="url" inputmode="url" placeholder="https://example.com">
     <p id="settingsStatus" role="status" aria-live="polite"></p>
@@ -525,7 +521,6 @@ applyDeviceLayout(loadDeviceLayout());
 document.getElementById('deviceLayoutSelect').addEventListener('change',e=>applyDeviceLayout(e.target.value));
     const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
-    const panicEnabledInput = document.getElementById('panicEnabledInput');
     const settingsStatus = document.getElementById('settingsStatus');
     let currentVisitorId = '';
 
@@ -538,7 +533,6 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not load settings.');
         redirectUrlInput.value = data.redirectUrl || '';
-        panicEnabledInput.checked = data.panicEnabled !== false;
         currentVisitorId = data.visitorId || '';
         const me = await chatRequest('/api/chat?mode=me');
         document.getElementById('accountNameInput').value = me.username || '';
@@ -574,7 +568,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
           method: 'PUT',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redirectUrl: normalizedLink, panicEnabled: panicEnabledInput.checked })
+          body: JSON.stringify({ redirectUrl: normalizedLink, panicEnabled: true })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save link.');
