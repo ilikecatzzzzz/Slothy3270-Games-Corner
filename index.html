@@ -280,6 +280,26 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         transition-duration: .01ms !important;
       }
     }
+
+    /* Consistent white keyboard/tap focus treatment across portal controls. */
+    button:focus-visible, a:focus-visible, select:focus-visible,
+    input:focus-visible, textarea:focus-visible, summary:focus-visible,
+    [role="button"]:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid #fff !important;
+      outline-offset: 3px;
+    }
+    /* About tabs use an inset outline so it never gets clipped by the tab row. */
+    .about-tabs { overflow: visible; padding: 4px; }
+    .about-tab { position: relative; flex: 0 0 auto; margin: 0; }
+    .about-tab:focus-visible {
+      outline: 2px solid #fff !important;
+      outline-offset: -2px;
+      border-radius: 2px;
+      z-index: 1;
+    }
+    .about-tab.active:focus-visible {
+      border-bottom-color: #fff;
+    }
   </style>
 </head>
 <body>
