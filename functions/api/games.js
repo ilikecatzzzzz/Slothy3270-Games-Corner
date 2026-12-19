@@ -1,6 +1,6 @@
 const SESSION_COOKIE = "slothy_games_admin";
 const SESSION_SECONDS = 60 * 60 * 8;
-const PBKDF2_ITERATIONS = 180000;
+const PBKDF2_ITERATIONS = 100000;
 
 function json(data, status=200, headers={}) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", ...headers } });
