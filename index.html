@@ -314,9 +314,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
       <form id="accountGateForm">
         <label for="accountGateName">Name / Username</label>
-        <input id="accountGateName" name="username" type="text" minlength="3" maxlength="18" autocomplete="username" autocapitalize="none" placeholder="Choose a username" required>
+        <input id="accountGateName" name="username" type="text" minlength="3" maxlength="18" autocomplete="off" autocapitalize="none" placeholder="Choose a username" required>
         <label for="accountGatePassword">Password</label>
-        <input id="accountGatePassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" placeholder="Create a password" required>
+        <input id="accountGatePassword" name="password" type="password" minlength="1" maxlength="128" autocomplete="off" placeholder="Create a password" required>
         <div class="account-gate-actions">
           <button id="accountGateSubmit" type="submit">Create account</button>
           <button id="accountGateSwitch" class="secondary" type="button">I already have an account</button>
@@ -655,12 +655,17 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     const accountGateForm=document.getElementById('accountGateForm');
     const accountGateStatus=document.getElementById('accountGateStatus');
     function setAccountGateMode(mode){
+      const nameInput=document.getElementById('accountGateName');
+      const passwordInput=document.getElementById('accountGatePassword');
+      const savedUsername=nameInput.value;
+      const savedPassword=passwordInput.value;
       accountGateMode=mode;
       const login=mode==='login';
       document.getElementById('accountGateTitle').textContent=login?'Log in':'Create your account';
-      document.getElementById('accountGatePassword').autocomplete=login?'current-password':'new-password';
       document.getElementById('accountGateSubmit').textContent=login?'Log in':'Create account';
       document.getElementById('accountGateSwitch').textContent=login?'Create a new account':'I already have an account';
+      nameInput.value=savedUsername;
+      passwordInput.value=savedPassword;
       accountGateStatus.textContent='';
     }
     document.getElementById('accountGateSwitch').addEventListener('click',()=>setAccountGateMode(accountGateMode==='create'?'login':'create'));
