@@ -16,10 +16,6 @@
     .search-wrap{display:flex;justify-content:center;margin:0 auto 34px}
     #gameSearch{width:min(100%,520px);height:46px;padding:0 15px;border:1px solid #444;border-radius:0;outline:none;background:#0b0b0b;color:#fff;font-size:16px}
     #gameSearch:focus{border-color:#aaa}
-    #calmGifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
-    .calm-gif{display:block;min-width:0;overflow:hidden;border:1px solid #343434;background:#0c0c0c;color:#ddd;text-decoration:none}
-    .calm-gif img{display:block;width:100%;height:145px;object-fit:cover}
-    .calm-gif span{display:block;padding:8px 10px;font-size:12px;letter-spacing:1px;text-transform:uppercase}
     #gamesList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .game-card{min-width:0;padding:12px;border:1px solid #343434;background:#0c0c0c}
     .game-card:has(.player.open){grid-column:1/-1}
@@ -39,19 +35,14 @@
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px;margin:0}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
     [hidden]{display:none!important}
-    @media(max-width:760px){#gamesList{grid-template-columns:repeat(2,minmax(0,1fr))}.calm-gif img{height:120px}}
-    @media(max-width:460px){.page{padding-top:30px}h1{letter-spacing:3px}#gamesList{grid-template-columns:1fr}#calmGifs{gap:7px}.calm-gif img{height:86px}.calm-gif span{padding:7px 5px;font-size:10px}.player{width:100%;max-width:100%}}
+    @media(max-width:760px){#gamesList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:460px){.page{padding-top:30px}h1{letter-spacing:3px}#gamesList{grid-template-columns:1fr}.player{width:100%;max-width:100%}}
   </style>
 </head>
 <body>
   <main class="page">
     <h1>Games</h1>
     <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
-    <section id="calmGifs" aria-label="Calming scenes">
-      <a class="calm-gif" href="https://giphy.com/gifs/space-after-effects-galaxy-3oEhn2LiBCmcAU5yvu" target="_blank" rel="noopener noreferrer"><img src="https://media.giphy.com/media/3oEhn2LiBCmcAU5yvu/giphy.gif" alt="Slow-moving space and galaxy animation" loading="lazy"><span>Space</span></a>
-      <a class="calm-gif" href="https://giphy.com/gifs/jerology-forest-creek-purity-5xtDarEyv2OP6J6rkZ2" target="_blank" rel="noopener noreferrer"><img src="https://media.giphy.com/media/5xtDarEyv2OP6J6rkZ2/giphy.gif" alt="Calm forest stream animation" loading="lazy"><span>Nature</span></a>
-      <a class="calm-gif" href="https://giphy.com/gifs/glas-2017-26gswvT0Ocx01b6AU" target="_blank" rel="noopener noreferrer"><img src="https://media.giphy.com/media/26gswvT0Ocx01b6AU/giphy.gif" alt="Gentle rain animation" loading="lazy"><span>Rain</span></a>
-    </section>
     <div id="gamesList"></div>
     <p id="message" role="status">Loading games...</p>
   </main>
@@ -60,10 +51,8 @@
     const list=document.getElementById('gamesList');
     const search=document.getElementById('gameSearch');
     const message=document.getElementById('message');
-    const calmGifs=document.getElementById('calmGifs');
     function filterGames(){
       const q=search.value.trim().toLowerCase();
-      calmGifs.hidden=!!q;
       let visible=0;
       for(const card of list.children){
         const show=!q||card.dataset.search.includes(q);
