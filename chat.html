@@ -497,7 +497,6 @@
       }
     }
 
-    let chatAuthMode = 'create';
     let chatPollTimer = null;
     let chatIsLoggedIn = false;
     let activeConversationId = '';
@@ -511,18 +510,6 @@
     }
     function chatPost(url, payload) {
       return chatRequest(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-    }
-    function setChatAuthMode(mode) {
-      chatAuthMode = mode;
-      const login = mode === 'login';
-      document.getElementById('chatAuthTitle').textContent = login ? 'Log in' : 'Create account';
-      document.getElementById('chatAuthDescription').textContent = login
-        ? 'Log in with an account you already created.'
-        : 'Choose any username that is not taken (3–18 characters; symbols are allowed) and create a password. Your account will be saved for next time.';
-      document.getElementById('chatAuthSubmit').textContent = login ? 'Log in' : 'Create account';
-      document.getElementById('chatPassword').setAttribute('autocomplete', login ? 'current-password' : 'new-password');
-      document.querySelectorAll('[data-chat-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chatMode === mode)));
-      document.getElementById('chatStatus').textContent = '';
     }
     function addChatText(parent, tag, value, className) {
       const node = document.createElement(tag);
