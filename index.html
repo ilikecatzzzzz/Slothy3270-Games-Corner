@@ -223,6 +223,57 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     html[data-theme="light"] .account-settings label{color:#333}
     html[data-theme="light"] .settings-actions button{color:#111;border-color:#777}
     html[data-theme="light"] .settings-actions button.primary{background:#111;color:#fff;border-color:#111}
+  
+    /* Global rounded UI and smooth motion polish. */
+    :where(button, input, select, textarea, dialog, iframe, .game-card,
+      .chat-shell, .chat-message, .chat-sidebar, .chat-side-button,
+      .chat-list-button, .chat-inbox-request, .account-gate-card,
+      .admin-game-row, .outline-button, .customize-button,
+      .settings-actions button, .chat-auth button, .chat-compose button,
+      .chat-side-form button, .chat-new-form button, .chat-inbox-request button,
+      .player-actions .icon-button, .about-panel, #homeGifPreview) {
+      border-radius: 12px !important;
+    }
+    .settings-button { border-radius: 50% !important; }
+    .customize-button { border-radius: 999px !important; }
+    .logout-confirm-actions button { border-radius: 10px !important; }
+    button, a, input, select, textarea, summary, .game-card, .chat-message,
+    .chat-side-button, .chat-list-button, .outline-button, .settings-button,
+    .customize-button, .account-gate-card, dialog, iframe {
+      transition: background-color .24s ease, color .24s ease,
+        border-color .24s ease, box-shadow .24s ease, transform .24s ease,
+        opacity .24s ease;
+    }
+    button:hover:not(:disabled), .outline-button:hover, .chat-side-button:hover,
+    .chat-list-button:hover, .game-card:hover, .chat-message:hover {
+      transform: translateY(-2px);
+    }
+    button:active:not(:disabled), .outline-button:active {
+      transform: translateY(0) scale(.98);
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+    .panel.active { animation: panel-arrive .32s ease both; }
+    dialog[open], .account-gate-card { animation: soft-pop .24s ease both; }
+    @keyframes panel-arrive {
+      from { opacity: .72; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes soft-pop {
+      from { opacity: 0; transform: translateY(8px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -312,7 +363,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.18</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.19</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
