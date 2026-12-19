@@ -30,6 +30,8 @@
     .player-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
     iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:0;border:1px solid #333;background:#000}
     .player.expanded{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
+    .player:fullscreen,.player.expanded{position:fixed!important;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:none}
+    .player:fullscreen iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100vw,177.78dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
     .player.expanded iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100vw,177.78dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
@@ -85,15 +87,39 @@
     window.addEventListener('keydown',event=>{
       if(document.documentElement.classList.contains('game-fullscreen')&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))event.preventDefault();
     },{capture:true});
-    function setPlayerExpanded(player,expanded){
+    async function setPlayerExpanded(player,expanded){
       if(expanded){
+        window.scrollTo({top:0,behavior:'instant'});
         lockPageScroll();
         player.classList.add('expanded');
+        try{
+          if(player.requestFullscreen) await player.requestFullscreen();
+          else if(player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+        }catch(error){
+          player.classList.remove('expanded');
+          unlockPageScroll();
+          console.error('Fullscreen request was blocked by the embedding page or browser.',error);
+        }
       }else{
         player.classList.remove('expanded');
+        if(document.fullscreenElement===player&&document.exitFullscreen){
+          try{await document.exitFullscreen();}catch(error){console.error(error);}
+        }else if(document.webkitFullscreenElement===player&&document.webkitExitFullscreen){
+          document.webkitExitFullscreen();
+        }
         unlockPageScroll();
       }
     }
+    document.addEventListener('fullscreenchange',()=>{
+      const active=document.fullscreenElement;
+      if(active&&active.classList&&active.classList.contains('player')){
+        active.classList.add('expanded');
+        lockPageScroll();
+      }else{
+        document.querySelectorAll('.player.expanded').forEach(player=>player.classList.remove('expanded'));
+        unlockPageScroll();
+      }
+    });
     function closePlayer(player){
       const frame=player.querySelector('iframe');
       const wasExpanded=player.classList.contains('expanded');
@@ -150,7 +176,7 @@
             if(!frame.dataset.started){frame.src=game.url;frame.dataset.started='1';}
             player.scrollIntoView({behavior:'smooth',block:'start'});
           });
-          expand.addEventListener('click',()=>setPlayerExpanded(player,!player.classList.contains('expanded')));
+          expand.addEventListener('click',()=>{setPlayerExpanded(player,!player.classList.contains('expanded'));});
           close.addEventListener('click',()=>closePlayer(player));
           actions.append(expand,close);
           player.append(actions,frame);
