@@ -62,15 +62,18 @@ export async function onRequest({request,env}) {
   if(!db)return json({error:"Games storage is not connected."},503);
   const url=new URL(request.url);
   if(request.method==="GET") {
-    const [games,keybind]=await Promise.all([
+    const [games,keybind,thumbRaw]=await Promise.all([
       db.prepare("SELECT id,title,url,created_at FROM site_games ORDER BY sort_order,created_at,id").all(),
-      getSetting(db,"admin_keybind","CTRL+F")
+      getSetting(db,"admin_keybind","CTRL+F"),
+      getSetting(db,"game_thumbnails","{}")
     ]);
+    let thumbs={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}
+    const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:thumbs[g.id]||""}));
     if(url.searchParams.get("mode")==="admin") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
     }
-    return json({games:games.results||[],keybind});
+    return json({games:gameRows,keybind});
   }
   if(request.method!=="POST")return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
   let body; try{body=await request.json();}catch{return json({error:"Invalid request."},400);}
@@ -107,16 +110,39 @@ export async function onRequest({request,env}) {
   }
   if(action==="save_games") {
     if(!Array.isArray(body.games)||body.games.length<1||body.games.length>50)return json({error:"Add between 1 and 50 games before saving."},400);
-    const now=Math.floor(Date.now()/1000);
+    const now=Math.floor(Date.now()/1000), addedIds=[];
     for(let i=0;i<body.games.length;i++) {
       const item=body.games[i]||{},href=normalizeGameUrl(item.url);
       if(!href)return json({error:"One of the game links is not a valid website address."},400);
       let title=typeof item.title==="string"?item.title.trim().slice(0,60):"";
       if(!title){try{title=new URL(href).hostname.replace(/^www\./,"");}catch{title="New Game";}}
+      const id=crypto.randomUUID();addedIds.push(id);
       await db.prepare("INSERT INTO site_games (id,title,url,created_at,sort_order) VALUES (?,?,?,?,?)")
-        .bind(crypto.randomUUID(),title||"New Game",href,now,i).run();
+        .bind(id,title||"New Game",href,now,i).run();
     }
+    let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
+    for(let i=0;i<addedIds.length;i++){const thumb=normalizeGameUrl(body.games[i]?.thumbnailUrl);if(thumb)thumbs[addedIds[i]]=thumb;}
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
     return json({ok:true,added:body.games.length});
+  }
+  if(action==="update_game") {
+    const id=typeof body.id==="string"?body.id:"", href=normalizeGameUrl(body.url), title=typeof body.title==="string"?body.title.trim().slice(0,60):"";
+    if(!id||!href||!title)return json({error:"Enter a valid game name and URL."},400);
+    const exists=await db.prepare("SELECT id FROM site_games WHERE id=?").bind(id).first();
+    if(!exists)return json({error:"Game not found."},404);
+    await db.prepare("UPDATE site_games SET title=?,url=? WHERE id=?").bind(title,href,id).run();
+    let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
+    const thumb=normalizeGameUrl(body.thumbnailUrl);if(thumb)thumbs[id]=thumb;else delete thumbs[id];
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
+    return json({ok:true});
+  }
+  if(action==="delete_game") {
+    const id=typeof body.id==="string"?body.id:"";if(!id)return json({error:"Game ID is required."},400);
+    await db.prepare("DELETE FROM site_games WHERE id=?").bind(id).run();
+    let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
+    delete thumbs[id];
+    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
+    return json({ok:true});
   }
   if(action==="save_keybind") {
     const current=body.currentPassword;
