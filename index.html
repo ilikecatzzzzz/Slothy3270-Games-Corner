@@ -16,9 +16,7 @@
     .outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 42px; border: 2px solid #f2f2f2; border-radius: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background .18s ease, color .18s ease; }
     .outline-button:hover { background: #fff; color: #050505; }
     .site-nav { display: none; }
-    .utility-row { position: fixed; z-index: 900; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(0,0,0,.94); border: 1px solid #333; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
-    .utility-row .search-wrap { flex: 0 1 220px; }
-    .utility-row #gameSearch { width: 100%; height: 34px; }
+    .utility-row { position: fixed; z-index: 900; left: 16px; bottom: 16px; display: flex; align-items: center; padding: 8px; background: rgba(0,0,0,.94); border: 1px solid #333; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
     .brand { color: #f3f3f3; font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
     .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links button { padding: 5px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
@@ -140,9 +138,7 @@
     iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #333; background: #000; }
     footer { padding: 28px 18px; border-top: 1px solid #292929; color: #777; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
     @media (max-width: 760px) {
-      .utility-row { left: 10px; bottom: 10px; max-width: calc(100vw - 20px); padding: 6px 8px; }
-      .utility-row .search-wrap { flex: 1 1 auto; min-width: 0; }
-      #gameSearch { width: min(58vw, 260px); height: 34px; }
+      .utility-row { left: 10px; bottom: 10px; padding: 6px; }
       .hero { min-height: 520px; padding: 70px 18px; }
       .hero h1 { letter-spacing: 3px; }
       .hero .outline-button { min-height: 54px; padding: 0 30px; }
@@ -158,7 +154,6 @@
 <body>
   <div class="utility-row" aria-label="Site tools">
     <button class="settings-button" type="button" data-action="open-settings" onclick="openSettings()" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"></path><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.55 2.55l-.1-.1a1.8 1.8 0 0 0-3.07 1.27v.18a1.8 1.8 0 0 1-3.6 0v-.15a1.8 1.8 0 0 0-3.07-1.27l-.1.1a1.8 1.8 0 1 1-2.55-2.55l.1-.1a1.8 1.8 0 0 0-1.27-3.07h-.18a1.8 1.8 0 0 1 0-3.6h.15a1.8 1.8 0 0 0 1.27-3.07l-.1-.1a1.8 1.8 0 1 1 2.55-2.55l.1.1a1.8 1.8 0 0 0 3.07-1.27v-.18a1.8 1.8 0 0 1 3.6 0v.15a1.8 1.8 0 0 0 3.07 1.27l.1-.1a1.8 1.8 0 1 1 2.55 2.55l-.1.1a1.8 1.8 0 0 0 1.27 3.07h.18a1.8 1.8 0 0 1 0 3.6h-.15A1.8 1.8 0 0 0 19.4 15Z"></path></svg></button>
-    <div class="search-wrap"><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></div>
   </div>
   <main>
     <section id="home" class="panel active">
@@ -696,10 +691,9 @@
         const frame=document.createElement('iframe');frame.title=game.title;frame.src='about:blank';frame.dataset.gameSrc=game.url;frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.append(actions,frame);card.append(heading,play,player);list.append(card);
       }applyGameSearch();}catch(error){console.warn('Could not load shared games.',error);}
     }
-    function applyGameSearch(){const query=document.getElementById('gameSearch').value.trim().toLowerCase();const cards=[...document.querySelectorAll('#games .game-card')];let count=0;for(const card of cards){const matches=!query||((card.dataset.search||card.innerText+'').toLowerCase().includes(query));card.hidden=!matches;if(matches)count++;}document.getElementById('noResults').hidden=count>0;}
+    function applyGameSearch(){const cards=[...document.querySelectorAll('#games .game-card')];for(const card of cards)card.hidden=false;const noResults=document.getElementById('noResults');if(noResults)noResults.hidden=true;}
     if (gamesAdminDialog) document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
 
-    document.getElementById('gameSearch').addEventListener('input', event => { if(event.target.value.trim())showTab('games');applyGameSearch(); });
     loadCustomGames();
   </script>
 </body>
