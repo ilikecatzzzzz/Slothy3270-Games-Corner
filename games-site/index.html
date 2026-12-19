@@ -7,7 +7,9 @@
   <title>Games</title>
   <style>
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#050505;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+    html{min-height:100%;background:#050505;overscroll-behavior:none}
+    body{margin:0;min-height:100vh;background:#050505;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif;overscroll-behavior:none}
+    body.game-fullscreen{position:fixed;inset:0;width:100%;overflow:hidden;touch-action:none}
     .page{width:min(1050px,92%);margin:0 auto;padding:42px 0 80px}
     h1{margin:0 0 24px;text-align:center;font-size:clamp(34px,6vw,58px);letter-spacing:5px;text-transform:uppercase}
     .search-wrap{display:flex;justify-content:center;margin:0 auto 34px}
@@ -26,8 +28,8 @@
     .player-actions button:hover{background:#fff;color:#050505}
     .player-actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
     iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:0;border:1px solid #333;background:#000}
-    .player.expanded{position:fixed;z-index:1000;inset:0;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center}
-    .player.expanded iframe{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(100vh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
+    .player.expanded{position:fixed;z-index:2147483000;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
+    .player.expanded iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100vw,177.78dvh);height:min(100vh,56.25vw);height:min(100dvh,56.25vw);aspect-ratio:16/9;min-height:0;border:0;background:#000}
     .player.expanded .player-actions{position:absolute;z-index:2;top:10px;right:10px}
     #message{margin:24px 0;text-align:center;color:#aaa;line-height:1.5}
     [hidden]{display:none!important}
@@ -57,9 +59,33 @@
       message.hidden=list.children.length===0||visible>0;
       if(list.children.length&&visible===0)message.textContent='No games match that search.';
     }
+    let savedScrollY=0;
+    function lockPageScroll(){
+      if(document.body.classList.contains('game-fullscreen'))return;
+      savedScrollY=window.scrollY;
+      document.body.classList.add('game-fullscreen');
+      document.body.style.top=`-${savedScrollY}px`;
+    }
+    function unlockPageScroll(){
+      if(!document.body.classList.contains('game-fullscreen'))return;
+      document.body.classList.remove('game-fullscreen');
+      document.body.style.top='';
+      window.scrollTo(0,savedScrollY);
+    }
+    function setPlayerExpanded(player,expanded){
+      if(expanded){
+        lockPageScroll();
+        player.classList.add('expanded');
+      }else{
+        player.classList.remove('expanded');
+        unlockPageScroll();
+      }
+    }
     function closePlayer(player){
       const frame=player.querySelector('iframe');
+      const wasExpanded=player.classList.contains('expanded');
       player.classList.remove('open','expanded');
+      if(wasExpanded)unlockPageScroll();
       frame.src='about:blank';
       frame.dataset.started='';
     }
@@ -111,7 +137,7 @@
             if(!frame.dataset.started){frame.src=game.url;frame.dataset.started='1';}
             player.scrollIntoView({behavior:'smooth',block:'start'});
           });
-          expand.addEventListener('click',()=>player.classList.toggle('expanded'));
+          expand.addEventListener('click',()=>setPlayerExpanded(player,!player.classList.contains('expanded')));
           close.addEventListener('click',()=>closePlayer(player));
           actions.append(expand,close);
           player.append(actions,frame);
