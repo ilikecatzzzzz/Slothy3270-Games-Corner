@@ -56,7 +56,7 @@ async function createSession(db, userId) {
   return token;
 }
 function validUsername(value) {
-  return typeof value === "string" && /^[A-Za-z0-9_]{3,18}$/.test(value);
+  return typeof value === "string" && Array.from(value.trim()).length >= 3 && Array.from(value.trim()).length <= 18;
 }
 function validPassword(value) {
   return typeof value === "string" && value.length >= 1 && value.length <= 128;
@@ -95,7 +95,7 @@ async function handleRequest({ request, env }) {
   const action = body.action;
 
   if (action === "create") {
-    if (!validUsername(body.username)) return error("Use 3–18 letters, numbers, or underscores for your username.");
+    if (!validUsername(body.username)) return error("Use 3–18 characters for your username. Symbols are allowed.");
     if (!validPassword(body.password)) return error("Your password must be 1–128 characters.");
     const username = body.username.trim();
     const salt = crypto.getRandomValues(new Uint8Array(16));
