@@ -96,9 +96,11 @@
           if(player.requestFullscreen) await player.requestFullscreen();
           else if(player.webkitRequestFullscreen) player.webkitRequestFullscreen();
         }catch(error){
-          player.classList.remove('expanded');
-          unlockPageScroll();
-          console.error('Fullscreen request was blocked by the embedding page or browser.',error);
+          // Keep the CSS fullscreen overlay active when the browser or embedding page
+          // blocks the Fullscreen API. This still fills the Games page viewport.
+          player.classList.add('expanded');
+          lockPageScroll();
+          console.warn('Using CSS fullscreen fallback because native fullscreen was blocked.',error);
         }
       }else{
         player.classList.remove('expanded');
