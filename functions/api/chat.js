@@ -83,7 +83,7 @@ async function handleRequest({ request, env }) {
     const user = await currentUser(request, db);
     if (!user) return error("Log in to view chat.", 401);
     const result = await db.prepare(
-      "SELECT id, username, body, created_at FROM chat_messages ORDER BY id DESC LIMIT 60"
+      "SELECT id, username, body, created_at,CASE WHEN user_id=(SELECT value FROM games_site_settings WHERE key='owner_user_id') AND (SELECT value FROM games_site_settings WHERE key='owner_enabled')='1' THEN 1 ELSE 0 END AS owner_enabled FROM chat_messages ORDER BY id DESC LIMIT 60"
     ).all();
     return json({ messages: (result.results || []).reverse() });
   }
