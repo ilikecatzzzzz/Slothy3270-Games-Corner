@@ -64,8 +64,9 @@
     function lockPageScroll(){
       if(document.documentElement.classList.contains('game-fullscreen'))return;
       savedScrollY=window.scrollY||window.pageYOffset||0;
+      window.scrollTo(0,0);
       document.documentElement.classList.add('game-fullscreen');
-      document.documentElement.style.setProperty('--locked-scroll-top',`-${savedScrollY}px`);
+      document.documentElement.style.setProperty('--locked-scroll-top','0px');
       document.body.classList.add('game-fullscreen');
     }
     function unlockPageScroll(){
