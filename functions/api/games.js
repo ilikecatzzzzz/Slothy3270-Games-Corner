@@ -13,7 +13,7 @@ async function hashPassword(password, salt) {
   return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:PBKDF2_ITERATIONS},key,256));
 }
 function tokenFrom(request) {
-  const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)slothy_games_admin=([A-Za-z0-9_-]{30,80})(?:;|$)/);
+  const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)slothy_games_admin=([A-Za-z0-9_-]{30,80})(?:;|$)/);
   return m ? m[1] : "";
 }
 function cookie(token,maxAge=SESSION_SECONDS) {
@@ -81,7 +81,7 @@ export async function onRequest({request,env}) {
     if(!validPassword(password))return json({error:"Enter your admin password."},400);
     if(!await verifyPassword(db,password,env))return json({error:"That password is incorrect. If this is the first setup, the site owner must configure the admin password secret in Cloudflare."},401);
     const bytes=crypto.getRandomValues(new Uint8Array(32));
-    const token=b64(bytes).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+    const token=b64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
     const expires=Math.floor(Date.now()/1000)+SESSION_SECONDS;
     await db.prepare("INSERT INTO games_admin_sessions (token_hash,expires_at) VALUES (?,?)").bind(await digest(token),expires).run();
     return json({ok:true},200,{"Set-Cookie":cookie(token)});
@@ -112,7 +112,7 @@ export async function onRequest({request,env}) {
       const item=body.games[i]||{},href=normalizeGameUrl(item.url);
       if(!href)return json({error:"One of the game links is not a valid website address."},400);
       let title=typeof item.title==="string"?item.title.trim().slice(0,60):"";
-      if(!title){try{title=new URL(href).hostname.replace(/^www\\./,"");}catch{title="New Game";}}
+      if(!title){try{title=new URL(href).hostname.replace(/^www\./,"");}catch{title="New Game";}}
       await db.prepare("INSERT INTO site_games (id,title,url,created_at,sort_order) VALUES (?,?,?,?,?)")
         .bind(crypto.randomUUID(),title||"New Game",href,now,i).run();
     }
@@ -122,7 +122,7 @@ export async function onRequest({request,env}) {
     const current=body.currentPassword;
     if(!await verifyPassword(db,current,env))return json({error:"Current password is incorrect."},401);
     const keybind=typeof body.keybind==="string"?body.keybind.trim().toUpperCase():"";
-    if(!/^(CTRL|ALT|SHIFT)(\\+(CTRL|ALT|SHIFT))*\\+[A-Z0-9]$/.test(keybind))return json({error:"Choose a shortcut such as CTRL+F or ALT+G."},400);
+    if(!/^(CTRL|ALT|SHIFT)(\+(CTRL|ALT|SHIFT))*\+[A-Z0-9]$/.test(keybind))return json({error:"Choose a shortcut such as CTRL+F or ALT+G."},400);
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('admin_keybind',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(keybind).run();
     return json({ok:true,keybind});
   }
