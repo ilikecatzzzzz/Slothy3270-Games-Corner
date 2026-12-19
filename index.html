@@ -40,7 +40,9 @@
     .giphy-result:hover,.giphy-result:focus-visible,.giphy-result.selected { border-color:#fff; }
     .giphy-result img { display:block; width:100%; height:104px; object-fit:cover; border-radius:6px; }
     #homeGifPreview[hidden] { display:none; }
-    #homeGifPreview { display:block; width:100%; max-height:180px; object-fit:cover; margin-top:10px; background:#080808; border-radius:10px; }
+    #homeGifPreview { display:block; width:100%; height:220px; aspect-ratio:16/9; object-fit:cover; object-position:50% 50%; margin-top:10px; background:#080808; border-radius:10px; cursor:grab; touch-action:none; user-select:none; -webkit-user-drag:none; }
+    #homeGifPreview:active { cursor:grabbing; }
+    .gif-crop-hint { margin:7px 0 0; color:#aaa; font-size:12px; }
     .customize-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; }
     .customize-actions button { min-height:40px; padding:8px 12px; border:1px solid #555; border-radius:10px; background:#171717; color:#eee; cursor:pointer; }
     .customize-actions .apply-gif { background:#eee; color:#111; border-color:#eee; }
@@ -455,7 +457,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutSitePanel" class="about-panel" role="tabpanel" aria-labelledby="aboutSiteTab">
           <article class="game-card">
             <h2>About Site</h2>
-            <p class="muted">Site version: <strong id="siteVersion">1.0.29</strong></p>
+            <p class="muted">Site version: <strong id="siteVersion">1.0.30</strong></p>
             <p class="muted">Development started: <strong>December 10, 2026 at 4:47:13 PM EST</strong></p>
             <h3 class="about-counter-title">Been in development for</h3>
             <p id="developmentCounter" class="development-counter" aria-live="off">Calculating...</p>
@@ -522,7 +524,8 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <button id="giphySearchButton" type="submit">Search</button>
     </form>
     <div id="giphyResults" aria-label="GIF search results"></div>
-    <img id="homeGifPreview" alt="Selected Home background preview" hidden>
+    <img id="homeGifPreview" alt="Selected Home background preview. Drag to reposition the visible area." hidden draggable="false">
+    <p class="gif-crop-hint" id="gifCropHint" hidden>Drag the GIF left, right, up, or down to choose which part appears on Home.</p>
     <p id="homeGifStatus" role="status" aria-live="polite">Loading popular GIFs…</p>
     <p class="giphy-attribution">Powered by GIPHY</p>
     <div class="customize-actions">
@@ -620,17 +623,48 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     let giphyApiKey = '';
     let selectedHomeGif = null;
     let giphyRequestNumber = 0;
-    function applyHomeGif(url) {
+    let homeGifPosition = { x:50, y:50 };
+    let gifDragPoint = null;
+    function clampGifPosition(value) { return Math.max(0, Math.min(100, value)); }
+    function updateGifPreviewPosition() {
+      homeGifPreview.style.objectPosition = homeGifPosition.x + '% ' + homeGifPosition.y + '%';
+    }
+    function applyHomeGif(url, position = homeGifPosition) {
       const hero = document.querySelector('#home .hero');
       if (!hero) return;
+      homeGifPosition = {
+        x: clampGifPosition(Number(position?.x ?? 50)),
+        y: clampGifPosition(Number(position?.y ?? 50))
+      };
       // Put the GIF on the hero itself so its own background doesn't cover it.
       hero.style.backgroundImage = url
         ? 'linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)), url(' + JSON.stringify(url) + ')'
         : '';
       hero.style.backgroundSize = url ? 'cover' : '';
-      hero.style.backgroundPosition = url ? 'center' : '';
+      hero.style.backgroundPosition = url ? homeGifPosition.x + '% ' + homeGifPosition.y + '%' : '';
       hero.style.backgroundRepeat = url ? 'no-repeat' : '';
+      updateGifPreviewPosition();
     }
+    homeGifPreview.addEventListener('pointerdown', event => {
+      if (!selectedHomeGif) return;
+      gifDragPoint = { x:event.clientX, y:event.clientY };
+      homeGifPreview.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    homeGifPreview.addEventListener('pointermove', event => {
+      if (!gifDragPoint || !selectedHomeGif) return;
+      const rect = homeGifPreview.getBoundingClientRect();
+      const dx = event.clientX - gifDragPoint.x;
+      const dy = event.clientY - gifDragPoint.y;
+      gifDragPoint = { x:event.clientX, y:event.clientY };
+      homeGifPosition.x = clampGifPosition(homeGifPosition.x - dx / Math.max(1, rect.width) * 100);
+      homeGifPosition.y = clampGifPosition(homeGifPosition.y - dy / Math.max(1, rect.height) * 100);
+      updateGifPreviewPosition();
+    });
+    function stopGifDrag() { gifDragPoint = null; }
+    homeGifPreview.addEventListener('pointerup', stopGifDrag);
+    homeGifPreview.addEventListener('pointercancel', stopGifDrag);
+    homeGifPreview.addEventListener('lostpointercapture', stopGifDrag);
     async function loadGiphyConfig() {
       if (giphyApiKey) return giphyApiKey;
       const response = await fetch('/api/giphy-config', { cache:'no-store' });
@@ -676,11 +710,14 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
           button.append(image);
           button.addEventListener('click', () => {
             selectedHomeGif = { url:fullUrl, preview:previewUrl, id:gif.id };
+            homeGifPosition = { x:50, y:50 };
             for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
             button.classList.add('selected');
             homeGifPreview.src = previewUrl;
             homeGifPreview.hidden = false;
-            homeGifStatus.textContent = 'GIF selected. Tap Apply GIF to use it on Home.';
+            document.getElementById('gifCropHint').hidden = false;
+            updateGifPreviewPosition();
+            homeGifStatus.textContent = 'GIF selected. Drag the preview to frame it, then tap Apply GIF.';
           });
           giphyResults.append(button);
         }
@@ -699,16 +736,19 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       if (!selectedHomeGif?.url) { homeGifStatus.textContent = 'Choose a GIF first.'; return; }
       try {
         localStorage.setItem('slothy_home_background_gif', selectedHomeGif.url);
-        applyHomeGif(selectedHomeGif.url);
-        homeGifStatus.textContent = 'Home background saved on this device.';
+        localStorage.setItem('slothy_home_background_gif_position', JSON.stringify(homeGifPosition));
+        applyHomeGif(selectedHomeGif.url, homeGifPosition);
+        homeGifStatus.textContent = 'Home background and framing saved on this device.';
         document.getElementById('customizeDialog').close();
       } catch { homeGifStatus.textContent = 'Could not save this background in this browser.'; }
     }
     function clearHomeGif() {
-      try { localStorage.removeItem('slothy_home_background_gif'); } catch {}
+      try { localStorage.removeItem('slothy_home_background_gif'); localStorage.removeItem('slothy_home_background_gif_position'); } catch {}
       selectedHomeGif = null;
       homeGifPreview.hidden = true;
+      document.getElementById('gifCropHint').hidden = true;
       homeGifPreview.removeAttribute('src');
+      homeGifPosition = { x:50, y:50 };
       applyHomeGif('');
       homeGifStatus.textContent = 'Home background removed.';
       for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
@@ -722,12 +762,14 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     document.querySelector('[data-action="open-customize"]').addEventListener('click', () => {
       selectedHomeGif = null;
       homeGifPreview.hidden = true;
+      document.getElementById('gifCropHint').hidden = true;
       homeGifPreview.removeAttribute('src');
       searchGiphy('');
     });
     try {
       const saved = localStorage.getItem('slothy_home_background_gif');
-      if (saved) applyHomeGif(saved);
+      const savedPosition = JSON.parse(localStorage.getItem('slothy_home_background_gif_position') || '{"x":50,"y":50}');
+      if (saved) applyHomeGif(saved, savedPosition);
     } catch {}
     function addCalendarMonths(date, count) {
       const next = new Date(date);
