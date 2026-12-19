@@ -109,6 +109,7 @@
     .chat-sidebar{display:flex;flex-direction:column;gap:10px;padding:12px;background:#050505}
     .chat-conversations{flex:1;min-height:140px;overflow-y:auto}
     .chat-create-sidebar{display:grid;grid-template-columns:1fr;gap:7px;padding:8px 0;border:0}
+    .chat-new-form[hidden],.chat-create-sidebar[hidden]{display:none!important}
     .chat-create-sidebar input{width:100%;min-width:0}
     .chat-friends-toggle{width:100%;min-height:40px;padding:8px 10px;border:1px solid #333;background:#111;color:#eee;text-align:left;cursor:pointer}
     .chat-friends-toggle span{display:inline-block;width:22px;color:#aaa}
@@ -679,6 +680,7 @@
         const result=await chatPost('/api/social',{action:'create_chat',name:document.getElementById('newChatName').value,usernames:names});
         document.getElementById('newChatName').value='';document.getElementById('newChatMembers').value='';
         document.getElementById('newChatForm').hidden=true;
+        document.getElementById('newChatToggle').textContent='+ Create chat';
         await refreshChatDashboard();await openConversation(result.id);
       }catch(error){document.getElementById('chatSidebarStatus').textContent=error.message;}
     });
