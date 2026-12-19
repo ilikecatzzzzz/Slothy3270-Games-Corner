@@ -3,7 +3,7 @@ function json(data,status=200){return new Response(JSON.stringify(data),{status,
 function b64(bytes){let s="";for(const x of new Uint8Array(bytes))s+=String.fromCharCode(x);return btoa(s);}
 async function sha(value){return b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));}
 function tokenFrom(request){const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)slothy_chat_session=([A-Za-z0-9_-]{30,80})(?:;|$)/);return m?m[1]:"";}
-async function auth(request,db){const token=tokenFrom(request);if(!token)return null;return await db.prepare("SELECT u.id,u.username FROM chat_sessions s JOIN chat_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(token),Math.floor(Date.now()/1000)).first();}
+async function auth(request,db){const token=tokenFrom(request);if(!token)return null;return await db.prepare("SELECT u.id,u.username,u.created_at FROM chat_sessions s JOIN chat_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(token),Math.floor(Date.now()/1000)).first();}
 function fail(message,status=400){return json({error:message},status);}
 function safeMessage(value){return typeof value==="string"&&value.trim().length>0&&value.trim().length<=500&&!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(value)&&!/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/.test(value);}
 async function areFriends(db,a,b){const row=await db.prepare("SELECT id FROM chat_friend_requests WHERE status='accepted' AND ((from_user_id=? AND to_user_id=?) OR (from_user_id=? AND to_user_id=?))").bind(a,b,b,a).first();return !!row;}
@@ -28,7 +28,7 @@ export async function onRequest({request,env}){
   const [conversation,members,messages]=await Promise.all([
    db.prepare("SELECT id,name,created_by,created_at FROM chat_conversations WHERE id=?").bind(id).first(),
    db.prepare("SELECT u.id,u.username FROM chat_conversation_members m JOIN chat_users u ON u.id=m.user_id WHERE m.conversation_id=? ORDER BY u.username").bind(id).all(),
-   db.prepare("SELECT id,sender_id,username,body,created_at FROM chat_conversation_messages WHERE conversation_id=? ORDER BY id DESC LIMIT 100").bind(id).all()
+   db.prepare("SELECT m.id,m.sender_id,m.username,m.body,m.created_at,u.created_at AS sender_created_at FROM chat_conversation_messages m JOIN chat_users u ON u.id=m.sender_id WHERE m.conversation_id=? ORDER BY m.id DESC LIMIT 100").bind(id).all()
   ]);
   return json({conversation,members:members.results||[],messages:(messages.results||[]).reverse()});
  }
