@@ -142,8 +142,10 @@
           if(game.thumbnailUrl){
             const img=document.createElement('img');
             img.src=game.thumbnailUrl;
-            img.alt=game.title+' thumbnail';
+            img.alt='';
             img.loading='lazy';
+            img.style.objectPosition=Number(game.thumbnailView?.x??50)+'% '+Number(game.thumbnailView?.y??50)+'%';
+            img.style.transform='scale('+Number(game.thumbnailView?.scale??1)+')';
             card.append(img);
           }
           const title=document.createElement('h2');
