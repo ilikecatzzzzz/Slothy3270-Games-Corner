@@ -129,7 +129,27 @@
     .account-gate-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
     .account-gate-actions .secondary{background:transparent;color:#fff}
     #accountGateStatus{min-height:22px;margin:14px 0 0;color:#ddd;font-size:13px}
-    .panel { display: none; }
+html[data-device-layout="pc"] body{min-width:900px}
+html[data-device-layout="mobile"] body{width:100%;max-width:600px;min-width:0;margin-left:auto;margin-right:auto}
+html[data-device-layout="mobile"] .chat-workspace{grid-template-columns:1fr}
+html[data-device-layout="mobile"] .chat-sidebar{display:block;padding:12px 16px;border-right:0;border-bottom:1px solid #292929}
+html[data-device-layout="mobile"] .chat-main{min-height:440px}
+html[data-device-layout="mobile"] .chat-heading{align-items:flex-start;flex-direction:column}
+html[data-device-layout="mobile"] .chat-compose{padding:10px}
+html[data-device-layout="mobile"] .chat-messages{padding:10px}
+html[data-device-layout="mobile"] .hero{min-height:520px;padding:70px 18px}
+html[data-device-layout="mobile"] .hero h1{font-size:36px;letter-spacing:3px}
+html[data-device-layout="mobile"] iframe{min-height:350px}
+.device-layout-setting{display:block;margin:16px 0;padding:14px 0;border-top:1px solid #333}
+.device-layout-setting label{display:block;margin-bottom:8px;color:#ddd;font-size:13px}
+.device-layout-setting select{width:100%;min-height:42px;padding:8px;border:1px solid #555;background:#050505;color:#fff}
+#logoutConfirmDialog{width:min(380px,calc(100% - 32px));padding:26px;border:1px solid #555;background:#101010;color:#fff;text-align:center}
+#logoutConfirmDialog::backdrop{background:rgba(0,0,0,.8)}
+#logoutConfirmDialog h2{margin:0 0 20px;font-size:19px;line-height:1.4}
+.logout-confirm-actions{display:flex;justify-content:center;gap:10px}
+.logout-confirm-actions button{flex:1;min-height:44px;border:0;color:#fff;font-weight:700;cursor:pointer}
+#confirmLogoutYes{background:#16833c}
+#confirmLogoutNo{background:#b52b2b}\n    .panel { display: none; }
     .panel.active { display: block; }
     .hero { min-height: 610px; padding: 90px 22px 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #151515 0%, #090909 42%, #030303 78%); }
     .hero h1 { max-width: 1000px; margin: 0 0 12px; color: #f7f7f7; font-size: clamp(38px, 6vw, 70px); line-height: 1.13; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 22px rgba(255,255,255,.12); }
@@ -305,10 +325,14 @@
       <p id="accountGateStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
+  <dialog id="logoutConfirmDialog" aria-labelledby="logoutConfirmTitle">
+    <h2 id="logoutConfirmTitle">Are you sure you'd like to log out?</h2>
+    <div class="logout-confirm-actions"><button id="confirmLogoutYes" type="button">YES</button><button id="confirmLogoutNo" type="button">NO</button></div>
+  </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <p>Manage your account and Panic Button options.</p>
-    <section class="account-settings">
+<section class="device-layout-setting"><label for="deviceLayoutSelect">Device layout</label><select id="deviceLayoutSelect"><option value="auto">Auto (recommended)</option><option value="pc">PC</option><option value="mobile">Mobile</option></select></section>\n    <section class="account-settings">
       <h3>Account</h3>
       <label for="accountNameInput">Username</label>
       <input id="accountNameInput" type="text" minlength="3" maxlength="18" autocomplete="username">
@@ -421,7 +445,10 @@
       if (frame) frame.setAttribute('src', 'about:blank');
       player.style.display = 'none';
     }
-    const settingsDialog = document.getElementById('settingsDialog');
+function loadDeviceLayout(){try{return localStorage.getItem('slothy-device-layout')||'auto'}catch{return 'auto'}}
+function applyDeviceLayout(mode){const chosen=['auto','pc','mobile'].includes(mode)?mode:'auto';if(chosen==='auto')document.documentElement.removeAttribute('data-device-layout');else document.documentElement.setAttribute('data-device-layout',chosen);try{localStorage.setItem('slothy-device-layout',chosen)}catch{}const el=document.getElementById('deviceLayoutSelect');if(el)el.value=chosen}
+applyDeviceLayout(loadDeviceLayout());
+document.getElementById('deviceLayoutSelect').addEventListener('change',e=>applyDeviceLayout(e.target.value));\n    const settingsDialog = document.getElementById('settingsDialog');
     const redirectUrlInput = document.getElementById('redirectUrlInput');
     const panicEnabledInput = document.getElementById('panicEnabledInput');
     const settingsStatus = document.getElementById('settingsStatus');
@@ -429,7 +456,7 @@
 
     async function openSettings() {
       settingsStatus.textContent = 'Loading saved link...';
-      settingsDialog.showModal();
+      settingsDialog.showModal();\n      const layoutSelect=document.getElementById('deviceLayoutSelect');if(layoutSelect)layoutSelect.value=loadDeviceLayout();
       try {
         const response = await fetch('/api/settings', { credentials: 'same-origin', cache: 'no-store' });
         const data = await response.json();
@@ -674,11 +701,15 @@
         status.textContent='Username updated.';
       }catch(error){status.textContent=error.message||'Could not change username.';}
     });
-    document.getElementById('accountLogoutButton').addEventListener('click',async()=>{
+    const logoutConfirmDialog=document.getElementById('logoutConfirmDialog');
+    document.getElementById('accountLogoutButton').addEventListener('click',()=>logoutConfirmDialog.showModal());
+    document.getElementById('confirmLogoutNo').addEventListener('click',()=>logoutConfirmDialog.close());
+    document.getElementById('confirmLogoutYes').addEventListener('click',async()=>{
       const status=document.getElementById('accountSettingsStatus');
       status.textContent='Logging out...';
       try{
         await chatPost('/api/chat',{action:'logout'});
+        logoutConfirmDialog.close();
         if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
         chatIsLoggedIn=false;activeConversationId='';
         settingsDialog.close();
@@ -688,7 +719,7 @@
         document.getElementById('accountGatePassword').value='';
         accountGateStatus.textContent='You are logged out. Create a new account or log back in.';
         document.getElementById('accountGateName').focus();
-      }catch(error){status.textContent=error.message||'Could not log out.';}
+      }catch(error){status.textContent=error.message||'Could not log out.';logoutConfirmDialog.close();}
     });
 
     document.getElementById('friendRequestForm').addEventListener('submit',async event=>{
