@@ -1,4 +1,4 @@
-const SITE_VERSION = "1.0.68";
+const SITE_VERSION = "1.0.69";
 const SESSION_COOKIE = "slothy_games_admin";
 const SESSION_SECONDS = 60 * 60 * 8;
 const PBKDF2_ITERATIONS = 100000;
@@ -112,20 +112,24 @@ export async function onRequest({request,env}) {
   }
   if(action==="save_games") {
     if(!Array.isArray(body.games)||body.games.length<1||body.games.length>50)return json({error:"Add between 1 and 50 games before saving."},400);
-    const now=Math.floor(Date.now()/1000), addedIds=[];
+    const now=Math.floor(Date.now()/1000), addedIds=[], statements=[];
+    let thumbs={};
+    try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));if(!thumbs||typeof thumbs!=="object"||Array.isArray(thumbs))thumbs={};}catch{thumbs={};}
     for(let i=0;i<body.games.length;i++) {
-      const item=body.games[i]||{},href=normalizeGameUrl(item.url);
+      const item=body.games[i]||{},href=normalizeGameUrl(item.url),thumb=normalizeGameUrl(item.thumbnailUrl);
       if(!href)return json({error:"One of the game links is not a valid website address."},400);
+      if(!thumb)return json({error:"Every new game needs a valid thumbnail before it can be saved."},400);
       let title=typeof item.title==="string"?item.title.trim().slice(0,60):"";
-      if(!title){try{title=new URL(href).hostname.replace(/^www\./,"");}catch{title="New Game";}}
-      const id=crypto.randomUUID();addedIds.push(id);
-      await db.prepare("INSERT INTO site_games (id,title,url,created_at,sort_order) VALUES (?,?,?,?,?)")
-        .bind(id,title||"New Game",href,now,i).run();
+      if(!title){try{title=new URL(href).hostname.replace(/^www\\./,"");}catch{title="New Game";}}
+      const id=crypto.randomUUID();addedIds.push(id);thumbs[id]=thumb;
+      statements.push(db.prepare("INSERT INTO site_games (id,title,url,created_at,sort_order) VALUES (?,?,?,?,?)").bind(id,title||"New Game",href,now,i));
     }
-    let thumbs={};try{thumbs=JSON.parse(await getSetting(db,"game_thumbnails","{}"));}catch{}
-    for(let i=0;i<addedIds.length;i++){const thumb=normalizeGameUrl(body.games[i]?.thumbnailUrl);if(thumb)thumbs[addedIds[i]]=thumb;}
-    await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)).run();
-    return json({ok:true,added:body.games.length,siteVersion:SITE_VERSION});
+    statements.push(db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('game_thumbnails',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(thumbs)));
+    await db.batch(statements);
+    const placeholders=addedIds.map(()=>"?").join(",");
+    const saved=await db.prepare("SELECT COUNT(*) AS total FROM site_games WHERE id IN ("+placeholders+")").bind(...addedIds).first();
+    if(Number(saved?.total)!==addedIds.length)return json({error:"The database did not confirm every game save. Please try publishing again."},500);
+    return json({ok:true,added:addedIds.length,saved: Number(saved.total),siteVersion:"1.0.69"});
   }
   if(action==="update_game") {
     const id=typeof body.id==="string"?body.id:"", href=normalizeGameUrl(body.url), title=typeof body.title==="string"?body.title.trim().slice(0,60):"";
