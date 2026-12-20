@@ -144,7 +144,8 @@ const PETS=[
 {id:'capybara',name:'Capybara',kind:'capybara',cost:75,colors:['#b9895f','#d1a276'],desc:'The calmest friend.'},
 {id:'axolotl',name:'Axolotl',kind:'axolotl',cost:85,colors:['#f2a6bd','#e9c2d4'],desc:'A smiley water buddy.'},
 {id:'hedgehog',name:'Hedgehog',kind:'hedgehog',cost:60,colors:['#c59b72','#8b6853'],desc:'A tiny prickly pal.'},
-{id:'raccoon',name:'Raccoon',kind:'raccoon',cost:70,colors:['#9296a6','#666b7c'],desc:'A masked mischief-maker.'}
+{id:'raccoon',name:'Raccoon',kind:'raccoon',cost:70,colors:['#9296a6','#666b7c'],desc:'A masked mischief-maker.'},
+{id:'jimothy',name:'Jimothy',kind:'jimothy',cost:0,colors:['#858b98'],desc:'A special short-bodied raccoon.'}
 ];
 const $=id=>document.getElementById(id);let state={house:'Cozy Cat Cottage',coins:30,pets:[],room:'#d6a2a0',decor:[]},pendingPet=null,selected=new Set(['cat']);
 function drawPet(canvas,kind,color='#d99a69',mood='happy'){
@@ -161,6 +162,7 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy'){
  else if(kind==='cat'||kind==='fox'||kind==='raccoon'){ear(61,65,-.42,false);ear(115,65,.42,false)}
  else if(kind==='dog'){ear(57,73,-.55,false);ear(119,73,.55,false)}
  else if(kind==='sloth'){shape(58,68,18,23,base);shape(118,68,18,23,base)}
+ else if(kind==='jimothy'){shape(88,89,33,27,'#858b98');shape(88,119,40,25,'#747b89');shape(58,73,14,17,'#747b89');shape(118,73,14,17,'#747b89')}
  else if(kind==='hedgehog'){for(let i=0;i<9;i++){c.save();c.translate(88,91);c.rotate((-0.95+i*.24));c.fillStyle=dark;c.beginPath();c.moveTo(-7,0);c.lineTo(0,-48-(i%2)*8);c.lineTo(8,0);c.closePath();c.fill();c.restore()}}
  else if(kind==='axolotl'){for(const side of [-1,1])for(let i=0;i<3;i++){c.strokeStyle='#e58fa9';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(88+side*35,83+i*5);c.quadraticCurveTo(88+side*(56+i*5),55+i*9,88+side*(62+i*6),72+i*8);c.stroke()}}
  else if(kind==='bird'){shape(88,55,28,18,light)}
@@ -179,6 +181,7 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy'){
  if(kind!=='bird'){shape(70,102,7,4,'#e99a94aa');shape(106,102,7,4,'#e99a94aa')}
  c.fillStyle=ink;
  if(kind==='sloth'){shape(76,87,4,5,ink);shape(100,87,4,5,ink)}else{shape(75,87,3.6,5,ink);shape(101,87,3.6,5,ink)}
+ if(kind==='jimothy'){shape(88,98,8,6,'#555d6b');shape(88,101,4,3,'#d7c6b5');shape(88,115,21,12,'#aeb4bd');}
  c.fillStyle='#fff';shape(76,85,1.2,1.5,'#fff');shape(102,85,1.2,1.5,'#fff');
  if(kind!=='bird'&&kind!=='frog'){shape(88,99,4,3,pink);c.strokeStyle=ink;c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.moveTo(88,102);c.quadraticCurveTo(84,109,80,105);c.moveTo(88,102);c.quadraticCurveTo(92,109,96,105);c.stroke()}
  if(kind==='frog'){c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.arc(88,100,12,.2,Math.PI-.2);c.stroke()}
