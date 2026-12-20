@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17142a">
-<title>Pixel Pals — Pet House</title>
+<title>Fun Cozy Pets</title>
 <style>
 :root{color-scheme:dark;--bg:#18232a;--panel:#24343a;--panel2:#30434a;--ink:#f4f0df;--muted:#b7c5bd;--pink:#f2b77e;--mint:#a9c99b;--gold:#f2d58a;--line:#52666a;--shadow:#10191d}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#1b2b31 0,#172329 100%);color:var(--ink);font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.1px}button,input{font:inherit}button{cursor:pointer}.shell{width:min(1120px,94%);margin:auto;padding:24px 0 52px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;padding:13px 16px;background:#26383e;border:2px solid #60777a;box-shadow:4px 4px 0 var(--shadow)}.logo{font-weight:1000;letter-spacing:1.5px;font-size:clamp(17px,3vw,25px);color:#f6e8c5}.logo span{color:var(--pink)}.coins{background:#17262b;border:2px solid #82958a;padding:9px 13px;font-weight:900;color:var(--gold);white-space:nowrap}
@@ -55,14 +55,65 @@ h1{max-width:720px}
 .footer{letter-spacing:2px;color:#aebba9}
 @media(max-width:720px){.room{min-height:350px}.pet-stage{padding-top:95px}.pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Fun Cozy Pets — warm, illustrated, deliberately simple art direction */
+:root{color-scheme:light;--bg:#f5efe4;--panel:#fffaf1;--panel2:#f3e8d7;--ink:#3e4b43;--muted:#788078;--pink:#d98f83;--mint:#91ad8a;--gold:#e3b85d;--line:#ded3c1;--shadow:#d6c8b4}
+html,body{background:#f5efe4;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;letter-spacing:0}
+body{background:radial-gradient(ellipse at 15% 0%,#fffaf1 0,transparent 42%),#f5efe4}
+.shell{width:min(1180px,94%);padding:24px 0 54px}
+.top{background:#fffaf1;border:1px solid #e5dac8;border-radius:22px;box-shadow:0 7px 22px #7a654414;padding:15px 20px}
+.logo{color:#526c56;text-shadow:none;letter-spacing:.3px;font-family:ui-rounded,"Trebuchet MS",sans-serif;font-size:clamp(18px,3vw,25px)}
+.logo span{color:#d78c7c}
+.coins{position:relative;background:#fff2c9;border:1px solid #e8d49b;color:#785b26;border-radius:999px;box-shadow:inset 0 1px #fff;padding:10px 16px;font-family:ui-rounded,system-ui,sans-serif}
+.panel{background:#fffaf1;border:1px solid #e7ddce;border-radius:22px;box-shadow:0 8px 24px #6b594012;padding:clamp(17px,3vw,26px)}
+h1,h2{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#526c56;text-shadow:none;letter-spacing:-.4px}
+h1{font-size:clamp(26px,4.6vw,38px)}
+h2{font-size:21px}
+.muted{color:#788078;font-family:ui-rounded,system-ui,sans-serif;line-height:1.6}
+.primary,.secondary,.tiny,.tabs button{border:0;border-radius:14px;box-shadow:0 3px 0 #00000012;font-weight:750}
+.primary{background:#d98f83;color:#fff}
+.secondary{background:#a9c39b;color:#314b37}
+.tiny{background:#77977c;color:white}
+.primary:hover,.secondary:hover,.tiny:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.pet-grid{gap:14px}
+.pet-choice{background:#f8f2e8;border:1px solid #e7ddce;border-radius:18px;color:#435047;box-shadow:0 3px 10px #6b59400c;min-height:160px;padding:12px}
+.pet-choice.selected{background:#fdf0e9;border:2px solid #d98f83;box-shadow:0 4px 12px #d98f8328}
+.pet-choice canvas{width:112px;height:112px;image-rendering:auto;filter:drop-shadow(0 5px 4px #47372b1a)}
+.field{color:#526c56;font-family:ui-rounded,system-ui,sans-serif}
+.field input{border:1px solid #ddd2c0;border-radius:12px;background:#fff;color:#3e4b43}
+.field input:focus{border-color:#d98f83;box-shadow:0 0 0 3px #d98f8326}
+.room{min-height:450px;border:1px solid #d9c7ac;border-radius:20px;box-shadow:0 8px 20px #55412a20;overflow:hidden;background:#d8c09d}
+.room-scene{background:linear-gradient(#c7dce0 0 53%,#d9b88f 53% 57%,#b98b67 57%)}
+.room-scene:before{content:"";position:absolute;left:0;right:0;top:0;height:54%;background:radial-gradient(ellipse at 78% 22%,#fff5d5 0 5%,transparent 5.5%),linear-gradient(180deg,#d7e8e8aa,transparent);pointer-events:none}
+.room-scene:after{height:43%;background:repeating-linear-gradient(90deg,transparent 0 72px,#79583a12 73px 75px),repeating-linear-gradient(0deg,transparent 0 58px,#79583a10 59px 61px)}
+.window{left:7%;top:8%;width:25%;height:34%;border:10px solid #a87958;border-radius:10px;background:linear-gradient(145deg,#a8d4db,#dcebd1);box-shadow:0 5px 12px #6c543122,inset 0 0 0 3px #fff0d1}
+.window:before,.window:after{background:#a87958}
+.sun{width:48px;height:48px;border-radius:50%;background:#f5d58b;box-shadow:0 0 0 10px #f5d58b22}
+.shelf{height:10px;border-radius:8px;background:#9b6d4d;box-shadow:0 30px 0 #9b6d4d,0 35px 8px #6c543122}
+.rug{bottom:7%;height:20%;border-radius:50%;background:radial-gradient(ellipse,#e9b8a2 0 48%,#d98f83 49% 70%,#c7796e 71%);border:5px solid #b97668;box-shadow:inset 0 0 0 3px #f2d4bd}
+.pet-stage{padding-top:110px}
+.pet-sprite{width:clamp(92px,14vw,132px);image-rendering:auto;filter:drop-shadow(0 7px 5px #47372b30);animation:pet-bob 3.5s ease-in-out infinite}
+@keyframes pet-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.pet-row,.shop-card{background:#faf4e9;border:1px solid #e8ddcb;border-radius:15px;box-shadow:0 3px 9px #6b59400b}
+.pet-row canvas,.shop-card canvas{image-rendering:auto;filter:drop-shadow(0 3px 3px #47372b20)}
+.bar{height:9px;border:0;border-radius:99px;background:#e7e0d4}
+.bar i{border-radius:99px;background:linear-gradient(90deg,#9fc18e,#7fa77d)}
+.actions button{min-height:48px}
+.tabs button{background:#eee6d9;color:#59675c;border:1px solid #e3d8c7}
+.tabs button.active{background:#d98f83;color:#fff;border-color:#d98f83}
+.modal{background:#3c453b88;backdrop-filter:blur(5px)}
+.modal-card{background:#fffaf1;border:1px solid #e7ddce;border-radius:22px;box-shadow:0 16px 50px #25312635}
+.footer{color:#879083;letter-spacing:.5px;font-family:ui-rounded,system-ui,sans-serif}
+@media(max-width:720px){.room{min-height:350px}.pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pet-stage{padding-top:95px}}
+
 </style>
 </head>
 <body>
 <main class="shell">
-<header class="top"><div class="logo">PIXEL <span>PALS</span> ✦ PET HOUSE</div><div class="coins" id="coinBadge">✦ 30 coins</div></header>
+<header class="top"><div class="logo">FUN <span>COZY PETS</span> ✦</div><div class="coins" id="coinBadge">🪙 30 coins</div></header>
 <section id="welcome" class="panel">
-<h1>A tiny world. A home full of friends.</h1>
-<p class="muted">Choose who moves in first. Your little house grows with every friend you welcome.</p>
+<h1>Welcome to your cozy little pet home.</h1>
+<p class="muted">Adopt your favorite animal friends, care for them, and make a home that feels like yours.</p>
 <label class="field">Your house name<input id="houseName" maxlength="24" value="Cozy Cat Cottage"></label>
 <div id="starterGrid" class="pet-grid"></div>
 <button class="primary" id="startBtn">Move into my house →</button>
@@ -77,7 +128,7 @@ h1{max-width:720px}
 <div id="adoptTab" class="panel hidden"><h2>Find a new friend</h2><p class="muted">Adoption costs coins. Earn more by caring for the pets who already live with you.</p><div class="shop-grid" id="shopGrid"></div><p class="notice" id="shopNotice" aria-live="polite"></p><hr style="border-color:#514568;margin:20px 0"><h2>Dream up another pet</h2><p class="muted">Ask for an animal idea that isn't in the adoption list. New species must be real or clearly fictional, suitable for a friendly pet game, and kind to care for.</p><label class="field">Pet idea<input id="petIdea" maxlength="50" placeholder="e.g. red panda, gecko, or tiny dragon"></label><button class="tiny" id="suggestBtn">Check pet idea</button><p class="notice" id="suggestNotice" aria-live="polite">AI suggestions need a secure server-side API connection before this feature can go live.</p></div>
 <div id="decorateTab" class="panel hidden"><h2>Make it cozy</h2><p class="muted">Choose a room color. More decorations can be added as the house grows.</p><div class="shop-grid" id="decorGrid"></div><p class="notice" id="decorNotice"></p></div>
 </section>
-<div class="footer">PIXEL PALS · A cozy little world for all your pets</div>
+<div class="footer">FUN COZY PETS · A happy little home for your animal friends</div>
 </main>
 <div id="renameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="renameTitle"><div class="modal-card"><h2 id="renameTitle">Name your pet</h2><label class="field">Pet name<input id="petNameInput" maxlength="18" placeholder="A lovely name"></label><div class="modal-actions"><button class="tiny" id="skipName">Skip</button><button class="primary" id="savePetName">Save name</button></div></div></div>
 <script>
@@ -96,11 +147,49 @@ const PETS=[
 {id:'raccoon',name:'Raccoon',kind:'raccoon',cost:70,colors:['#9296a6','#666b7c'],desc:'A masked mischief-maker.'}
 ];
 const $=id=>document.getElementById(id);let state={house:'Cozy Cat Cottage',coins:30,pets:[],room:'#d6a2a0',decor:[]},pendingPet=null,selected=new Set(['cat']);
-function drawPet(canvas,kind,color='#e8b27b',mood='happy'){const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,canvas.width,canvas.height);const px=8;function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x*px,y*px,w*px,h*px)}const dark='#4b3a4b',cream='#fff0d8',pink='#df8c9f';if(kind==='cat'){rect(4,4,3,3,color);rect(13,4,3,3,color);rect(5,6,10,8,color);rect(4,9,12,6,color);rect(7,10,1,1,dark);rect(12,10,1,1,dark);rect(9,12,2,1,pink);rect(5,14,3,2,color);rect(12,14,3,2,color);rect(15,13,3,1,color);rect(17,11,1,3,color)}else if(kind==='dog'){rect(4,6,12,9,color);rect(3,5,3,6,dark);rect(14,5,3,6,dark);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(9,12,2,1,pink);rect(6,14,3,2,color);rect(12,14,3,2,color);rect(15,12,3,2,color)}else if(kind==='bunny'){rect(6,1,3,8,color);rect(12,1,3,8,color);rect(5,7,10,8,color);rect(7,10,1,1,dark);rect(12,10,1,1,dark);rect(9,12,2,1,pink);rect(6,15,3,2,color);rect(12,15,3,2,color)}else if(kind==='sloth'){rect(5,5,10,10,color);rect(4,8,12,7,color);rect(7,9,2,3,cream);rect(11,9,2,3,cream);rect(8,10,1,1,dark);rect(12,10,1,1,dark);rect(9,13,2,1,dark);rect(6,14,3,3,color);rect(12,14,3,3,color)}else if(kind==='fox'){rect(4,4,4,4,color);rect(12,4,4,4,color);rect(5,7,10,8,color);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(9,12,2,1,cream);rect(6,14,3,2,color);rect(12,14,3,2,color)}else if(kind==='frog'){rect(5,7,10,8,color);rect(5,5,4,4,color);rect(11,5,4,4,color);rect(6,6,2,2,cream);rect(12,6,2,2,cream);rect(7,7,1,1,dark);rect(13,7,1,1,dark);rect(8,12,5,1,dark)}else if(kind==='turtle'){rect(5,7,10,8,'#73995a');rect(7,8,6,5,color);rect(6,6,2,2,color);rect(13,6,2,2,color);rect(7,10,1,1,dark);rect(12,10,1,1,dark);rect(4,13,3,3,color);rect(13,13,3,3,color)}else if(kind==='bird'){rect(5,7,10,8,color);rect(7,5,2,2,color);rect(12,5,2,2,color);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(15,10,3,2,'#f4b84d');rect(8,14,2,2,'#e3a34d');rect(12,14,2,2,'#e3a34d')}else if(kind==='capybara'){rect(4,6,12,9,color);rect(3,7,4,5,color);rect(14,7,4,5,color);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(9,12,3,1,dark);rect(6,14,3,2,color);rect(12,14,3,2,color)}else if(kind==='axolotl'){rect(5,7,10,8,color);rect(2,5,3,6,pink);rect(15,5,3,6,pink);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(9,12,2,1,dark);rect(7,14,2,2,color);rect(12,14,2,2,color)}else if(kind==='hedgehog'){rect(4,5,12,10,'#8b6853');rect(6,8,9,7,color);rect(8,10,1,1,dark);rect(12,10,1,1,dark);rect(14,12,3,2,'#d99b79');rect(7,14,3,2,color);rect(12,14,3,2,color)}else{rect(4,6,12,9,color);rect(5,4,3,4,dark);rect(12,4,3,4,dark);rect(7,9,1,1,dark);rect(12,9,1,1,dark);rect(9,12,2,1,cream);rect(6,14,3,2,color);rect(12,14,3,2,color)}if(mood==='happy'){rect(8,16,4,1,cream)}}
-function sprite(kind,color,mood){const c=document.createElement('canvas');c.width=176;c.height=176;drawPet(c,kind,color,mood);return c}
+function drawPet(canvas,kind,color='#d99a69',mood='happy'){
+ const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.clearRect(0,0,canvas.width,canvas.height);
+ const W=176,H=176;
+ const shade=(hex,amt)=>{let n=parseInt(hex.slice(1),16);let r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')};
+ const base=color,light=shade(color,28),dark=shade(color,-42),ink='#493b36',cream='#fff4df',pink='#df8f91';
+ c.save();c.translate(0,4);
+ c.fillStyle='#594b4130';c.beginPath();c.ellipse(88,145,47,12,0,0,Math.PI*2);c.fill();
+ const shape=(x,y,rx,ry,fill)=>{c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()};
+ const ear=(x,y,rot,inner=true)=>{c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=dark;c.beginPath();c.moveTo(-14,10);c.quadraticCurveTo(-13,-24,0,-29);c.quadraticCurveTo(15,-14,14,10);c.closePath();c.fill();c.fillStyle=light;c.beginPath();c.moveTo(-7,5);c.quadraticCurveTo(-7,-12,0,-18);c.quadraticCurveTo(8,-7,8,5);c.closePath();c.fill();if(inner){c.fillStyle=pink;c.beginPath();c.moveTo(-4,3);c.quadraticCurveTo(-3,-8,0,-11);c.quadraticCurveTo(5,-3,4,3);c.fill()}c.restore()};
+ // Distinct silhouettes and ear shapes for each species.
+ if(kind==='bunny'){ear(66,46,-.22);ear(108,46,.22)}
+ else if(kind==='cat'||kind==='fox'||kind==='raccoon'){ear(61,65,-.42,false);ear(115,65,.42,false)}
+ else if(kind==='dog'){ear(57,73,-.55,false);ear(119,73,.55,false)}
+ else if(kind==='sloth'){shape(58,68,18,23,base);shape(118,68,18,23,base)}
+ else if(kind==='hedgehog'){for(let i=0;i<9;i++){c.save();c.translate(88,91);c.rotate((-0.95+i*.24));c.fillStyle=dark;c.beginPath();c.moveTo(-7,0);c.lineTo(0,-48-(i%2)*8);c.lineTo(8,0);c.closePath();c.fill();c.restore()}}
+ else if(kind==='axolotl'){for(const side of [-1,1])for(let i=0;i<3;i++){c.strokeStyle='#e58fa9';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(88+side*35,83+i*5);c.quadraticCurveTo(88+side*(56+i*5),55+i*9,88+side*(62+i*6),72+i*8);c.stroke()}}
+ else if(kind==='bird'){shape(88,55,28,18,light)}
+ else if(kind==='turtle'){shape(88,91,48,42,'#557e58');shape(88,88,42,36,'#9caa62')}
+ else if(kind==='frog'){shape(63,69,19,19,base);shape(113,69,19,19,base)}
+ else if(kind==='capybara'){shape(59,67,12,15,dark);shape(117,67,12,15,dark)}
+ // Main body, head and species details.
+ if(kind==='turtle'){shape(88,112,44,30,'#527c58');shape(88,105,37,29,'#b0b96e');c.strokeStyle='#788d50';c.lineWidth=3;c.beginPath();c.moveTo(88,77);c.lineTo(88,132);c.moveTo(53,104);c.lineTo(123,104);c.stroke();shape(88,84,31,27,base)}
+ else if(kind==='bird'){shape(88,105,39,42,base);shape(101,117,23,24,light);c.fillStyle='#e7ad55';c.beginPath();c.moveTo(116,88);c.lineTo(143,98);c.lineTo(116,107);c.closePath();c.fill()}
+ else {shape(88,112,43,34,kind==='sloth'?dark:base);shape(88,82,kind==='capybara'?40:38,34,base);if(kind==='fox'){c.fillStyle=cream;c.beginPath();c.moveTo(60,91);c.quadraticCurveTo(88,116,116,91);c.quadraticCurveTo(111,127,88,128);c.quadraticCurveTo(65,127,60,91);c.fill()}if(kind==='axolotl')shape(88,112,24,16,light)}
+ // Feet and tail.
+ for(const x of [61,115]){shape(x,137,14,10,dark);shape(x,134,10,7,light)}
+ if(kind==='cat'||kind==='dog'||kind==='fox'||kind==='raccoon'){c.strokeStyle=kind==='raccoon'?'#565b67':dark;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(124,119);c.quadraticCurveTo(157,124,147,91);c.stroke();if(kind==='raccoon'){c.strokeStyle='#e6e0d5';c.lineWidth=5;c.beginPath();c.moveTo(145,104);c.lineTo(151,111);c.stroke()}}
+ if(kind==='sloth'){shape(88,88,29,25,cream);shape(72,84,10,14,dark);shape(104,84,10,14,dark)}
+ // Face: soft cheeks, eyes, nose and smile.
+ if(kind!=='bird'){shape(70,102,7,4,'#e99a94aa');shape(106,102,7,4,'#e99a94aa')}
+ c.fillStyle=ink;
+ if(kind==='sloth'){shape(76,87,4,5,ink);shape(100,87,4,5,ink)}else{shape(75,87,3.6,5,ink);shape(101,87,3.6,5,ink)}
+ c.fillStyle='#fff';shape(76,85,1.2,1.5,'#fff');shape(102,85,1.2,1.5,'#fff');
+ if(kind!=='bird'&&kind!=='frog'){shape(88,99,4,3,pink);c.strokeStyle=ink;c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.moveTo(88,102);c.quadraticCurveTo(84,109,80,105);c.moveTo(88,102);c.quadraticCurveTo(92,109,96,105);c.stroke()}
+ if(kind==='frog'){c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.arc(88,100,12,.2,Math.PI-.2);c.stroke()}
+ if(kind==='cat'){c.strokeStyle=cream;c.lineWidth=1.5;c.beginPath();c.moveTo(66,101);c.lineTo(45,97);c.moveTo(67,106);c.lineTo(47,110);c.moveTo(110,101);c.lineTo(131,97);c.moveTo(109,106);c.lineTo(129,110);c.stroke()}
+ if(kind==='capybara'){shape(88,98,8,6,dark)}
+ if(kind==='hedgehog'){shape(88,103,24,19,light)}
+ c.restore();
+}function sprite(kind,color,mood){const c=document.createElement('canvas');c.width=176;c.height=176;drawPet(c,kind,color,mood);return c}
 function save(){localStorage.setItem('pixelPalsSave',JSON.stringify(state));updateCoins()}
 function load(){try{const v=JSON.parse(localStorage.getItem('pixelPalsSave'));if(v&&Array.isArray(v.pets)&&v.pets.length){state={...state,...v};$('welcome').classList.add('hidden');$('game').classList.remove('hidden');render()}}catch{}}
-function updateCoins(){$('coinBadge').textContent='✦ '+state.coins+' coins'}
+function updateCoins(){$('coinBadge').textContent='🪙 '+state.coins+' coins'}
 function makePet(def,name){return{id:def.id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),type:def.id,name:name||def.name,hunger:75,joy:75,clean:85,energy:80,color:def.colors[0]}}
 function showTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['home','adopt','decorate'].forEach(t=>$ (t+'Tab').classList.toggle('hidden',t!==tab));if(tab==='adopt')renderShop()}
 function render(){updateCoins();document.querySelector('.room-scene').style.background='linear-gradient(#78969a 0 55%,'+(state.room||'#c5a77e')+' 55% 59%,#92705a 59%)';$('roomTitle').textContent=state.house;$('houseName').value=state.house;$('petStage').replaceChildren();$('petList').replaceChildren();state.pets.forEach((p,i)=>{const def=PETS.find(x=>x.id===p.type)||PETS[0],can=sprite(def.kind,p.color);can.className='pet-sprite';$('petStage').append(can);const row=document.createElement('div');row.className='pet-row';const icon=sprite(def.kind,p.color);row.append(icon);const d=document.createElement('div');d.className='details';const n=document.createElement('strong');n.textContent=p.name;const small=document.createElement('small');small.textContent=def.name+' · '+(p.hunger<30?'Hungry':p.joy<30?'Wants to play':p.clean<30?'Needs a wash':'Feeling good');const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,p.hunger))+'%';bar.append(fill);d.append(n,small,bar);row.append(d);$('petList').append(row)});renderShop()}
