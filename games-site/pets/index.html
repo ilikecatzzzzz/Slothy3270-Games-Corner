@@ -243,6 +243,13 @@ button:disabled{opacity:.55}
 .room-scene[data-room="kitchen"] .room-props .counter{top:43%;height:12%}
 .room-scene[data-room="kitchen"] .room-props .cabinet{top:57%;height:23%}
 .room-scene[data-room="kitchen"] .room-props:before{content:"";position:absolute;z-index:1;left:8%;top:32%;width:43%;height:8px;background:#9b6d4d;border-radius:5px;box-shadow:0 4px 7px #6c543133,0 8px 0 -2px #c79b73}
+
+/* Correct kitchen wall layout and move the doorway controls off the floor corner */
+.room-scene[data-room="kitchen"] .window{left:55%!important;top:8%!important;width:19%!important;height:26%!important}
+.room-scene[data-room="kitchen"] .room-props:before{top:38%!important;left:8%!important;width:43%!important}
+.room-door{left:2%!important;right:auto!important;bottom:31%!important;font-size:38px!important;z-index:5}
+.room-door-buttons{left:10%!important;right:auto!important;bottom:32%!important;width:min(52%,300px)!important}
+@media(max-width:520px){.room-door{left:1%!important;bottom:30%!important;font-size:30px!important}.room-door-buttons{left:10%!important;bottom:31%!important;width:65%!important}}
 </style>
 </head>
 <body>
