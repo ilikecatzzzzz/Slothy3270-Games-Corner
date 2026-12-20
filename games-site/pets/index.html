@@ -13,14 +13,56 @@
 .game-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);gap:16px}.room{position:relative;min-height:410px;overflow:hidden;border:4px solid #52666a;border-radius:2px;background:#c5a77e;box-shadow:inset 0 0 0 4px #e4c89b}.room-scene{position:absolute;inset:0;background:linear-gradient(#78969a 0 55%,#b58b67 55% 59%,#92705a 59%);overflow:hidden}.room-scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:39%;background:repeating-linear-gradient(90deg,transparent 0 57px,#684e4930 58px 60px),repeating-linear-gradient(0deg,transparent 0 47px,#684e4928 48px 50px);pointer-events:none}.window{position:absolute;left:7%;top:8%;width:25%;height:34%;background:linear-gradient(145deg,#a9d9d0,#d6e6bd);border:8px solid #70594c;box-shadow:inset 0 0 0 4px #e8d2a7}.window:before{content:"";position:absolute;left:48%;top:0;bottom:0;width:5px;background:#70594c}.window:after{content:"";position:absolute;top:48%;left:0;right:0;height:5px;background:#70594c}.sun{position:absolute;right:13%;top:10%;width:42px;height:42px;background:#f1d58b;box-shadow:0 0 0 7px #f1d58b22}.shelf{position:absolute;right:7%;top:39%;width:22%;height:8px;background:#6a5148;box-shadow:0 30px 0 #6a5148}.rug{position:absolute;bottom:7%;left:22%;width:58%;height:19%;background:#c77f70;border:6px solid #875c5a;border-radius:48%;box-shadow:inset 0 0 0 4px #e6ad86}.pet-stage{position:absolute;z-index:1;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,2vw,20px);padding:100px 15px 30px;flex-wrap:wrap;align-content:center}.pet-sprite{width:clamp(70px,12vw,110px);height:auto;image-rendering:pixelated;filter:drop-shadow(3px 5px 0 #57483d);animation:pet-bob 2.8s steps(2,end) infinite}.pet-sprite:nth-child(even){animation-delay:-1.2s}@keyframes pet-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.room-label{position:absolute;z-index:2;left:12px;bottom:10px;padding:7px 9px;background:#26383eeF;border:2px solid #e6d1a8;font-size:11px;font-weight:900;letter-spacing:1px}.side{display:flex;flex-direction:column;gap:12px}.pet-list{display:grid;gap:8px}.pet-row{display:flex;align-items:center;gap:10px;padding:8px;background:#1b2a30;border:1px solid #52666a}.pet-row canvas{width:48px;height:48px}.pet-row .details{flex:1;min-width:0}.pet-row strong{display:block;font-size:13px}.pet-row small{color:var(--muted);font-size:11px}.bar{height:7px;background:#111c20;overflow:hidden;margin-top:5px;border:1px solid #52666a}.bar i{display:block;height:100%;background:var(--mint)}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.actions button{min-height:46px}.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.shop-card{background:#1b2a30;border:1px solid #52666a;padding:12px;text-align:center}.shop-card canvas{width:80px;height:80px}.shop-card strong{display:block}.shop-card p{margin:5px 0}.shop-card button{margin-top:8px;width:100%}.notice{min-height:22px;color:var(--gold);font-weight:800;font-size:12px;margin:10px 0 0}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.tabs button{background:#25363c;border:2px solid #60777a;color:#f4f0df;border-radius:2px;padding:9px 13px;font-weight:900}.tabs button.active{background:#e9b17e;color:#2b2821;border-color:#e9b17e}.modal{position:fixed;inset:0;z-index:10;background:#091115e8;display:grid;place-items:center;padding:18px}.modal-card{width:min(520px,100%);max-height:90vh;overflow:auto;background:#26383e;border:3px solid #82958a;border-radius:2px;padding:20px;box-shadow:6px 6px 0 #080e11}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.footer{text-align:center;color:#94a69d;font-size:11px;margin-top:24px;letter-spacing:1px}
 @media(max-width:720px){.game-layout{grid-template-columns:1fr}.room{min-height:330px}.side{display:grid;grid-template-columns:1fr}.top{align-items:flex-start}.shell{padding-top:12px}.logo{max-width:65%;line-height:1.3}.coins{font-size:12px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.pet-sprite{animation:none}}
+
+/* Pixel Pals art direction: handcrafted handheld-game look */
+:root{--bg:#172126;--panel:#28383a;--panel2:#34484a;--ink:#f5edda;--muted:#c0c8b8;--pink:#f0ad83;--mint:#a8c98e;--gold:#f3d58a;--line:#708477;--shadow:#0b1315}
+body{background-color:#172126;background-image:radial-gradient(#ffffff0a 1px,transparent 1px);background-size:6px 6px}
+.shell{width:min(1160px,94%);padding-top:18px}
+.top{background:#314347;border:3px solid #81958a;box-shadow:5px 5px 0 #0b1315;padding:12px 17px}
+.logo{font-size:clamp(18px,3vw,26px);letter-spacing:2px;text-shadow:2px 2px #172126}
+.coins{border:2px solid #b1b98e;background:#172629;box-shadow:inset 0 0 0 2px #263b3b}
+.panel{background:#2b3d3e;border:3px solid #71877b;box-shadow:5px 5px 0 #0b1315;border-radius:0}
+h1,h2{font-family:ui-monospace,monospace;text-shadow:2px 2px #172126;letter-spacing:.3px}
+h1{max-width:720px}
+.muted{color:#c3cbbd}
+.primary,.secondary,.tiny,.tabs button{border-radius:0;border-width:2px;box-shadow:3px 3px 0 #0b1315}
+.primary{background:#f0b07f;border-color:#9a684d}
+.secondary{background:#a9c990;border-color:#617d5c}
+.tiny{background:#66827a;border-color:#40584f}
+.pet-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.pet-choice{background:#203033;border:2px solid #657d72;box-shadow:2px 2px 0 #10191b;min-height:150px}
+.pet-choice.selected{background:#3b4b43;border-color:#f0b07f;box-shadow:inset 0 0 0 2px #f0b07f,3px 3px 0 #10191b}
+.pet-choice canvas{width:94px;height:94px;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #10191b)}
+.room{min-height:450px;border:5px solid #6f7e68;background:#b88d6b;box-shadow:inset 0 0 0 4px #e3c89a,5px 5px 0 #10191b}
+.room-scene{background:linear-gradient(#789b9b 0 54%,#c69a70 54% 58%,#94705a 58%)}
+.room-scene:before{content:"";position:absolute;inset:0 0 46%;background:repeating-linear-gradient(90deg,transparent 0 68px,#ffffff0a 69px 71px),linear-gradient(180deg,#ffffff0b,transparent);pointer-events:none}
+.window{border:9px solid #765943;box-shadow:inset 0 0 0 3px #f1d8aa,4px 4px 0 #5d493e}
+.shelf{height:9px;background:#76513d;box-shadow:0 30px 0 #76513d,3px 4px 0 #5b4538}
+.rug{background:repeating-linear-gradient(90deg,#bd756b 0 12px,#d28d78 12px 24px);border:5px solid #805a50;border-radius:0;box-shadow:inset 0 0 0 4px #e6b18b}
+.pet-stage{padding-top:110px}
+.pet-sprite{width:clamp(76px,13vw,118px);filter:drop-shadow(3px 5px 0 #57483d);animation:pet-bob 2.8s steps(2,end) infinite}
+.pet-row,.shop-card{background:#203033;border:2px solid #536d65;box-shadow:2px 2px 0 #10191b}
+.pet-row canvas{image-rendering:pixelated}
+.bar{height:9px;border:1px solid #6a7b6c;background:#101a1c}
+.bar i{background:repeating-linear-gradient(90deg,#a9c990 0 8px,#8fb47b 8px 10px)}
+.actions{gap:10px}
+.actions button{min-height:50px}
+.tabs{gap:9px}
+.tabs button{background:#203033;border-color:#657d72}
+.tabs button.active{background:#f0b07f;border-color:#a56f51}
+.modal-card{border:3px solid #9aad91;border-radius:0;box-shadow:6px 6px 0 #080e11}
+.field input{border-radius:0}
+.footer{letter-spacing:2px;color:#aebba9}
+@media(max-width:720px){.room{min-height:350px}.pet-stage{padding-top:95px}.pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top"><div class="logo">PIXEL <span>PALS</span> ✦ PET HOUSE</div><div class="coins" id="coinBadge">✦ 30 coins</div></header>
 <section id="welcome" class="panel">
-<h1>Make a little home for your new best friends!</h1>
-<p class="muted">Pick the pets you want to start with. You can adopt more later, and every pet needs a little love.</p>
+<h1>A tiny world. A home full of friends.</h1>
+<p class="muted">Choose who moves in first. Your little house grows with every friend you welcome.</p>
 <label class="field">Your house name<input id="houseName" maxlength="24" value="Cozy Cat Cottage"></label>
 <div id="starterGrid" class="pet-grid"></div>
 <button class="primary" id="startBtn">Move into my house →</button>
@@ -29,7 +71,7 @@
 <section id="game" class="hidden">
 <nav class="tabs"><button class="active" data-tab="home">🏡 Home</button><button data-tab="adopt">💗 Adopt pets</button><button data-tab="decorate">🪴 Decorate</button></nav>
 <div id="homeTab" class="game-layout">
-<div class="panel"><h2 id="roomTitle">Cozy Cat Cottage</h2><div class="room"><div class="room-scene"><div class="window"></div><div class="sun"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label">HOME SWEET HOME</div></div></div><p class="muted" style="margin:12px 0 0">Your pets are happiest when you check in, feed them, and play together.</p></div>
+<div class="panel"><h2 id="roomTitle">Cozy Cat Cottage</h2><div class="room"><div class="room-scene"><div class="window"></div><div class="sun"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label">HOME SWEET HOME</div></div></div><p class="muted" style="margin:12px 0 0">A little snack, a game, or a nap can make somebody's day.</p></div>
 <aside class="side"><div class="panel"><h2>Your pets</h2><div id="petList" class="pet-list"></div><p class="notice" id="careNotice" aria-live="polite"></p></div><div class="panel"><h2>Care time</h2><div class="actions"><button class="secondary" id="feedBtn">🍎 Feed</button><button class="secondary" id="playBtn">🧶 Play</button><button class="secondary" id="cleanBtn">🫧 Clean</button><button class="secondary" id="restBtn">💤 Rest</button></div></div></aside>
 </div>
 <div id="adoptTab" class="panel hidden"><h2>Find a new friend</h2><p class="muted">Adoption costs coins. Earn more by caring for the pets who already live with you.</p><div class="shop-grid" id="shopGrid"></div><p class="notice" id="shopNotice" aria-live="polite"></p><hr style="border-color:#514568;margin:20px 0"><h2>Dream up another pet</h2><p class="muted">Ask for an animal idea that isn't in the adoption list. New species must be real or clearly fictional, suitable for a friendly pet game, and kind to care for.</p><label class="field">Pet idea<input id="petIdea" maxlength="50" placeholder="e.g. red panda, gecko, or tiny dragon"></label><button class="tiny" id="suggestBtn">Check pet idea</button><p class="notice" id="suggestNotice" aria-live="polite">AI suggestions need a secure server-side API connection before this feature can go live.</p></div>
