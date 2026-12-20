@@ -294,6 +294,12 @@ button:disabled{opacity:.55}
  .room-buttons.room-door-buttons{gap:6px!important;padding:10px!important}
  .room-buttons.room-door-buttons button{flex:1 1 calc(50% - 6px);font-size:12px!important;padding:9px 7px!important}
 }
+
+/* Furniture must render above the rug; pets stay above the furniture. */
+.room-scene>.rug{z-index:1!important}
+.room-scene>.room-props{z-index:2!important}
+.room-scene>.pet-stage{z-index:3!important}
+.room-scene>.room-label{z-index:4!important}
 </style>
 </head>
 <body>
