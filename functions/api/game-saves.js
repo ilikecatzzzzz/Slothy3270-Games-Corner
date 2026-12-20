@@ -1,4 +1,3 @@
-const SESSION_COOKIE = "slothy_chat_session";
 const ALLOWED_ORIGIN = "https://slothy3270-games.pages.dev";
 const MAX_SAVE_BYTES = 100000;
 
