@@ -12,7 +12,7 @@ function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), { status, headers });
 }
 function tokenFrom(request) {
-  const match=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)slothy_chat_session=([A-Za-z0-9_-]{30,80})(?:;|$)/);
+  const match=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)slothy_chat_session=([A-Za-z0-9_-]{30,80})(?:;|$)/);
   return match ? match[1] : "";
 }
 async function sha256(value) {
