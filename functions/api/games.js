@@ -1,4 +1,4 @@
-const SITE_VERSION = "1.0.70";
+const SITE_VERSION = "1.0.71";
 const SESSION_COOKIE = "slothy_games_admin";
 const SESSION_SECONDS = 60 * 60 * 8;
 const PBKDF2_ITERATIONS = 100000;
@@ -63,19 +63,26 @@ export async function onRequest({request,env}) {
   if(!db)return json({error:"Games storage is not connected."},503);
   const url=new URL(request.url);
   if(request.method==="GET") {
-    const [games,keybind,thumbRaw,viewRaw]=await Promise.all([
+    const [games,keybind,thumbRaw,viewRaw,homeGifRaw,homeGifPositionRaw]=await Promise.all([
       db.prepare("SELECT id,title,url,created_at FROM site_games ORDER BY sort_order,created_at,id").all(),
       getSetting(db,"admin_keybind","CTRL+F"),
       getSetting(db,"game_thumbnails","{}"),
       getSetting(db,"game_thumbnail_views","{}"),
+      getSetting(db,"home_background_gif",""),
+      getSetting(db,"home_background_gif_position",'{"x":50,"y":50,"scale":1}'),
     ]);
-    let thumbs={},views={};try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}try{views=JSON.parse(viewRaw||"{}");}catch{}
+    let thumbs={},views={},homeGifPosition={x:50,y:50,scale:1};
+    try{thumbs=JSON.parse(thumbRaw||"{}");}catch{}
+    try{views=JSON.parse(viewRaw||"{}");}catch{}
+    try{homeGifPosition=JSON.parse(homeGifPositionRaw||'{"x":50,"y":50,"scale":1}')||homeGifPosition;}catch{}
+    const homeGifDefault=typeof homeGifRaw==="string"&&homeGifRaw?{url:homeGifRaw,position:homeGifPosition}:null;
     const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:typeof thumbs[g.id]==="string"?thumbs[g.id]:"",thumbnailView:views[g.id]||{x:50,y:50,scale:1}}));
     if(url.searchParams.get("mode")==="admin") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
-      return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id",""))});
+      const currentHomeGif=homeGifDefault;
+      return json({ok:true,keybind,ownerEnabled:(await getSetting(db,"owner_enabled","0"))==="1",ownerConfigured:!!(await getSetting(db,"owner_user_id","")),homeGifDefault:currentHomeGif});
     }
-    return json({games:gameRows,keybind,siteVersion:SITE_VERSION},200,{"Access-Control-Allow-Origin":"https://slothy3270-games.pages.dev","Vary":"Origin"});
+    return json({games:gameRows,keybind,siteVersion:SITE_VERSION,homeGifDefault},200,{"Access-Control-Allow-Origin":"https://slothy3270-games.pages.dev","Vary":"Origin"});
   }
   if(request.method!=="POST")return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
   let body; try{body=await request.json();}catch{return json({error:"Invalid request."},400);}
@@ -109,6 +116,27 @@ export async function onRequest({request,env}) {
     if(!(await getSetting(db,"owner_user_id",""))) return json({error:"Set the owner account first."},400);
     await db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('owner_enabled',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.enabled?"1":"0").run();
     return json({ok:true,ownerEnabled:body.enabled});
+  }
+  if(action==="set_home_gif_default") {
+    if(typeof body.url!=="string"||body.url.length>2000)return json({error:"Choose a valid GIF first."},400);
+    let gifUrl;
+    try{gifUrl=new URL(body.url);}catch{return json({error:"The GIF URL is invalid."},400);}
+    if(gifUrl.protocol!=="https:"||!gifUrl.hostname.toLowerCase().endsWith(".giphy.com")||gifUrl.username||gifUrl.password)return json({error:"Only HTTPS GIFs hosted by GIPHY can be set as the site default."},400);
+    const p=body.position&&typeof body.position==="object"?body.position:{};
+    const number=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
+    const position={x:Math.max(0,Math.min(100,number(p.x,50))),y:Math.max(0,Math.min(100,number(p.y,50))),scale:Math.max(1,Math.min(3,number(p.scale,1)))};
+    await db.batch([
+      db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('home_background_gif',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(gifUrl.href),
+      db.prepare("INSERT INTO games_site_settings (key,value) VALUES ('home_background_gif_position',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(position))
+    ]);
+    return json({ok:true,homeGifDefault:{url:gifUrl.href,position}});
+  }
+  if(action==="clear_home_gif_default") {
+    await db.batch([
+      db.prepare("DELETE FROM games_site_settings WHERE key='home_background_gif'"),
+      db.prepare("DELETE FROM games_site_settings WHERE key='home_background_gif_position'")
+    ]);
+    return json({ok:true});
   }
   if(action==="save_games") {
     if(!Array.isArray(body.games)||body.games.length<1||body.games.length>50)return json({error:"Add between 1 and 50 games before saving."},400);
