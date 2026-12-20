@@ -282,6 +282,18 @@ button:disabled{opacity:.55}
   .room-buttons{gap:4px!important}
   .room-buttons button{font-size:10px!important;padding:7px 8px!important}
 }
+
+/* Room navigation sits below the scene, never over the pets. */
+.room{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden}
+.room-scene{position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%;min-height:365px}
+.room-buttons.room-door-buttons{position:relative!important;inset:auto!important;z-index:5!important;width:100%!important;left:auto!important;right:auto!important;bottom:auto!important;display:flex!important;flex-wrap:wrap;justify-content:center!important;gap:9px!important;padding:13px!important;margin:0!important;background:#fffaf1!important;border:0!important;border-top:1px solid #eee2d2!important;box-shadow:none!important}
+.room-buttons.room-door-buttons button{flex:1 1 120px;min-height:42px;padding:9px 13px!important;border:1px solid #e3d8c7!important;border-radius:12px!important;background:#f2eadf!important;color:#526452!important;font-size:13px!important;font-weight:750}
+.room-buttons.room-door-buttons button.active{background:#d98f83!important;border-color:#d98f83!important;color:#fff!important}
+@media(max-width:720px){
+ .room-scene{min-height:300px}
+ .room-buttons.room-door-buttons{gap:6px!important;padding:10px!important}
+ .room-buttons.room-door-buttons button{flex:1 1 calc(50% - 6px);font-size:12px!important;padding:9px 7px!important}
+}
 </style>
 </head>
 <body>
@@ -298,7 +310,7 @@ button:disabled{opacity:.55}
 <section id="game" class="hidden">
 <nav class="tabs"><button class="active" data-tab="home">🏡 Home</button><button data-tab="adopt">💗 Adopt pets</button><button data-tab="decorate">🪴 Decorate</button></nav>
 <div id="homeTab" class="game-layout">
-<div class="panel"><h2 id="roomTitle">Living Room</h2><div class="room"><div class="room-scene" data-room="living"><div class="window"></div><div class="sun"></div><div class="room-props" id="roomProps" aria-hidden="true"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label" id="roomLabel">LIVING ROOM</div><div class="room-door" aria-hidden="true">🚪</div><div class="room-buttons room-door-buttons" aria-label="Choose a room"><button type="button" data-room="living" class="active">Living Room</button><button type="button" data-room="kitchen">Kitchen</button><button type="button" data-room="bedroom">Bedroom</button><button type="button" data-room="garden">Garden</button></div></div></div><p class="muted room-hint">Your pets wander around the house by themselves. Choose a room beside the door to visit!</p></div>
+<div class="panel"><h2 id="roomTitle">Living Room</h2><div class="room"><div class="room-scene" data-room="living"><div class="window"></div><div class="sun"></div><div class="room-props" id="roomProps" aria-hidden="true"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label" id="roomLabel">LIVING ROOM</div><div class="room-door" aria-hidden="true">🚪</div></div><nav class="room-buttons room-door-buttons" aria-label="Choose a room"><button type="button" data-room="living" class="active">Living Room</button><button type="button" data-room="kitchen">Kitchen</button><button type="button" data-room="bedroom">Bedroom</button><button type="button" data-room="garden">Garden</button></nav></div><p class="muted room-hint">Your pets wander around the house by themselves. Choose a room to visit!</p></div>
 <aside class="side"><div class="panel"><h2>Your pets</h2><div id="petList" class="pet-list"></div><p class="notice" id="careNotice" aria-live="polite"></p></div><div class="panel"><h2>Activities</h2><p class="muted">Choose an activity when it is ready. Finish the little challenge to earn coins and care for your pets.</p><div class="actions"><button class="secondary" id="feedBtn">Feed · Play</button><button class="secondary" id="playBtn">Play · Play</button><button class="secondary" id="cleanBtn">Clean · Play</button><button class="secondary" id="restBtn">Rest · Play</button></div><div id="taskStatus" class="task-status" aria-live="polite"></div></div></aside></aside>
 </div>
 <div id="adoptTab" class="panel hidden"><h2>Find a new friend</h2><p class="muted">Adoption costs coins. Earn more by caring for the pets who already live with you.</p><div class="shop-grid" id="shopGrid"></div><p class="notice" id="shopNotice" aria-live="polite"></p><hr style="border-color:#514568;margin:20px 0"><h2>Dream up another pet</h2><p class="muted">Ask for an animal idea that isn't in the adoption list. New species must be real or clearly fictional, suitable for a friendly pet game, and kind to care for.</p><label class="field">Pet idea<input id="petIdea" maxlength="50" placeholder="e.g. red panda, gecko, or tiny dragon"></label><button class="tiny" id="suggestBtn">Check pet idea</button><p class="notice" id="suggestNotice" aria-live="polite">AI suggestions need a secure server-side API connection before this feature can go live.</p></div>
