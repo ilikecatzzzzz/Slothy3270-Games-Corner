@@ -250,6 +250,38 @@ button:disabled{opacity:.55}
 .room-door{left:2%!important;right:auto!important;bottom:31%!important;font-size:38px!important;z-index:5}
 .room-door-buttons{left:10%!important;right:auto!important;bottom:32%!important;width:min(52%,300px)!important}
 @media(max-width:520px){.room-door{left:1%!important;bottom:30%!important;font-size:30px!important}.room-door-buttons{left:10%!important;bottom:31%!important;width:65%!important}}
+
+/* Final room layout correction: full-size wall door, room selector on the floor */
+.room-door{
+  left:auto!important;right:4%!important;bottom:43%!important;
+  width:82px!important;height:145px!important;font-size:0!important;
+  display:block!important;z-index:3!important;
+  background:linear-gradient(90deg,#9a684b 0 8%,#c58c61 8% 92%,#87583f 92%);
+  border:7px solid #8c6047;border-bottom:0;border-radius:8px 8px 0 0;
+  box-shadow:inset 0 0 0 3px #e7c49a,0 3px 8px #49392d44;
+}
+.room-door:before{
+  content:"";position:absolute;left:10px;right:10px;top:12px;bottom:12px;
+  border:3px solid #e0b58b;border-radius:4px;
+  box-shadow:inset 0 0 0 2px #a87552;
+}
+.room-door:after{
+  content:"";position:absolute;right:12px;top:54%;width:8px;height:8px;
+  border-radius:50%;background:#f4d58b;box-shadow:0 1px 2px #65452e;
+}
+.room-door-buttons{
+  left:3%!important;right:auto!important;bottom:3%!important;
+  width:min(66%,520px)!important;z-index:4!important;
+  padding:8px!important;
+}
+.room-buttons{justify-content:flex-start;gap:7px!important}
+.room-buttons button{font-size:12px!important;padding:8px 11px!important}
+@media(max-width:720px){
+  .room-door{right:3%!important;bottom:43%!important;width:61px!important;height:112px!important}
+  .room-door-buttons{left:2%!important;bottom:2%!important;width:72%!important;padding:5px!important}
+  .room-buttons{gap:4px!important}
+  .room-buttons button{font-size:10px!important;padding:7px 8px!important}
+}
 </style>
 </head>
 <body>
