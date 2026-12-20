@@ -456,3 +456,14 @@ renderStarter();renderDecor();load();
 </script>
 </body>
 </html>
+/* Put the kitchen doorway on the clear upper-left wall, above the counter. */
+.room-scene[data-room="kitchen"] .room-door{
+  left:4%!important;right:auto!important;top:7%!important;bottom:auto!important;
+  width:72px!important;height:108px!important;
+}
+@media(max-width:720px){
+  .room-scene[data-room="kitchen"] .room-door{
+    left:3%!important;right:auto!important;top:6%!important;bottom:auto!important;
+    width:58px!important;height:88px!important;
+  }
+}
