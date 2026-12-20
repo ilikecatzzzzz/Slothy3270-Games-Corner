@@ -325,6 +325,45 @@ button:disabled{opacity:.55}
 /* Keep the kitchen doorway on the opposite wall from the refrigerator. */
 .room-scene[data-room="kitchen"] .room-door{left:4%!important;right:auto!important}
 @media(max-width:720px){.room-scene[data-room="kitchen"] .room-door{left:3%!important;right:auto!important}}
+
+/* Refined bedroom bed and garden tree; no decorative doorway over counters. */
+.room-props .bed{
+  right:7%!important;bottom:10%!important;width:53%!important;height:31%!important;
+  background:linear-gradient(180deg,#f5e8df 0 20%,#b9a7d5 20% 100%)!important;
+  border:6px solid #806d9c!important;border-radius:18px 18px 12px 12px!important;
+  box-shadow:inset 0 7px 0 #fff9f1,0 8px 0 #665477,0 12px 16px #594a5030!important;
+}
+.room-props .bed:before{
+  content:"";position:absolute;left:7%;right:7%;top:24%;height:62%;
+  border-radius:12px;background:repeating-linear-gradient(0deg,#c7b7df 0 8px,#b6a4d2 8px 16px);
+  box-shadow:inset 0 0 0 2px #a18dbb;
+}
+.room-props .pillow{
+  right:13%!important;bottom:27%!important;width:19%!important;height:10%!important;
+  z-index:1;background:#fff8ed!important;border:2px solid #d8c9df;
+  border-radius:12px!important;box-shadow:0 3px 5px #70566b33!important;
+}
+.room-scene[data-room="bedroom"] .room-props .wardrobe{height:43%!important}
+.room-props .tree{
+  right:10%!important;top:auto!important;bottom:13%!important;
+  width:88px;height:142px;font-size:0!important;line-height:0;
+}
+.room-props .tree:before{
+  content:"";position:absolute;left:37px;bottom:0;width:16px;height:62px;
+  background:linear-gradient(90deg,#795034,#a87548,#70472f);
+  border-radius:5px 5px 2px 2px;box-shadow:3px 2px 0 #543b2b44;
+}
+.room-props .tree:after{
+  content:"";position:absolute;left:5px;top:0;width:78px;height:92px;
+  background:radial-gradient(circle at 30% 35%,#8fbd70 0 20%,transparent 21%),
+    radial-gradient(circle at 65% 30%,#6fa65e 0 24%,transparent 25%),
+    radial-gradient(circle at 48% 62%,#57934f 0 37%,transparent 38%);
+  filter:drop-shadow(0 4px 2px #345b3440);
+}
+.room-scene[data-room="kitchen"] .room-door,
+.room-scene[data-room="bedroom"] .room-door,
+.room-scene[data-room="garden"] .room-door,
+.room-scene[data-room="living"] .room-door{display:none!important}
 </style>
 </head>
 <body>
@@ -341,7 +380,7 @@ button:disabled{opacity:.55}
 <section id="game" class="hidden">
 <nav class="tabs"><button class="active" data-tab="home">🏡 Home</button><button data-tab="adopt">💗 Adopt pets</button><button data-tab="decorate">🪴 Decorate</button></nav>
 <div id="homeTab" class="game-layout">
-<div class="panel"><h2 id="roomTitle">Living Room</h2><div class="room"><div class="room-scene" data-room="living"><div class="window"></div><div class="sun"></div><div class="room-props" id="roomProps" aria-hidden="true"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label" id="roomLabel">LIVING ROOM</div><div class="room-door" aria-hidden="true">🚪</div></div><nav class="room-buttons room-door-buttons" aria-label="Choose a room"><button type="button" data-room="living" class="active">Living Room</button><button type="button" data-room="kitchen">Kitchen</button><button type="button" data-room="bedroom">Bedroom</button><button type="button" data-room="garden">Garden</button></nav></div><p class="muted room-hint">Your pets wander around the house by themselves. Choose a room to visit!</p></div>
+<div class="panel"><h2 id="roomTitle">Living Room</h2><div class="room"><div class="room-scene" data-room="living"><div class="window"></div><div class="sun"></div><div class="room-props" id="roomProps" aria-hidden="true"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label" id="roomLabel">LIVING ROOM</div></div><nav class="room-buttons room-door-buttons" aria-label="Choose a room"><button type="button" data-room="living" class="active">Living Room</button><button type="button" data-room="kitchen">Kitchen</button><button type="button" data-room="bedroom">Bedroom</button><button type="button" data-room="garden">Garden</button></nav></div><p class="muted room-hint">Your pets wander around the house by themselves. Choose a room to visit!</p></div>
 <aside class="side"><div class="panel"><h2>Your pets</h2><div id="petList" class="pet-list"></div><p class="notice" id="careNotice" aria-live="polite"></p></div><div class="panel"><h2>Activities</h2><p class="muted">Choose an activity when it is ready. Finish the little challenge to earn coins and care for your pets.</p><div class="actions"><button class="secondary" id="feedBtn">Feed · Play</button><button class="secondary" id="playBtn">Play · Play</button><button class="secondary" id="cleanBtn">Clean · Play</button><button class="secondary" id="restBtn">Rest · Play</button></div><div id="taskStatus" class="task-status" aria-live="polite"></div></div></aside></aside>
 </div>
 <div id="adoptTab" class="panel hidden"><h2>Find a new friend</h2><p class="muted">Adoption costs coins. Earn more by caring for the pets who already live with you.</p><div class="shop-grid" id="shopGrid"></div><p class="notice" id="shopNotice" aria-live="polite"></p><hr style="border-color:#514568;margin:20px 0"><h2>Dream up another pet</h2><p class="muted">Ask for an animal idea that isn't in the adoption list. New species must be real or clearly fictional, suitable for a friendly pet game, and kind to care for.</p><label class="field">Pet idea<input id="petIdea" maxlength="50" placeholder="e.g. red panda, gecko, or tiny dragon"></label><button class="tiny" id="suggestBtn">Check pet idea</button><p class="notice" id="suggestNotice" aria-live="polite">AI suggestions need a secure server-side API connection before this feature can go live.</p></div>
