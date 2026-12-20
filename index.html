@@ -1389,6 +1389,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       try{
         fill.style.width='38%';progressText.textContent='Uploading game details...';
         const result=await adminPost({action:'save_games',games:stagedGames});
+        if(!result.ok||result.saved!==stagedGames.length)throw new Error('The database did not confirm that every game was saved. Your staged games are still here; try again.');
         fill.style.width='72%';progressText.textContent='Refreshing Games page...';
         stagedGames=[];renderStagedGames();await loadCustomGames();await renderExistingGames();
         fill.style.width='100%';fill.classList.add('complete');
