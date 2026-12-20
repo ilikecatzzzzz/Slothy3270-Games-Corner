@@ -63,6 +63,27 @@
       if(list.children.length&&visible===0)message.textContent='No games match that search.';
     }
     let savedScrollY=0;
+    const CLOUD_SAVE_API='https://slothy3270s-games-corner.pages.dev/api/game-saves';
+    function replyToGame(frame,origin,requestId,type,payload){
+      try{frame.contentWindow.postMessage({type:'slothy-cloud-save:'+type,requestId,...payload},origin);}catch{}
+    }
+    window.addEventListener('message',async event=>{
+      const frame=[...document.querySelectorAll('.player iframe')].find(item=>item.contentWindow===event.source);
+      if(!frame||!frame.dataset.gameId||event.origin!==frame.dataset.gameOrigin)return;
+      const message=event.data;
+      if(!message||message.type!=='slothy-cloud-save'||!['load','save'].includes(message.action))return;
+      const requestId=typeof message.requestId==='string'?message.requestId.slice(0,80):'';
+      if(message.gameId!==frame.dataset.gameId)return;
+      try{
+        const response=await fetch(CLOUD_SAVE_API,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:message.action,gameId:frame.dataset.gameId,...(message.action==='save'?{data:message.data}:{})})});
+        const result=await response.json().catch(()=>({ok:false,error:'Cloud save returned an unreadable response.'}));
+        if(!response.ok||!result.ok)throw new Error(result.error||'Cloud save failed.');
+        if(message.action==='load')replyToGame(frame,event.origin,requestId,'load-result',{found:!!result.found,data:result.data??null,updatedAt:result.updatedAt??null});
+        else replyToGame(frame,event.origin,requestId,'save-result',{saved:true,updatedAt:result.updatedAt??null});
+      }catch(error){
+        replyToGame(frame,event.origin,requestId,message.action==='load'?'load-result':'save-result',{ok:false,error:error.message||'Cloud save failed.'});
+      }
+    });
     function measureFullscreenViewport(player){
       const viewport=window.visualViewport;
       const width=Math.round(viewport?.width||document.documentElement.clientWidth||window.innerWidth);
@@ -169,6 +190,9 @@
           close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
           const frame=document.createElement('iframe');
           frame.title=game.title;
+          frame.dataset.gameId=game.id;
+          try{frame.dataset.gameOrigin=new URL(game.url).origin;}catch{frame.dataset.gameOrigin='';}
+          frame.addEventListener('load',()=>{if(frame.src!=='about:blank'&&frame.dataset.gameOrigin)frame.contentWindow.postMessage({type:'slothy-cloud-save:ready',gameId:game.id},frame.dataset.gameOrigin);});
           frame.src='about:blank';
           frame.loading='lazy';
           frame.allowFullscreen=true;
