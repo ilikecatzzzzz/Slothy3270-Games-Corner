@@ -234,6 +234,15 @@ button:disabled{opacity:.55}
 @media(max-width:720px){.room-door{font-size:28px;left:1%}.room-door-buttons{left:8%;width:60%;gap:4px}.room-buttons button{font-size:10px;padding:6px}}
 @media(prefers-reduced-motion:reduce){.pet-stage .pet-sprite{animation:none!important;transition:none!important}}
 
+
+/* Fix room prop placement: keep furniture on the walls/floor, not floating */
+.room-scene>.shelf{display:none!important}
+.room-props .tree{top:auto!important;bottom:15%!important;font-size:64px;line-height:1}
+.room-props .flower{bottom:11%!important}
+.room-scene[data-room="kitchen"] .room-props .fridge{top:13%;height:40%}
+.room-scene[data-room="kitchen"] .room-props .counter{top:43%;height:12%}
+.room-scene[data-room="kitchen"] .room-props .cabinet{top:57%;height:23%}
+.room-scene[data-room="kitchen"] .room-props:before{content:"";position:absolute;z-index:1;left:8%;top:32%;width:43%;height:8px;background:#9b6d4d;border-radius:5px;box-shadow:0 4px 7px #6c543133,0 8px 0 -2px #c79b73}
 </style>
 </head>
 <body>
