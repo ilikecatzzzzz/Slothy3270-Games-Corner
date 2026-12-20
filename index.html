@@ -591,7 +591,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <p id="homeGifStatus" role="status" aria-live="polite">Loading popular GIFs…</p>
     <p class="giphy-attribution">Powered by GIPHY</p>
     <div class="customize-actions">
-      <button type="button" data-action="clear-home-gif">Remove background</button>
+      <button type="button" data-action="clear-home-gif">Reset to Default</button>
       <button type="button" data-action="close-customize">Cancel</button>
       <button type="button" class="apply-gif" data-action="apply-home-gif">Apply GIF</button>
     </div>
@@ -621,6 +621,15 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <button id="adminSetOwnerAccount" type="button">Set my logged-in account as owner</button>
         <label class="setting-toggle"><input id="adminOwnerEnabled" type="checkbox" disabled> Show OWNER badge</label>
         <p id="adminOwnerStatus" class="muted">Sign in to your Slothy account on Home, then set it as the owner account.</p>
+      </div>
+      <div class="admin-main">
+        <h3>Default Home GIF</h3>
+        <p class="muted">Use the GIF currently saved on your device as the default Home background for everyone. Visitors can still choose their own GIF and reset to this default.</p>
+        <div class="admin-actions" style="justify-content:flex-start">
+          <button class="primary" id="adminPublishHomeGif" type="button">Set my current GIF as site default</button>
+          <button id="adminClearHomeGif" type="button">Clear site default</button>
+        </div>
+        <p id="adminHomeGifStatus" class="muted" role="status" aria-live="polite">The current site default will load here.</p>
       </div>
       <div class="admin-main">
         <h3>Admin keyboard shortcut</h3>
@@ -694,6 +703,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     const homeGifSizeValue = document.getElementById('homeGifSizeValue');
     let giphyApiKey = '';
     let selectedHomeGif = null;
+    let siteDefaultHomeGif = null;
     let giphyRequestNumber = 0;
     let homeGifPosition = { x:50, y:50, scale:1 };
     let gifDragPoint = null;
@@ -840,8 +850,13 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       document.getElementById('gifSizeRow').hidden = true;
       homeGifPreview.removeAttribute('src');
       homeGifPosition = { x:50, y:50, scale:1 };
-      applyHomeGif('');
-      homeGifStatus.textContent = 'Home background removed.';
+      if (siteDefaultHomeGif?.url) {
+        applyHomeGif(siteDefaultHomeGif.url, siteDefaultHomeGif.position || {});
+        homeGifStatus.textContent = 'Your personal GIF was reset. The site default is now showing.';
+      } else {
+        applyHomeGif('');
+        homeGifStatus.textContent = 'Your personal GIF was removed. No site default is set yet.';
+      }
       for (const item of giphyResults.querySelectorAll('.giphy-result')) item.classList.remove('selected');
     }
     document.getElementById('customizeDialog').addEventListener('close', () => {
@@ -864,6 +879,19 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       const savedPosition = JSON.parse(localStorage.getItem('slothy_home_background_gif_position') || '{"x":50,"y":50}');
       if (saved) applyHomeGif(saved, savedPosition);
     } catch {}
+    async function loadSiteDefaultHomeGif() {
+      try {
+        const response = await fetch('/api/games', { cache:'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        siteDefaultHomeGif = data.homeGifDefault?.url ? data.homeGifDefault : null;
+        const personalGif = localStorage.getItem('slothy_home_background_gif');
+        if (!personalGif && siteDefaultHomeGif?.url) {
+          applyHomeGif(siteDefaultHomeGif.url, siteDefaultHomeGif.position || {});
+        }
+      } catch {}
+    }
+    loadSiteDefaultHomeGif();
     function addCalendarMonths(date, count) {
       const next = new Date(date);
       const day = next.getDate();
@@ -1347,6 +1375,28 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     const gamesAdminDialog=document.getElementById('gamesAdminDialog');
     const adminStatus=document.getElementById('adminStatus');
     function adminPost(payload){return fetch('/api/games',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Admin request failed.');return d;});}
+    const adminHomeGifStatus=document.getElementById('adminHomeGifStatus');
+    document.getElementById('adminPublishHomeGif').addEventListener('click',async()=>{
+      const url=localStorage.getItem('slothy_home_background_gif')||'';
+      if(!url){adminHomeGifStatus.textContent='Choose and Apply a GIF on your device first, then publish it here.';return;}
+      let position={x:50,y:50,scale:1};
+      try{position=JSON.parse(localStorage.getItem('slothy_home_background_gif_position')||'{}')||position;}catch{}
+      const button=document.getElementById('adminPublishHomeGif');
+      button.disabled=true;adminHomeGifStatus.textContent='Publishing your current GIF as the site default...';
+      try{
+        const result=await adminPost({action:'set_home_gif_default',url,position});
+        siteDefaultHomeGif=result.homeGifDefault;
+        adminHomeGifStatus.textContent='Your current Home GIF is now the default for everyone. Visitors can still customize their own.';
+      }catch(error){adminHomeGifStatus.textContent=error.message||'Could not publish the default GIF.';}
+      finally{button.disabled=false;}
+    });
+    document.getElementById('adminClearHomeGif').addEventListener('click',async()=>{
+      const button=document.getElementById('adminClearHomeGif');
+      button.disabled=true;adminHomeGifStatus.textContent='Clearing the site default...';
+      try{await adminPost({action:'clear_home_gif_default'});siteDefaultHomeGif=null;adminHomeGifStatus.textContent='Site default cleared. Visitors will see their own GIF or no background.';}
+      catch(error){adminHomeGifStatus.textContent=error.message||'Could not clear the site default.';}
+      finally{button.disabled=false;}
+    });
     function showAdminView(view){document.getElementById('adminUnlockView').hidden=view!=='unlock';document.getElementById('adminPanelView').hidden=view!=='panel';document.getElementById('adminAddGameView').hidden=view!=='add';}
     async function openGamesAdmin(){
       adminStatus.textContent='Checking admin access...';
