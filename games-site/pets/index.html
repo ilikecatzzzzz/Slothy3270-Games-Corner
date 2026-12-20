@@ -134,6 +134,8 @@ h2{font-size:21px}
 <script>
 const PETS=[
 {id:'cat',name:'Cat',kind:'cat',cost:0,colors:['#f2b66d','#eee5dc','#8b8b9d','#d98f9b'],desc:'A purr-fect roommate.'},
+{id:'abyssinian-brown',name:'Brown Abyssinian',kind:'abyssinian-brown',cost:65,colors:['#985b37'],desc:'A warm brown coat with a soft golden glow.'},
+{id:'abyssinian-orange',name:'Orange Abyssinian',kind:'abyssinian-orange',cost:65,colors:['#d77a35'],desc:'A sunny copper coat and curious eyes.'},
 {id:'dog',name:'Dog',kind:'dog',cost:0,colors:['#bd895f','#e5d5b6','#6f5145'],desc:'A loyal, bouncy friend.'},
 {id:'bunny',name:'Bunny',kind:'bunny',cost:0,colors:['#eee4dc','#c99cae','#9d9aa8'],desc:'Soft ears, tiny hops.'},
 {id:'sloth',name:'Sloth',kind:'sloth',cost:0,colors:['#a98b67','#8d765f'],desc:'The chillest housemate.'},
@@ -159,7 +161,7 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy'){
  const ear=(x,y,rot,inner=true)=>{c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=dark;c.beginPath();c.moveTo(-14,10);c.quadraticCurveTo(-13,-24,0,-29);c.quadraticCurveTo(15,-14,14,10);c.closePath();c.fill();c.fillStyle=light;c.beginPath();c.moveTo(-7,5);c.quadraticCurveTo(-7,-12,0,-18);c.quadraticCurveTo(8,-7,8,5);c.closePath();c.fill();if(inner){c.fillStyle=pink;c.beginPath();c.moveTo(-4,3);c.quadraticCurveTo(-3,-8,0,-11);c.quadraticCurveTo(5,-3,4,3);c.fill()}c.restore()};
  // Distinct silhouettes and ear shapes for each species.
  if(kind==='bunny'){ear(66,46,-.22);ear(108,46,.22)}
- else if(kind==='cat'||kind==='fox'||kind==='raccoon'){ear(61,65,-.42,false);ear(115,65,.42,false)}
+ else if(kind==='cat'||kind==='abyssinian-brown'||kind==='abyssinian-orange'||kind==='fox'||kind==='raccoon'){ear(61,65,-.42,false);ear(115,65,.42,false)}
  else if(kind==='dog'){ear(57,73,-.55,false);ear(119,73,.55,false)}
  else if(kind==='sloth'){shape(58,68,18,23,base);shape(118,68,18,23,base)}
  else if(kind==='jimothy'){shape(88,89,33,27,'#858b98');shape(88,119,40,25,'#747b89');shape(58,73,14,17,'#747b89');shape(118,73,14,17,'#747b89')}
@@ -175,8 +177,16 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy'){
  else {shape(88,112,43,34,kind==='sloth'?dark:base);shape(88,82,kind==='capybara'?40:38,34,base);if(kind==='fox'){c.fillStyle=cream;c.beginPath();c.moveTo(60,91);c.quadraticCurveTo(88,116,116,91);c.quadraticCurveTo(111,127,88,128);c.quadraticCurveTo(65,127,60,91);c.fill()}if(kind==='axolotl')shape(88,112,24,16,light)}
  // Feet and tail.
  for(const x of [61,115]){shape(x,137,14,10,dark);shape(x,134,10,7,light)}
- if(kind==='cat'||kind==='dog'||kind==='fox'||kind==='raccoon'){c.strokeStyle=kind==='raccoon'?'#565b67':dark;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(124,119);c.quadraticCurveTo(157,124,147,91);c.stroke();if(kind==='raccoon'){c.strokeStyle='#e6e0d5';c.lineWidth=5;c.beginPath();c.moveTo(145,104);c.lineTo(151,111);c.stroke()}}
+ if(kind==='cat'||kind==='abyssinian-brown'||kind==='abyssinian-orange'||kind==='dog'||kind==='fox'||kind==='raccoon'){c.strokeStyle=kind==='raccoon'?'#565b67':dark;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(124,119);c.quadraticCurveTo(157,124,147,91);c.stroke();if(kind==='raccoon'){c.strokeStyle='#e6e0d5';c.lineWidth=5;c.beginPath();c.moveTo(145,104);c.lineTo(151,111);c.stroke()}}
  if(kind==='sloth'){shape(88,88,29,25,cream);shape(72,84,10,14,dark);shape(104,84,10,14,dark)}
+ // Abyssinian coats have a warm ticked look and fine forehead markings.
+ if(kind==='abyssinian-brown'||kind==='abyssinian-orange'){
+  c.save();c.strokeStyle=kind==='abyssinian-brown'?'#d49a62':'#f4b56d';c.lineWidth=2.2;c.lineCap='round';
+  for(let i=0;i<5;i++){const x=69+i*9;c.beginPath();c.moveTo(x,60+(i%2)*3);c.lineTo(x+2,69+(i%2)*2);c.stroke()}
+  c.strokeStyle=kind==='abyssinian-brown'?'#70452f':'#a95027';c.lineWidth=1.6;
+  for(const x of [57,64,112,119]){c.beginPath();c.moveTo(x,115);c.lineTo(x+4,121);c.stroke()}
+  c.restore();
+ }
  // Face: soft cheeks, eyes, nose and smile.
  if(kind!=='bird'){shape(70,102,7,4,'#e99a94aa');shape(106,102,7,4,'#e99a94aa')}
  c.fillStyle=ink;
@@ -185,7 +195,7 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy'){
  c.fillStyle='#fff';shape(76,85,1.2,1.5,'#fff');shape(102,85,1.2,1.5,'#fff');
  if(kind!=='bird'&&kind!=='frog'){shape(88,99,4,3,pink);c.strokeStyle=ink;c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.moveTo(88,102);c.quadraticCurveTo(84,109,80,105);c.moveTo(88,102);c.quadraticCurveTo(92,109,96,105);c.stroke()}
  if(kind==='frog'){c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.arc(88,100,12,.2,Math.PI-.2);c.stroke()}
- if(kind==='cat'){c.strokeStyle=cream;c.lineWidth=1.5;c.beginPath();c.moveTo(66,101);c.lineTo(45,97);c.moveTo(67,106);c.lineTo(47,110);c.moveTo(110,101);c.lineTo(131,97);c.moveTo(109,106);c.lineTo(129,110);c.stroke()}
+ if(kind==='cat'||kind==='abyssinian-brown'||kind==='abyssinian-orange'){c.strokeStyle=cream;c.lineWidth=1.5;c.beginPath();c.moveTo(66,101);c.lineTo(45,97);c.moveTo(67,106);c.lineTo(47,110);c.moveTo(110,101);c.lineTo(131,97);c.moveTo(109,106);c.lineTo(129,110);c.stroke()}
  if(kind==='capybara'){shape(88,98,8,6,dark)}
  if(kind==='hedgehog'){shape(88,103,24,19,light)}
  c.restore();
