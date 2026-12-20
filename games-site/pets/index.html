@@ -300,6 +300,12 @@ button:disabled{opacity:.55}
 .room-scene>.room-props{z-index:2!important}
 .room-scene>.pet-stage{z-index:3!important}
 .room-scene>.room-label{z-index:4!important}
+
+/* Keep the living-room furniture together on the rug: couch at the back, table in front. */
+.room-scene[data-room="living"]>.rug{left:13%!important;width:74%!important;bottom:6%!important;height:25%!important}
+.room-scene[data-room="living"]>.room-props .sofa{left:25%!important;right:auto!important;width:46%!important;bottom:22%!important;height:21%!important}
+.room-scene[data-room="living"]>.room-props .table{left:39%!important;right:auto!important;width:24%!important;bottom:8%!important;height:8%!important}
+.room-scene[data-room="living"]>.room-props .plant{right:9%!important;bottom:24%!important}
 </style>
 </head>
 <body>
