@@ -321,6 +321,10 @@ button:disabled{opacity:.55}
 .room-scene[data-room="living"]>.room-props .sofa:before{
  background:#8f101d!important;border-color:#171719!important;
 }
+
+/* Keep the kitchen doorway on the opposite wall from the refrigerator. */
+.room-scene[data-room="kitchen"] .room-door{left:4%!important;right:auto!important}
+@media(max-width:720px){.room-scene[data-room="kitchen"] .room-door{left:3%!important;right:auto!important}}
 </style>
 </head>
 <body>
