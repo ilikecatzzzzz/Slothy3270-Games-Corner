@@ -73,7 +73,8 @@ function looksInappropriateSuggestion(value) {
   ];
   return checks.some(pattern => pattern.test(text));
 }
-\nfunction error(message, status = 400) {
+
+function error(message, status = 400) {
   return json({ error: message }, status);
 }
 
