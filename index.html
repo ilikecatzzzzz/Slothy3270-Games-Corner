@@ -1399,16 +1399,21 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       devShortcutBadge.textContent=devNotificationCount>99?'99+':String(devNotificationCount);
       devShortcutBadge.hidden=devNotificationCount===0;
     }
-    function setDevShortcutEnabled(enabled){
-      const on=!!enabled;
-      devShortcutButton.classList.toggle('enabled',on);
-      adminDevShortcutEnabled.checked=on;
-      try{localStorage.setItem(DEV_SHORTCUT_STORAGE_KEY,on?'1':'0');}catch(error){console.warn('Could not save Dev Menu shortcut preference.',error);}
+    async function setDevShortcutEnabled(enabled){
+      const on=!!enabled;adminDevShortcutEnabled.disabled=true;
+      try{
+        const response=await fetch('/api/dev-shortcut',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:on})});
+        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Could not save shared shortcut setting.');
+        devShortcutButton.classList.toggle('enabled',data.enabled);adminDevShortcutEnabled.checked=data.enabled;
+        try{localStorage.setItem(DEV_SHORTCUT_STORAGE_KEY,data.enabled?'1':'0');}catch(error){}
+      }catch(error){adminDevShortcutEnabled.checked=devShortcutButton.classList.contains('enabled');const status=document.getElementById('adminStatus');if(status)status.textContent=error.message;}
+      finally{adminDevShortcutEnabled.disabled=false;}
     }
-    let devShortcutPreference=false;
-    try{devShortcutPreference=localStorage.getItem(DEV_SHORTCUT_STORAGE_KEY)==='1';}catch(error){}
-    devShortcutButton.classList.toggle('enabled',devShortcutPreference);
-    adminDevShortcutEnabled.checked=devShortcutPreference;
+    async function loadDevShortcutPreference(){
+      try{const response=await fetch('/api/dev-shortcut',{cache:'no-store'});if(!response.ok)throw new Error();const data=await response.json();devShortcutButton.classList.toggle('enabled',data.enabled===true);adminDevShortcutEnabled.checked=data.enabled===true;try{localStorage.setItem(DEV_SHORTCUT_STORAGE_KEY,data.enabled?'1':'0');}catch(error){}}
+      catch(error){let fallback=false;try{fallback=localStorage.getItem(DEV_SHORTCUT_STORAGE_KEY)==='1';}catch(error){}devShortcutButton.classList.toggle('enabled',fallback);adminDevShortcutEnabled.checked=fallback;}
+    }
+    loadDevShortcutPreference();
     devShortcutButton.addEventListener('click',()=>openGamesAdmin());
     adminDevShortcutEnabled.addEventListener('change',()=>setDevShortcutEnabled(adminDevShortcutEnabled.checked));
 
@@ -1600,6 +1605,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       }applyGameSearch();}catch(error){console.warn('Could not load shared games.',error);}
     }
     function applyGameSearch(){const cards=[...document.querySelectorAll('#games .game-card')];for(const card of cards)card.hidden=false;const noResults=document.getElementById('noResults');if(noResults)noResults.hidden=true;}
+    if(location.hash==='#dev-menu'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openGamesAdmin(),250);}
     if (gamesAdminDialog) document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
 
     loadCustomGames();
