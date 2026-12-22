@@ -378,9 +378,14 @@ button:disabled{opacity:.55}
 .room-scene[data-room="bedroom"] .room-door,
 .room-scene[data-room="garden"] .room-door,
 .room-scene[data-room="living"] .room-door{display:none!important}
+
+#petsDevShortcut{position:fixed;top:16px;right:16px;z-index:2147483647;display:none;align-items:center;justify-content:center;min-width:112px;height:42px;padding:0 15px;border:1px solid #777;border-radius:5px;background:#111;color:#fff;font:800 13px ui-monospace,monospace;letter-spacing:1.2px;box-shadow:0 3px 14px #0009;cursor:pointer}
+#petsDevShortcut.enabled{display:flex}
+#petsDevShortcut .bubble{position:absolute;top:-8px;left:-8px;width:12px;height:12px;border-radius:50%;background:#e53935;border:1px solid #050505}
 </style>
 </head>
 <body>
+<button id="petsDevShortcut" type="button" aria-label="Open Dev Menu"><span class="bubble" aria-hidden="true"></span>DEV MENU</button>
 <main class="shell">
 <header class="top"><div class="logo">FUN <span>COZY PETS</span> ✦</div><div class="coins" id="coinBadge">🪙 30 coins</div></header>
 <section id="welcome" class="panel">
@@ -405,6 +410,11 @@ button:disabled{opacity:.55}
 <div id="activityModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="activityTitle"><div class="modal-card activity-card"><p class="eyebrow">PET ACTIVITY</p><h2 id="activityTitle">A little activity</h2><p class="muted" id="activityPrompt"></p><div id="activityChoices" class="activity-choices"></div><p class="notice" id="activityFeedback" aria-live="polite"></p><div class="modal-actions"><button class="tiny" id="closeActivity">Close</button></div></div></div>
 <div id="renameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="renameTitle"><div class="modal-card"><h2 id="renameTitle">Name your pet</h2><label class="field">Pet name<input id="petNameInput" maxlength="18" placeholder="A lovely name"></label><div class="modal-actions"><button class="tiny" id="skipName">Skip</button><button class="primary" id="savePetName">Save name</button></div></div></div>
 <script>
+const PETS_DEV_SHORTCUT_API='https://slothy3270s-games-corner.pages.dev/api/dev-shortcut';
+const petsDevShortcut=document.getElementById('petsDevShortcut');
+async function syncPetsDevShortcut(){try{const response=await fetch(PETS_DEV_SHORTCUT_API,{cache:'no-store',mode:'cors'});if(!response.ok)throw new Error();const data=await response.json();petsDevShortcut.classList.toggle('enabled',data.enabled===true);}catch(error){petsDevShortcut.classList.remove('enabled');}}
+petsDevShortcut.addEventListener('click',()=>{location.href='https://slothy3270s-games-corner.pages.dev/#dev-menu';});
+syncPetsDevShortcut();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPetsDevShortcut();});
 const PETS=[
 {id:'cat',name:'Cat',kind:'cat',cost:0,colors:['#f2b66d','#eee5dc','#8b8b9d','#d98f9b'],desc:'A purr-fect roommate.'},
 {id:'abyssinian-brown',name:'Brown Abyssinian',kind:'abyssinian-brown',cost:65,colors:['#985b37'],desc:'A warm brown coat with a soft golden glow.'},
