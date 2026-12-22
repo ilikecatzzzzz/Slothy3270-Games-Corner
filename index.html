@@ -191,6 +191,11 @@
     .admin-actions button,.admin-main button { min-height:38px; padding:0 14px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
     .admin-actions button.primary,.admin-main button.primary { background:#f5f5f5; color:#050505; border-color:#f5f5f5; }
     .admin-main { border-top:1px solid #333; margin-top:16px; padding-top:16px; }
+    #devShortcutButton{position:fixed;right:18px;bottom:18px;z-index:9998;width:48px;height:48px;border:1px solid #777;border-radius:50%;background:#111;color:#fff;display:none;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 3px 14px #0009}
+    #devShortcutButton.enabled{display:flex}
+    #devShortcutBadge{position:absolute;top:-7px;left:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;line-height:19px;text-align:center;font-weight:700;border:1px solid #050505}
+    #devShortcutBadge[hidden]{display:none}
+
     .admin-game-row { padding:9px; margin:7px 0; border:1px solid #333; color:#ddd; overflow-wrap:anywhere; }
 
     .thumbnail-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:8px;padding:8px;border:1px solid #292929;background:#080808}
@@ -632,6 +637,11 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <p id="adminHomeGifStatus" class="muted" role="status" aria-live="polite">The current site default will load here.</p>
       </div>
       <div class="admin-main">
+        <h3>Dev Menu shortcut &amp; notifications</h3>
+        <p class="muted">Enable the floating Dev Menu shortcut and notification alerts together.</p>
+        <label class="setting-toggle"><input id="adminDevShortcutEnabled" type="checkbox"> Enable Dev Menu shortcut and notifications</label>
+      </div>
+      <div class="admin-main">
         <h3>Admin keyboard shortcut</h3>
         <form id="adminKeybindForm">
           <input class="admin-field" id="adminKeybindCapture" aria-label="Keyboard shortcut" readonly value="CTRL+F">
@@ -669,6 +679,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <p id="adminStatus" role="status" aria-live="polite"></p>
     <div class="admin-actions"><button id="adminCloseButton" type="button">Close</button></div>
   </dialog>
+  <button id="devShortcutButton" type="button" aria-label="Open Dev Menu" title="Open Dev Menu">
+    &lt;/&gt;<span id="devShortcutBadge" hidden aria-label="Unread notifications">0</span>
+  </button>
   <script>
     function showAboutTab(tabName) {
       const creator = tabName === 'creator';
@@ -1371,6 +1384,29 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
 
     // Shared games and private site-owner controls.
     let adminKeybind='CTRL+F';
+    const DEV_SHORTCUT_STORAGE_KEY='slothy_dev_shortcut_notifications';
+    const devShortcutButton=document.getElementById('devShortcutButton');
+    const devShortcutBadge=document.getElementById('devShortcutBadge');
+    const adminDevShortcutEnabled=document.getElementById('adminDevShortcutEnabled');
+    let devNotificationCount=0;
+    function setDevNotificationCount(count){
+      devNotificationCount=Math.max(0,Math.floor(Number(count)||0));
+      devShortcutBadge.textContent=devNotificationCount>99?'99+':String(devNotificationCount);
+      devShortcutBadge.hidden=devNotificationCount===0;
+    }
+    function setDevShortcutEnabled(enabled){
+      const on=!!enabled;
+      devShortcutButton.classList.toggle('enabled',on);
+      adminDevShortcutEnabled.checked=on;
+      try{localStorage.setItem(DEV_SHORTCUT_STORAGE_KEY,on?'1':'0');}catch(error){console.warn('Could not save Dev Menu shortcut preference.',error);}
+    }
+    let devShortcutPreference=false;
+    try{devShortcutPreference=localStorage.getItem(DEV_SHORTCUT_STORAGE_KEY)==='1';}catch(error){}
+    devShortcutButton.classList.toggle('enabled',devShortcutPreference);
+    adminDevShortcutEnabled.checked=devShortcutPreference;
+    devShortcutButton.addEventListener('click',()=>openGamesAdmin());
+    adminDevShortcutEnabled.addEventListener('change',()=>setDevShortcutEnabled(adminDevShortcutEnabled.checked));
+
     let stagedGames=[];
     const gamesAdminDialog=document.getElementById('gamesAdminDialog');
     const adminStatus=document.getElementById('adminStatus');
@@ -1401,7 +1437,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     async function openGamesAdmin(){
       adminStatus.textContent='Checking admin access...';
       if(!gamesAdminDialog.open)gamesAdminDialog.showModal();
-      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();adminStatus.textContent='';}
+      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;adminDevShortcutEnabled.checked=devShortcutButton.classList.contains('enabled');document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();adminStatus.textContent='';}
       catch{showAdminView('unlock');document.getElementById('adminUnlockPassword').value='';document.getElementById('adminUnlockPassword').focus();adminStatus.textContent='';}
     }
     if (gamesAdminDialog) {
