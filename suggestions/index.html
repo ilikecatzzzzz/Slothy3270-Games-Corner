@@ -11,6 +11,7 @@
 :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;background:#080808;color:#f2f2f2}
 html,body{margin:0;min-height:100%;background:#080808}
 body{font-size:15px;line-height:1.45}
+#suggestionsDevLink{position:fixed;top:10px;right:12px;z-index:9999;padding:9px 12px;border:1px solid #777;background:#111;color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:1px}#suggestionsDevLink:hover{background:#292929}
 
 main{width:min(820px,calc(100% - 32px));margin:26px auto 24px}
 h1{margin:0 0 5px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.5px}
@@ -57,6 +58,7 @@ footer{padding:0 16px 12px;text-align:center;color:#666;font-size:11px}
 body:has(.account-gate:not([hidden])){overflow:hidden}</style>
 </head>
 <body>
+<a id="suggestionsDevLink" href="https://slothy3270s-games-corner.pages.dev/#dev-menu">DEV MENU</a>
 <section id="accountGate" class="account-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="account-gate-card"><h2 id="gateTitle">Create your account</h2><div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
  <form id="gateForm"><label for="gateName">Name / Username</label><input id="gateName" type="text" minlength="3" maxlength="18" autocomplete="off" autocapitalize="none" placeholder="Choose a username" required>
