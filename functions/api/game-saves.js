@@ -1,10 +1,10 @@
-const ALLOWED_ORIGIN = "https://slothy3270-games.pages.dev";
+const ALLOWED_ORIGINS = new Set(["https://slothy3270-games.pages.dev","https://slothy3270s-games-corner.pages.dev"]);
 const MAX_SAVE_BYTES = 100000;
 
 function json(data, status=200, origin="") {
   const headers = { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "Vary":"Origin" };
-  if (origin === ALLOWED_ORIGIN) {
-    headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN;
+  if (ALLOWED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Credentials"] = "true";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
     headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
@@ -29,9 +29,9 @@ function fail(message,status,origin){return json({ok:false,error:message},status
 
 export async function onRequest({request,env}) {
   const origin=request.headers.get("Origin")||"";
-  if(origin!==ALLOWED_ORIGIN)return fail("This game-save request is not allowed.",403,"");
+  if(!ALLOWED_ORIGINS.has(origin))return fail("This game-save request is not allowed.",403,"");
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{
-    "Access-Control-Allow-Origin":ALLOWED_ORIGIN,
+    "Access-Control-Allow-Origin":origin,
     "Access-Control-Allow-Credentials":"true",
     "Access-Control-Allow-Headers":"Content-Type",
     "Access-Control-Allow-Methods":"POST, OPTIONS",
@@ -45,8 +45,10 @@ export async function onRequest({request,env}) {
   const user=await currentUser(request,db);if(!user)return fail("Sign in to your Slothy3270 account to use cloud saves.",401,origin);
   const gameId=typeof body.gameId==="string"?body.gameId:"";
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(gameId))return fail("Invalid game.",400,origin);
-  const game=await db.prepare("SELECT id FROM site_games WHERE id=?").bind(gameId).first();
-  if(!game)return fail("This game is no longer in the library.",404,origin);
+  if(gameId!=="fun-cozy-pets"){
+    const game=await db.prepare("SELECT id FROM site_games WHERE id=?").bind(gameId).first();
+    if(!game)return fail("This game is no longer in the library.",404,origin);
+  }
   await db.prepare("CREATE TABLE IF NOT EXISTS game_saves (user_id TEXT NOT NULL, game_id TEXT NOT NULL, save_data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,game_id))").run();
   if(body.action==="load"){
     const row=await db.prepare("SELECT save_data,updated_at FROM game_saves WHERE user_id=? AND game_id=?").bind(user.id,gameId).first();
