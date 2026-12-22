@@ -999,9 +999,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         panel.style.setProperty('display', active ? 'block' : 'none', 'important');
       });
       document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
-      if (tabName === 'about') {
-        if (location.hash !== '#about') history.replaceState(null, '', '#about');
-      } else if (location.hash === '#about') {
+      if (tabName === 'about' || tabName === 'suggestions') {
+        if (location.hash !== '#' + tabName) history.replaceState(null, '', '#' + tabName);
+      } else if (location.hash === '#about' || location.hash === '#suggestions') {
         history.replaceState(null, '', location.pathname + location.search);
       }
       const customizeButton = document.getElementById('customizeHomeButton');
@@ -1384,8 +1384,10 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     initializeAccountGate();
     if (location.pathname.replace(/\/+$/, '') === '/games') showTab('games');
     else if (location.hash === '#about') showTab('about');
+    else if (location.hash === '#suggestions') showTab('suggestions');
     window.addEventListener('hashchange', () => {
       if (location.hash === '#about') showTab('about');
+      else if (location.hash === '#suggestions') showTab('suggestions');
     });
 
     document.getElementById('saveAccountNameButton').addEventListener('click',async()=>{
