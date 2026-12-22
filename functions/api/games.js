@@ -77,6 +77,11 @@ export async function onRequest({request,env}) {
     try{homeGifPosition=JSON.parse(homeGifPositionRaw||'{"x":50,"y":50,"scale":1}')||homeGifPosition;}catch{}
     const homeGifDefault=typeof homeGifRaw==="string"&&homeGifRaw?{url:homeGifRaw,position:homeGifPosition}:null;
     const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:typeof thumbs[g.id]==="string"?thumbs[g.id]:"",thumbnailView:views[g.id]||{x:50,y:50,scale:1}}));
+    if(url.searchParams.get("mode")==="suggestion-count") {
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
+      const unread=await db.prepare("SELECT COUNT(*) AS total FROM site_suggestions s LEFT JOIN site_suggestion_reads r ON r.suggestion_id=s.id WHERE r.suggestion_id IS NULL").first();
+      return json({unreadCount:Number(unread?.total)||0});
+    }
     if(url.searchParams.get("mode")==="suggestions") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
