@@ -191,7 +191,7 @@
     .admin-actions button,.admin-main button { min-height:38px; padding:0 14px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
     .admin-actions button.primary,.admin-main button.primary { background:#f5f5f5; color:#050505; border-color:#f5f5f5; }
     .admin-main { border-top:1px solid #333; margin-top:16px; padding-top:16px; }
-    #devShortcutButton{position:fixed!important;top:16px!important;right:18px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;min-width:112px;height:42px;padding:0 15px;border:1px solid #777;border-radius:5px;background:#111;color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;letter-spacing:1.2px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0009;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+    #devShortcutButton{position:sticky!important;top:8px!important;z-index:2147483647!important;min-width:112px;height:42px;width:max-content;margin:8px 12px 8px auto;padding:0 15px;border:1px solid #777;border-radius:5px;background:#111;color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;letter-spacing:1.2px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0009;pointer-events:auto!important;visibility:visible!important;opacity:1!important}
     #devShortcutButton.enabled{display:flex!important}
     #devShortcutBadge{position:absolute;top:-9px;left:-9px;min-width:20px;height:20px;padding:0 5px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:800;border:1px solid #050505}
     #devShortcutBadge[hidden]{display:none}
@@ -937,10 +937,9 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     document.getElementById('customizeHomeButton').hidden = !document.getElementById('home').classList.contains('active');
 
     function showTab(tabName) {
-      // Keep the Dev Menu shortcut above every page panel when navigating.
+      // Keep the shortcut inside the active panel so Google Sites' embed can display it on every tab.
       const shortcut=document.getElementById('devShortcutButton');
-      if(shortcut && shortcut.parentElement!==document.body) document.body.appendChild(shortcut);
-      // Do not reset shortcut visibility during tab changes; the shared preference loader owns it.
+      // Visibility is controlled only by the shared preference; tab changes never open the Dev Menu.
       const target = document.getElementById(tabName);
       if (!target || !target.classList.contains('panel')) return;
       document.querySelectorAll('main > .panel').forEach(panel => {
@@ -949,6 +948,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         panel.hidden = !active;
         panel.style.setProperty('display', active ? 'block' : 'none', 'important');
       });
+      if(shortcut && shortcut.parentElement!==target) target.prepend(shortcut);
       document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tabName));
       if (tabName === 'about') {
         if (location.hash !== '#about') history.replaceState(null, '', '#about');
@@ -1400,11 +1400,12 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     }
     function applyDevShortcutVisibility(enabled){
       if(!devShortcutButton)return;
-      if(devShortcutButton.parentElement!==document.body)document.body.appendChild(devShortcutButton);
+      const activePanel=document.querySelector('main > .panel.active')||document.querySelector('main > .panel');
+      if(activePanel && devShortcutButton.parentElement!==activePanel)activePanel.prepend(devShortcutButton);
       const visible=!!enabled;
       devShortcutButton.classList.toggle('enabled',visible);
       devShortcutButton.style.setProperty('display',visible?'flex':'none','important');
-      devShortcutButton.style.setProperty('position','fixed','important');
+      devShortcutButton.style.setProperty('position','sticky','important');
       devShortcutButton.style.setProperty('z-index','2147483647','important');
     }
     async function setDevShortcutEnabled(enabled){
