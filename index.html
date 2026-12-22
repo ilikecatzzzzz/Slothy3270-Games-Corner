@@ -465,7 +465,6 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <button type="button" data-tab="games" onclick="showTab('games')">Games</button>
     <button type="button" data-tab="chat" onclick="showTab('chat')">Chat</button>
     <button type="button" data-tab="about" onclick="showTab('about')">About</button>
-    <button type="button" data-tab="suggestions" onclick="showTab('suggestions')">Suggestions</button>
   </nav>
   <main>
     <section id="home" class="panel active">
@@ -558,34 +557,6 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <section id="aboutCreatorPanel" class="about-panel" role="tabpanel" aria-labelledby="aboutCreatorTab" hidden>
           <article class="game-card"><h2>About Creator</h2><p class="muted">The creator was bored and decided to make this site :P</p></article>
         </section>
-      </div>
-    </section>
-    <section id="suggestions" class="panel" hidden>
-      <div class="content-area suggestions-area">
-        <h1 class="section-title">Suggestions</h1>
-        <form id="suggestionForm" class="suggestion-form">
-          <fieldset class="suggestion-question">
-            <legend>What are you suggesting <span aria-hidden="true">*</span></legend>
-            <label><input type="radio" name="suggestionCategory" value="New game" required> New game</label>
-            <label><input type="radio" name="suggestionCategory" value="Game blocked report" required> Game blocked report</label>
-            <label><input type="radio" name="suggestionCategory" value="New feature" required> New feature</label>
-            <label><input type="radio" name="suggestionCategory" value="Bug reports" required> Bug reports</label>
-            <label><input type="radio" name="suggestionCategory" value="New page" required> New page</label>
-            <label><input type="radio" name="suggestionCategory" value="Chat improvements" required> Chat improvements</label>
-            <label><input type="radio" name="suggestionCategory" value="Website design change" required> Website design change</label>
-            <label><input type="radio" name="suggestionCategory" value="Background and themes" required> Background and themes</label>
-            <label><input type="radio" name="suggestionCategory" value="School tools" required> School tools</label>
-            <label><input type="radio" name="suggestionCategory" value="Special request" required> Special request</label>
-            <label><input type="radio" name="suggestionCategory" value="Settings" required> Settings</label>
-            <label><input type="radio" name="suggestionCategory" value="Other" required> Other</label>
-          </fieldset>
-          <div class="suggestion-question suggestion-report-question">
-            <label for="suggestionReport">According to suggestion report <span aria-hidden="true">*</span></label>
-            <textarea id="suggestionReport" name="report" maxlength="2000" placeholder="Your answer" required></textarea>
-          </div>
-          <p id="suggestionStatus" class="suggestion-status" role="status" aria-live="polite"></p>
-          <div class="suggestion-submit-row"><button type="submit" id="suggestionSubmit">Submit</button></div>
-        </form>
       </div>
     </section>
   </main>
