@@ -1484,12 +1484,14 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     });
     async function refreshSuggestionNotifications(){
       try{
-        const response=await fetch('/api/games?mode=suggestions',{credentials:'same-origin',cache:'no-store'});
+        const response=await fetch('/api/games?mode=suggestion-count',{credentials:'same-origin',cache:'no-store'});
         if(!response.ok)return;
         const data=await response.json();
         setDevNotificationCount(data.unreadCount||0);
       }catch(error){}
     }
+    refreshSuggestionNotifications();
+    setInterval(refreshSuggestionNotifications,15000);
     async function loadAdminSuggestions(markRead=false){
       const list=document.getElementById('adminSuggestionsList');
       const unreadLabel=document.getElementById('adminSuggestionsUnread');
