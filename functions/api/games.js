@@ -77,6 +77,20 @@ export async function onRequest({request,env}) {
     try{homeGifPosition=JSON.parse(homeGifPositionRaw||'{"x":50,"y":50,"scale":1}')||homeGifPosition;}catch{}
     const homeGifDefault=typeof homeGifRaw==="string"&&homeGifRaw?{url:homeGifRaw,position:homeGifPosition}:null;
     const gameRows=(games.results||[]).map(g=>({...g,thumbnailUrl:typeof thumbs[g.id]==="string"?thumbs[g.id]:"",thumbnailView:views[g.id]||{x:50,y:50,scale:1}}));
+    if(url.searchParams.get("mode")==="suggestion-count") {
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
+      const unread=await db.prepare("SELECT COUNT(*) AS total FROM site_suggestions s LEFT JOIN site_suggestion_reads r ON r.suggestion_id=s.id WHERE r.suggestion_id IS NULL").first();
+      return json({unreadCount:Number(unread?.total)||0});
+    }
+    if(url.searchParams.get("mode")==="suggestions") {
+      if(!await adminSession(request,db))return json({error:"Admin access required."},401);
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
+      const [suggestions,unread]=await Promise.all([
+        db.prepare("SELECT s.id,s.username,s.category,s.report,s.created_at,CASE WHEN r.suggestion_id IS NULL THEN 1 ELSE 0 END AS unread FROM site_suggestions s LEFT JOIN site_suggestion_reads r ON r.suggestion_id=s.id ORDER BY s.created_at DESC LIMIT 100").all(),
+        db.prepare("SELECT COUNT(*) AS total FROM site_suggestions s LEFT JOIN site_suggestion_reads r ON r.suggestion_id=s.id WHERE r.suggestion_id IS NULL").first()
+      ]);
+      return json({suggestions:suggestions.results||[],unreadCount:Number(unread?.total)||0});
+    }
     if(url.searchParams.get("mode")==="admin") {
       if(!await adminSession(request,db))return json({error:"Admin access required."},401);
       const currentHomeGif=homeGifDefault;
@@ -100,6 +114,11 @@ export async function onRequest({request,env}) {
   }
   const token=tokenFrom(request);
   if(!token || !await adminSession(request,db))return json({error:"Unlock the admin panel first."},401);
+  if(action==="mark_suggestions_read") {
+    await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
+    await db.prepare("INSERT OR IGNORE INTO site_suggestion_reads (suggestion_id,read_at) SELECT id,? FROM site_suggestions").bind(Math.floor(Date.now()/1000)).run();
+    return json({ok:true});
+  }
   if(action==="logout") {
     await db.prepare("DELETE FROM games_admin_sessions WHERE token_hash=?").bind(await digest(token)).run();
     return json({ok:true},200,{"Set-Cookie":clearCookie()});
