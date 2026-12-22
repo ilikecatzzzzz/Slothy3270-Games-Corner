@@ -654,7 +654,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         <button type="button" class="admin-tab" id="adminControlsTab" role="tab" aria-selected="false" aria-controls="adminControlsPanel">Developer Controls</button>
       </div>
       <section id="adminSuggestionsPanel" role="tabpanel" aria-labelledby="adminSuggestionsTab">
-        <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="muted"></span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
+        <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
         <div class="admin-main"><h3>Read Suggestions</h3><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
       </section>
       <section id="adminControlsPanel" role="tabpanel" aria-labelledby="adminControlsTab" hidden>
@@ -1514,7 +1514,7 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         const unread=(data.suggestions||[]).filter(s=>Number(s.unread)===1),read=(data.suggestions||[]).filter(s=>Number(s.unread)!==1);
         setDevNotificationCount(data.unreadCount||0);
         const badge=document.getElementById('adminSuggestionsTabBadge');badge.textContent=(data.unreadCount||0)>99?'99+':String(data.unreadCount||0);badge.hidden=!data.unreadCount;
-        unreadLabel.textContent=(data.unreadCount||0)+' unread';
+        unreadLabel.textContent=(data.unreadCount||0)>99?'99+':String(data.unreadCount||0);unreadLabel.hidden=!data.unreadCount;
         const render=(target,items,isUnread)=>{
           target.replaceChildren();
           if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=isUnread?'No unread suggestions.':'No read suggestions yet.';target.append(empty);return;}
