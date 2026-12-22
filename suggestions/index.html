@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Suggestions | Slothy3270's Games Corner</title>
+<link rel="icon" href="https://ssl.gstatic.com/classroom/ic_product_classroom_32.png">
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--panel2:#171717;--line:#303030;--text:#f4f4f4;--muted:#a4a4a4;--accent:#e5e5e5}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#242424 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{height:72px;border-bottom:1px solid #262626;background:rgba(8,8,8,.92);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);gap:20px}
+.brand{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#ddd}.nav{height:100%;display:flex;align-items:center}.nav a{height:100%;display:flex;align-items:center;padding:0 20px;color:#fff;text-decoration:none;border-bottom:2px solid #eee;font-weight:700;letter-spacing:1px}
+main{width:min(760px,calc(100% - 32px));margin:58px auto 80px}.eyebrow{font-size:11px;letter-spacing:4px;color:#888;text-transform:uppercase;font-weight:700}.heading{font-size:clamp(36px,7vw,58px);line-height:1.03;letter-spacing:-2px;margin:12px 0}.intro{color:#aaa;margin:0 0 32px;max-width:550px}
+.form-shell{border:1px solid var(--line);background:linear-gradient(145deg,#151515,#0d0d0d);padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px #0008}
+fieldset{border:0;padding:0;margin:0}.question{padding:0 0 28px;margin:0 0 26px;border-bottom:1px solid #292929}.question legend,.field-label{display:block;font-size:17px;font-weight:700;margin:0 0 17px}.required{color:#aaa;margin-left:4px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{display:flex;align-items:center;gap:11px;min-height:48px;padding:10px 13px;background:#151515;border:1px solid #2c2c2c;color:#ddd;cursor:pointer;transition:border-color .15s,background .15s}.choice:hover{border-color:#777;background:#1d1d1d}.choice input{accent-color:#eee;width:16px;height:16px;margin:0;flex:none}.choice:has(input:checked){border-color:#aaa;background:#242424;color:#fff}
+textarea{display:block;width:100%;min-height:160px;resize:vertical;padding:15px;background:#0a0a0a;border:1px solid #383838;color:#fff;font:15px/1.5 Arial,sans-serif;outline:none}textarea:focus,input:focus{border-color:#aaa}textarea::placeholder{color:#777}.meta{display:flex;justify-content:space-between;gap:12px;color:#777;font-size:12px;margin-top:8px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px}.status{color:#bbb;font-size:13px;min-height:20px}.submit{min-width:150px;min-height:48px;padding:0 24px;background:#eee;color:#080808;border:1px solid #eee;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer}.submit:hover{background:#fff}.submit:disabled{opacity:.55;cursor:wait}
+.auth{margin:0 auto 22px;padding:18px;border:1px solid #333;background:#111}.auth h2{font-size:16px;margin:0 0 12px}.auth-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth input{width:100%;min-width:0;padding:12px;background:#080808;border:1px solid #383838;color:white}.auth button{margin-top:12px;padding:11px 16px;border:1px solid #777;background:#222;color:white;font-weight:700;cursor:pointer}.auth .switch{background:transparent;border-color:#444;color:#bbb;margin-left:8px}.auth-status{font-size:13px;color:#aaa;min-height:18px;margin:10px 0 0}
+footer{text-align:center;color:#666;font-size:12px;padding:0 20px 28px;letter-spacing:.5px}
+@media(max-width:560px){header{height:62px;padding:0 16px}.brand{font-size:10px;letter-spacing:1px}.nav a{padding:0 12px;font-size:13px}main{margin:38px auto 56px}.choices{grid-template-columns:1fr}.actions{align-items:stretch;flex-direction:column-reverse}.submit{width:100%}.auth-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">Slothy3270's Games Corner</div><nav class="nav" aria-label="Site navigation"><a href="#suggestions" aria-current="page">Suggestions</a></nav></header>
+<main id="suggestions">
+<div class="eyebrow">Community feedback</div><h1 class="heading">Suggestions</h1>
+<p class="intro">Have an idea, found a problem, or want something added? Send it here. Your suggestion will be sent to the site team.</p>
+<section class="auth" id="authBox" hidden aria-label="Account sign in">
+<h2 id="authTitle">Sign in to submit a suggestion</h2>
+<form id="authForm">
+<div class="auth-row"><input id="username" name="username" minlength="3" maxlength="18" placeholder="Username" autocomplete="username" required><input id="password" name="password" type="password" maxlength="128" placeholder="Password" autocomplete="current-password" required></div>
+<button id="authSubmit" type="submit">Log in</button><button class="switch" id="authSwitch" type="button">Create account instead</button>
+<p class="auth-status" id="authStatus" role="status"></p>
+</form></section>
+<section class="form-shell">
+<form id="suggestionForm">
+<fieldset class="question"><legend>What are you suggesting?<span class="required">*</span></legend><div class="choices">
+<label class="choice"><input type="radio" name="category" value="New game" required>New game</label>
+<label class="choice"><input type="radio" name="category" value="Game blocked report" required>Game blocked report</label>
+<label class="choice"><input type="radio" name="category" value="New feature" required>New feature</label>
+<label class="choice"><input type="radio" name="category" value="Bug reports" required>Bug reports</label>
+<label class="choice"><input type="radio" name="category" value="New page" required>New page</label>
+<label class="choice"><input type="radio" name="category" value="Chat improvements" required>Chat improvements</label>
+<label class="choice"><input type="radio" name="category" value="Website design change" required>Website design change</label>
+<label class="choice"><input type="radio" name="category" value="Background and themes" required>Background and themes</label>
+<label class="choice"><input type="radio" name="category" value="School tools" required>School tools</label>
+<label class="choice"><input type="radio" name="category" value="Special request" required>Special request</label>
+<label class="choice"><input type="radio" name="category" value="Settings" required>Settings</label>
+<label class="choice"><input type="radio" name="category" value="Other" required>Other</label>
+</div></fieldset>
+<div><label class="field-label" for="report">Tell us about your suggestion<span class="required">*</span></label><textarea id="report" name="report" maxlength="2000" placeholder="Describe your idea or the issue..." required></textarea><div class="meta"><span>Be as specific as you can.</span><span id="count">0 / 2000</span></div></div>
+<div class="actions"><p class="status" id="status" role="status" aria-live="polite"></p><button class="submit" id="submit" type="submit">Send suggestion</button></div>
+</form></section>
+</main><footer>Slothy3270's Games Corner · Suggestions</footer>
+<script>
+const $=id=>document.getElementById(id);
+let authMode='login',loggedIn=false;
+async function request(url,options={}){const response=await fetch(url,{credentials:'include',cache:'no-store',...options});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed.');return data}
+const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+function authView(mode){authMode=mode;$('authTitle').textContent=mode==='create'?'Create an account to submit':'Sign in to submit a suggestion';$('authSubmit').textContent=mode==='create'?'Create account':'Log in';$('authSwitch').textContent=mode==='create'?'I already have an account':'Create account instead';$('authStatus').textContent=''}
+async function checkAccount(){try{const me=await request('/api/chat?mode=me');loggedIn=!!me.loggedIn;$('authBox').hidden=loggedIn;if(!loggedIn)authView('login')}catch(e){$('authBox').hidden=false;$('authStatus').textContent='Could not connect to accounts. Refresh and try again.'}}
+$('authSwitch').addEventListener('click',()=>authView(authMode==='login'?'create':'login'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;$('authStatus').textContent=authMode==='create'?'Creating account...':'Logging in...';try{await post('/api/chat',{action:authMode,username:$('username').value.trim(),password:$('password').value});await checkAccount();$('password').value=''}catch(err){$('authStatus').textContent=err.message}finally{$('authSubmit').disabled=false}});
+$('report').addEventListener('input',()=>{$('count').textContent=$('report').value.length+' / 2000'});
+$('suggestionForm').addEventListener('submit',async e=>{e.preventDefault();if(!loggedIn){$('authBox').hidden=false;$('authStatus').textContent='Sign in or create an account before submitting.';return}const category=document.querySelector('input[name="category"]:checked')?.value||'';const report=$('report').value.trim();if(!category||!report){$('suggestionForm').reportValidity();return}$('submit').disabled=true;$('status').textContent='Sending...';try{await post('/api/chat',{action:'submit_suggestion',category,report});$('suggestionForm').reset();$('count').textContent='0 / 2000';$('status').textContent='Suggestion sent. Thanks for helping improve the site!'}catch(err){$('status').textContent=err.message||'Could not send suggestion. Try again.';if(err.message.toLowerCase().includes('log in')){loggedIn=false;$('authBox').hidden=false}}finally{$('submit').disabled=false}});
+checkAccount();
+</script>
+</body></html>
