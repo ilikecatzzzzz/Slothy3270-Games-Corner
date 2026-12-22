@@ -11,8 +11,6 @@
 :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;background:#080808;color:#f2f2f2}
 html,body{margin:0;min-height:100%;background:#080808}
 body{font-size:15px;line-height:1.45}
-header{height:54px;padding:0 22px;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:12px;font-weight:700;letter-spacing:1.3px;color:#ddd;text-transform:uppercase}
 
 main{width:min(820px,calc(100% - 32px));margin:26px auto 24px}
 h1{margin:0 0 5px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.5px}
@@ -65,7 +63,7 @@ body:has(.account-gate:not([hidden])){overflow:hidden}</style>
  <label for="gatePassword">Password</label><input id="gatePassword" type="password" minlength="1" maxlength="128" autocomplete="off" placeholder="Enter your password" required>
  <div class="account-gate-actions"><button id="gateSubmit" type="submit">Create account</button><button id="gateSwitch" class="secondary" type="button">I already have an account</button></div></form><p id="gateStatus" role="status" aria-live="polite">Checking your account…</p></div>
 </section>
-<header><div class="brand">Slothy3270's Games Corner</div></header>
+
 <main id="suggestions">
 <div class="eyebrow">Community feedback</div><h1 class="heading">Suggestions</h1>
 <p class="intro">Have an idea, found a problem, or want something added? Send it here. Your suggestion will be sent to the site team.</p>
