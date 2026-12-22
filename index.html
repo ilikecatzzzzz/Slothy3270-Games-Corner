@@ -195,6 +195,10 @@
     #devShortcutButton.enabled{display:flex!important}
     #devShortcutBadge{position:absolute;top:-9px;left:-9px;min-width:20px;height:20px;padding:0 5px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:800;border:1px solid #050505}
     #devShortcutBadge[hidden]{display:none}
+    .admin-suggestion-item{padding:13px 0;border-top:1px solid #333}
+    .admin-suggestion-item h4{margin:0 0 5px;font-size:14px}
+    .admin-suggestion-item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
 
     .admin-game-row { padding:9px; margin:7px 0; border:1px solid #333; color:#ddd; overflow-wrap:anywhere; }
 
@@ -639,6 +643,11 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     </section>
     <section id="adminPanelView" hidden>
       <p>Developer controls</p>
+      <div class="admin-main" id="adminSuggestionsSection">
+        <h3>Suggestions <span id="adminSuggestionsUnread" class="muted"></span></h3>
+        <p class="muted">Suggestions submitted by users appear here. Opening the Dev Menu marks the current suggestions as read.</p>
+        <div id="adminSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div>
+      </div>
       <div class="admin-main">
         <h3>Add a game site</h3>
         <p>Add a name and website URL. The site will be available to everyone in the Games tab and will open inside an iframe when supported by that website.</p>
@@ -1473,15 +1482,56 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       catch(error){adminHomeGifStatus.textContent=error.message||'Could not clear the site default.';}
       finally{button.disabled=false;}
     });
+    async function refreshSuggestionNotifications(){
+      try{
+        const response=await fetch('/api/games?mode=suggestions',{credentials:'same-origin',cache:'no-store'});
+        if(!response.ok)return;
+        const data=await response.json();
+        setDevNotificationCount(data.unreadCount||0);
+      }catch(error){}
+    }
+    async function loadAdminSuggestions(markRead=false){
+      const list=document.getElementById('adminSuggestionsList');
+      const unreadLabel=document.getElementById('adminSuggestionsUnread');
+      if(!list)return;
+      list.textContent='Loading suggestions...';
+      try{
+        const response=await fetch('/api/games?mode=suggestions',{credentials:'same-origin',cache:'no-store'});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Could not load suggestions.');
+        setDevNotificationCount(data.unreadCount||0);
+        unreadLabel.textContent=(data.unreadCount||0)+' unread';
+        list.replaceChildren();
+        if(!data.suggestions||!data.suggestions.length){
+          const empty=document.createElement('p');empty.className='muted';empty.textContent='No suggestions have been submitted yet.';list.append(empty);
+        }else{
+          for(const suggestion of data.suggestions){
+            const item=document.createElement('article');item.className='admin-suggestion-item';
+            const heading=document.createElement('h4');heading.textContent=suggestion.category+' — '+suggestion.username;
+            const date=document.createElement('p');date.className='muted';date.textContent=new Date(Number(suggestion.created_at)*1000).toLocaleString();
+            const report=document.createElement('p');report.textContent=suggestion.report;
+            item.append(heading,date,report);list.append(item);
+          }
+        }
+        if(markRead){
+          const markResponse=await fetch('/api/games',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark_suggestions_read'})});
+          const marked=await markResponse.json().catch(()=>({}));
+          if(!markResponse.ok)throw new Error(marked.error||'Could not mark suggestions as read.');
+          setDevNotificationCount(0);unreadLabel.textContent='0 unread';
+        }
+      }catch(error){list.textContent=error.message||'Could not load suggestions.';}
+    }
+    refreshSuggestionNotifications();
+    setInterval(refreshSuggestionNotifications,30000);
     function showAdminView(view){document.getElementById('adminUnlockView').hidden=view!=='unlock';document.getElementById('adminPanelView').hidden=view!=='panel';document.getElementById('adminAddGameView').hidden=view!=='add';}
     async function openGamesAdmin(){
       adminStatus.textContent='Checking admin access...';
       if(!gamesAdminDialog.open)gamesAdminDialog.showModal();
-      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;adminDevShortcutEnabled.checked=devShortcutButton.classList.contains('enabled');document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();adminStatus.textContent='';}
+      try{const r=await fetch('/api/games?mode=admin',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock required.');adminKeybind=d.keybind||adminKeybind;document.getElementById('adminKeybindCapture').value=adminKeybind;adminDevShortcutEnabled.checked=devShortcutButton.classList.contains('enabled');document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();await loadAdminSuggestions(true);adminStatus.textContent='';}
       catch{showAdminView('unlock');document.getElementById('adminUnlockPassword').value='';document.getElementById('adminUnlockPassword').focus();adminStatus.textContent='';}
     }
     if (gamesAdminDialog) {
-    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();await loadAdminSuggestions(true);adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
     function renderStagedGames(){const list=document.getElementById('adminStagedGames');list.replaceChildren();if(!stagedGames.length){const p=document.createElement('p');p.textContent='No new games added yet.';list.append(p);}stagedGames.forEach((g,i)=>{const row=document.createElement('div');row.className='admin-game-row';row.textContent=(i+1)+'. '+g.title+' — '+g.url;list.append(row);});document.getElementById('adminPublishGames').disabled=!stagedGames.length;}
     document.getElementById('adminSetOwnerAccount').addEventListener('click',async()=>{const status=document.getElementById('adminOwnerStatus');status.textContent='Checking your logged-in Slothy account...';try{const me=await fetch('/api/chat?mode=me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());if(!me.loggedIn||!me.userId)throw new Error('Log in to your Slothy account on Home first.');const result=await adminPost({action:'set_owner_account',ownerUserId:me.userId});document.getElementById('adminOwnerEnabled').disabled=false;document.getElementById('adminOwnerEnabled').checked=!!result.ownerEnabled;status.textContent='Owner account set to '+me.username+'. You can now turn the OWNER badge on or off.';}catch(err){status.textContent=err.message;}});
     document.getElementById('adminOwnerEnabled').addEventListener('change',async e=>{const toggle=e.currentTarget,status=document.getElementById('adminOwnerStatus');toggle.disabled=true;try{const result=await adminPost({action:'set_owner_enabled',enabled:toggle.checked});toggle.checked=!!result.ownerEnabled;status.textContent=toggle.checked?'OWNER badge is ON for your account.':'OWNER badge is OFF.';}catch(err){toggle.checked=!toggle.checked;status.textContent=err.message;}finally{toggle.disabled=false;}});
