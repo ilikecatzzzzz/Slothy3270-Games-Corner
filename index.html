@@ -657,11 +657,6 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       <div class="admin-workspace">
       <section id="adminControlsPanel" aria-labelledby="adminControlsHeading">
       <h3 id="adminControlsHeading">Developer Controls</h3>
-        <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
-        <div class="admin-main"><h3>Read Suggestions</h3><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
-      </section>
-      <section id="adminSuggestionsPanel" aria-labelledby="adminSuggestionsHeading">
-      <h3 id="adminSuggestionsHeading">Suggestions <span id="adminSuggestionsTabBadge" class="admin-tab-badge" hidden>0</span></h3>
       <div class="admin-main">
         <h3>Add a game site</h3>
         <p>Add a name and website URL. The site will be available to everyone in the Games tab and will open inside an iframe when supported by that website.</p>
@@ -707,7 +702,11 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         </form>
       </div>
       </section>
-      </div>
+      <section id="adminSuggestionsPanel" aria-labelledby="adminSuggestionsHeading">
+      <h3 id="adminSuggestionsHeading">Suggestions <span id="adminSuggestionsTabBadge" class="admin-tab-badge" hidden>0</span></h3>
+        <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
+        <div class="admin-main"><h3>Read Suggestions</h3><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
+      </section>      </div>
       <div class="admin-actions"><button id="adminLogoutButton" type="button">Lock Dev Menu</button></div>
     </section>
     <section id="adminAddGameView" hidden>
