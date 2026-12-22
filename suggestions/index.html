@@ -92,8 +92,20 @@ body:has(.account-gate:not([hidden])){overflow:hidden}</style>
 </main><footer>Slothy3270's Games Corner · Suggestions</footer>
 <script>
 const $=id=>document.getElementById(id);
+function looksInappropriateSuggestion(value){
+ const text=String(value||'').normalize('NFKC').toLowerCase();
+ const checks=[
+  /\\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|cunt|motherfucker|nigger|faggot|retard)\\b/i,
+  /\\b(?:porn|hentai|xxx|nudes?|sext(?:ing)?|onlyfans|blowjob|handjob|cum|orgasm|masturbat(?:e|ion)|dildo|vibrator)\\b/i,
+  /\\b(?:rape|sexual assault|molest(?:er|ation)?|child porn|underage sex)\\b/i,
+  /\\b(?:kill (?:you|them|him|her|myself)|murder(?: you| them)?|shoot (?:you|them|him|her)|bomb threat|i will hurt)\\b/i,
+  /\\b(?:nazi|white power|heil hitler|gas the [a-z]+|racial slur)\\b/i
+ ];
+ return checks.some(pattern=>pattern.test(text));
+}
+
 let loggedIn=false,gateMode='create';
-async function request(url,options={}){const response=await fetch(url,{credentials:'include',cache:'no-store',...options});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed.');return data}
+async function request(url,options={}){const response=await fetch(url,{credentials:'include',cache:'no-store',...options});const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.error||'Request failed.');error.code=data.code||'';throw error}return data}
 const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function setGateMode(mode){gateMode=mode;const login=mode==='login';$('gateTitle').textContent=login?'Log in':'Create your account';$('gateSubmit').textContent=login?'Log in':'Create account';$('gateSwitch').textContent=login?'Create a new account':'I already have an account';$('gateStatus').textContent='';}
 $('gateSwitch').addEventListener('click',()=>setGateMode(gateMode==='create'?'login':'create'));
@@ -106,13 +118,20 @@ $('suggestionForm').addEventListener('submit',async e=>{
  const category=document.querySelector('input[name="category"]:checked')?.value||'';
  const report=$('report').value.trim();
  if(!category||!report){$('suggestionForm').reportValidity();return}
- $('submit').disabled=true;$('status').textContent='Sending…';
+ const clearBlockedSuggestion=()=>{
+  $('suggestionForm').reset();
+  $('count').textContent='0 / 2000';
+  $('status').textContent='Warning: This suggestion may contain inappropriate content. It was not sent. Please revise it and try again.';
+ };
+ if(looksInappropriateSuggestion(report)){clearBlockedSuggestion();return}
+ $('submit').disabled=true;$('status').textContent='Checking and sending…';
  try{
   await post('/api/chat',{action:'submit_suggestion',category,report});
   $('suggestionForm').reset();$('count').textContent='0 / 2000';
   $('status').textContent='Suggestion sent. Thanks for helping improve the site!';
  }catch(error){
-  $('status').textContent=error.message||'Could not send suggestion. Try again.';
+  if(error.code==='INAPPROPRIATE_SUGGESTION'||(error.message||'').toLowerCase().includes('inappropriate')){clearBlockedSuggestion();}
+  else{$('status').textContent=error.message||'Could not send suggestion. Try again.';}
   if((error.message||'').toLowerCase().includes('log in')){loggedIn=false;checkAccount()}
  }finally{$('submit').disabled=false}
 });
