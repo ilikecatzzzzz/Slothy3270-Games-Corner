@@ -183,11 +183,16 @@
 
 
     #gamesAdminDialog { width:min(1100px,calc(100% - 28px)); max-height:calc(100dvh - 28px); overflow:auto; padding:24px; border:1px solid #555; border-radius:0; background:#101010; color:#f5f5f5; }
-    .admin-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
-    .admin-workspace>section{min-width:0;max-height:calc(100dvh - 220px);overflow-y:auto;padding:0 12px 12px;border:1px solid #333;background:#0b0b0b}
-    .admin-workspace>section>h3{position:sticky;top:0;z-index:2;margin:0 -12px 10px;padding:14px 12px;background:#101010;border-bottom:1px solid #333;font-size:15px;letter-spacing:1px;text-transform:uppercase}
-    .admin-workspace #adminControlsPanel>.admin-main:first-of-type{margin-top:0}
-    @media(max-width:700px){.admin-workspace{grid-template-columns:minmax(0,1fr);gap:14px}.admin-workspace>section{max-height:none;overflow:visible}.admin-workspace>section>h3{position:static}}
+    .admin-workspace{display:block;margin-top:10px}
+    .admin-workspace>section{min-width:0}
+    #adminControlsPanel,#adminSuggestionsPanel{max-height:calc(100dvh - 260px);overflow-y:auto;padding:0 12px 12px;border:1px solid #333;background:#0b0b0b}
+    #adminSuggestionsPanel[hidden],#adminControlsPanel[hidden]{display:none}
+    .admin-top-tabs{display:flex;gap:0;margin:14px 0 0;border-bottom:1px solid #444}
+    .admin-top-tabs .admin-tab{min-width:150px;text-align:center}
+    .admin-sub-tabs{display:flex;gap:8px;margin:12px 0;border-bottom:1px solid #333}
+    .admin-suggestion-pane[hidden]{display:none}
+    #adminSuggestionsPanel{padding-top:4px}
+    @media(max-width:700px){#adminControlsPanel,#adminSuggestionsPanel{max-height:calc(100dvh - 245px)}.admin-top-tabs .admin-tab{min-width:0;flex:1}}
     #gamesAdminDialog::backdrop { background:rgba(0,0,0,.82); }
     #gamesAdminDialog h2 { margin:0 0 10px; letter-spacing:2px; text-transform:uppercase; }
     #gamesAdminDialog p { color:#aaa; line-height:1.5; }
@@ -654,8 +659,12 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       </form>
     </section>
     <section id="adminPanelView" hidden>
+      <div class="admin-top-tabs" role="tablist" aria-label="Dev Menu sections">
+        <button class="admin-tab active" id="adminControlsTab" type="button" role="tab" aria-selected="true">Developer Controls</button>
+        <button class="admin-tab" id="adminSuggestionsTab" type="button" role="tab" aria-selected="false">Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></button>
+      </div>
       <div class="admin-workspace">
-      <section id="adminControlsPanel" aria-labelledby="adminControlsHeading">
+      <section id="adminControlsPanel" role="tabpanel" aria-labelledby="adminControlsTab">
       <h3 id="adminControlsHeading">Developer Controls</h3>
       <div class="admin-main">
         <h3>Add a game site</h3>
@@ -702,9 +711,13 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         </form>
       </div>
       </section>
-      <section id="adminSuggestionsPanel" aria-label="Suggestions">
-        <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
-        <div class="admin-main"><h3>Read Suggestions</h3><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
+      <section id="adminSuggestionsPanel" aria-label="Suggestions" role="tabpanel" aria-labelledby="adminSuggestionsTab" hidden>
+        <div class="admin-sub-tabs" role="tablist" aria-label="Suggestion status">
+          <button class="admin-tab active" id="adminUnreadTab" type="button" role="tab" aria-selected="true">Unread Suggestions</button>
+          <button class="admin-tab" id="adminReadTab" type="button" role="tab" aria-selected="false">Read Suggestions</button>
+        </div>
+        <div class="admin-suggestion-pane" id="adminUnreadPane" role="tabpanel" aria-labelledby="adminUnreadTab"><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
+        <div class="admin-suggestion-pane" id="adminReadPane" role="tabpanel" aria-labelledby="adminReadTab" hidden><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
       </section>      </div>
       <div class="admin-actions"><button id="adminLogoutButton" type="button">Lock Dev Menu</button></div>
     </section>
@@ -1506,10 +1519,48 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     }
     refreshSuggestionNotifications();
     setInterval(refreshSuggestionNotifications,15000);
+    const suggestionsViewedThisVisit=new Set();
+    let activeAdminTab='controls';
+    let suggestionObserver=null;
+    async function markViewedSuggestionsRead(){
+      if(!suggestionsViewedThisVisit.size)return;
+      const ids=[...suggestionsViewedThisVisit];suggestionsViewedThisVisit.clear();
+      await Promise.all(ids.map(async id=>{
+        const response=await fetch('/api/games',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark_suggestion_read',id})});
+        if(!response.ok)throw new Error('Could not update suggestion read status.');
+      }));
+      await loadAdminSuggestions();refreshSuggestionNotifications();
+    }
+    function showAdminTab(tab){
+      const leavingSuggestions=activeAdminTab==='suggestions'&&tab!=='suggestions';
+      activeAdminTab=tab;
+      const controls=tab==='controls';
+      document.getElementById('adminControlsPanel').hidden=!controls;
+      document.getElementById('adminSuggestionsPanel').hidden=controls;
+      document.getElementById('adminControlsTab').classList.toggle('active',controls);
+      document.getElementById('adminControlsTab').setAttribute('aria-selected',String(controls));
+      document.getElementById('adminSuggestionsTab').classList.toggle('active',!controls);
+      document.getElementById('adminSuggestionsTab').setAttribute('aria-selected',String(!controls));
+      if(leavingSuggestions)markViewedSuggestionsRead().catch(error=>{adminStatus.textContent=error.message;});
+      if(!controls)showSuggestionSubTab('unread');
+    }
+    function showSuggestionSubTab(tab){
+      const unread=tab==='unread';
+      document.getElementById('adminUnreadPane').hidden=!unread;
+      document.getElementById('adminReadPane').hidden=unread;
+      document.getElementById('adminUnreadTab').classList.toggle('active',unread);
+      document.getElementById('adminUnreadTab').setAttribute('aria-selected',String(unread));
+      document.getElementById('adminReadTab').classList.toggle('active',!unread);
+      document.getElementById('adminReadTab').setAttribute('aria-selected',String(!unread));
+    }
     async function loadAdminSuggestions(){
       const unreadList=document.getElementById('adminUnreadSuggestionsList'),readList=document.getElementById('adminReadSuggestionsList'),unreadLabel=document.getElementById('adminSuggestionsUnread');
       if(!unreadList||!readList)return;
       unreadList.textContent='Loading suggestions...';readList.textContent='Loading suggestions...';
+      if(suggestionObserver)suggestionObserver.disconnect();
+      suggestionObserver=new IntersectionObserver(entries=>{
+        for(const entry of entries){if(entry.isIntersecting&&entry.intersectionRatio>=0.8){const id=entry.target.dataset.suggestionId;if(id)suggestionsViewedThisVisit.add(id);}}
+      },{root:document.getElementById('adminSuggestionsPanel'),threshold:[0.8,1]});
       try{
         const response=await fetch('/api/games?mode=suggestions',{credentials:'same-origin',cache:'no-store'}),data=await response.json();
         if(!response.ok)throw new Error(data.error||'Could not load suggestions.');
@@ -1520,22 +1571,17 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
           target.replaceChildren();
           if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=isUnread?'No unread suggestions.':'No read suggestions yet.';target.append(empty);return;}
           for(const suggestion of items){
-            const item=document.createElement('article');item.className='admin-suggestion-item';
+            const item=document.createElement('article');item.className='admin-suggestion-item';item.dataset.suggestionId=String(suggestion.id);
             const heading=document.createElement('h4');heading.textContent=suggestion.category+' — '+suggestion.username;
             const date=document.createElement('p');date.className='muted';date.textContent=new Date(Number(suggestion.created_at)*1000).toLocaleString();
             const report=document.createElement('p');report.textContent=suggestion.report;item.append(heading,date,report);
-            if(isUnread){const mark=document.createElement('button');mark.type='button';mark.textContent='Mark as read';mark.addEventListener('click',async()=>{
-              mark.disabled=true;mark.textContent='Marking...';
-              try{const result=await fetch('/api/games',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark_suggestion_read',id:suggestion.id})}),body=await result.json().catch(()=>({}));if(!result.ok)throw new Error(body.error||'Could not mark this suggestion as read.');await loadAdminSuggestions();refreshSuggestionNotifications();}
-              catch(error){mark.disabled=false;mark.textContent='Mark as read';adminStatus.textContent=error.message;}
-            });item.append(mark);}
             target.append(item);
+            if(isUnread&&suggestionObserver)suggestionObserver.observe(item);
           }
         };
         render(unreadList,unread,true);render(readList,read,false);
       }catch(error){unreadList.textContent=error.message||'Could not load suggestions.';readList.textContent='';}
     }
-    function showAdminTab(){ /* Both admin sections stay visible side by side. */ }
     function showAdminView(view){document.getElementById('adminUnlockView').hidden=view!=='unlock';document.getElementById('adminPanelView').hidden=view!=='panel';document.getElementById('adminAddGameView').hidden=view!=='add';}
     async function openGamesAdmin(){
       adminStatus.textContent='Checking admin access...';
@@ -1544,7 +1590,12 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
       catch{showAdminView('unlock');document.getElementById('adminUnlockPassword').value='';document.getElementById('adminUnlockPassword').focus();adminStatus.textContent='';}
     }
     if (gamesAdminDialog) {
-    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();showAdminTab('suggestions');await loadAdminSuggestions();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
+    document.getElementById('adminControlsTab').addEventListener('click',()=>showAdminTab('controls'));
+    document.getElementById('adminSuggestionsTab').addEventListener('click',()=>{showAdminTab('suggestions');loadAdminSuggestions();});
+    document.getElementById('adminUnreadTab').addEventListener('click',()=>showSuggestionSubTab('unread'));
+    document.getElementById('adminReadTab').addEventListener('click',()=>showSuggestionSubTab('read'));
+    gamesAdminDialog.addEventListener('close',()=>{if(activeAdminTab==='suggestions')markViewedSuggestionsRead().catch(error=>{adminStatus.textContent=error.message;});});
+    document.getElementById('adminUnlockForm').addEventListener('submit',async e=>{e.preventDefault();adminStatus.textContent='Checking password...';try{await adminPost({action:'unlock',password:document.getElementById('adminUnlockPassword').value});document.getElementById('adminUnlockPassword').value='';const d=await fetch('/api/games?mode=admin',{credentials:'same-origin'}).then(r=>r.json());adminKeybind=d.keybind||'CTRL+F';document.getElementById('adminKeybindCapture').value=adminKeybind;document.getElementById('adminOwnerEnabled').checked=!!d.ownerEnabled;document.getElementById('adminOwnerEnabled').disabled=!d.ownerConfigured;document.getElementById('adminOwnerStatus').textContent=d.ownerConfigured?'Owner account is configured. Toggle the badge on or off.':'Set your logged-in Slothy account as the owner to enable this badge.';showAdminView('panel');renderStagedGames();await renderExistingGames();showAdminTab('controls');await loadAdminSuggestions();adminStatus.textContent='Admin panel unlocked.';}catch(err){adminStatus.textContent=err.message;}});
     function renderStagedGames(){const list=document.getElementById('adminStagedGames');list.replaceChildren();if(!stagedGames.length){const p=document.createElement('p');p.textContent='No new games added yet.';list.append(p);}stagedGames.forEach((g,i)=>{const row=document.createElement('div');row.className='admin-game-row';row.textContent=(i+1)+'. '+g.title+' — '+g.url;list.append(row);});document.getElementById('adminPublishGames').disabled=!stagedGames.length;}
     document.getElementById('adminSetOwnerAccount').addEventListener('click',async()=>{const status=document.getElementById('adminOwnerStatus');status.textContent='Checking your logged-in Slothy account...';try{const me=await fetch('/api/chat?mode=me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json());if(!me.loggedIn||!me.userId)throw new Error('Log in to your Slothy account on Home first.');const result=await adminPost({action:'set_owner_account',ownerUserId:me.userId});document.getElementById('adminOwnerEnabled').disabled=false;document.getElementById('adminOwnerEnabled').checked=!!result.ownerEnabled;status.textContent='Owner account set to '+me.username+'. You can now turn the OWNER badge on or off.';}catch(err){status.textContent=err.message;}});
     document.getElementById('adminOwnerEnabled').addEventListener('change',async e=>{const toggle=e.currentTarget,status=document.getElementById('adminOwnerStatus');toggle.disabled=true;try{const result=await adminPost({action:'set_owner_enabled',enabled:toggle.checked});toggle.checked=!!result.ownerEnabled;status.textContent=toggle.checked?'OWNER badge is ON for your account.':'OWNER badge is OFF.';}catch(err){toggle.checked=!toggle.checked;status.textContent=err.message;}finally{toggle.disabled=false;}});
