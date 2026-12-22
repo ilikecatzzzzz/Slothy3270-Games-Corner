@@ -114,9 +114,13 @@ export async function onRequest({request,env}) {
   }
   const token=tokenFrom(request);
   if(!token || !await adminSession(request,db))return json({error:"Unlock the admin panel first."},401);
-  if(action==="mark_suggestions_read") {
+  if(action==="mark_suggestion_read") {
+    const id=typeof body.id==="string"?body.id:"";
+    if(!id)return json({error:"Suggestion ID is required."},400);
     await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestion_reads (suggestion_id TEXT PRIMARY KEY, read_at INTEGER NOT NULL)").run();
-    await db.prepare("INSERT OR IGNORE INTO site_suggestion_reads (suggestion_id,read_at) SELECT id,? FROM site_suggestions").bind(Math.floor(Date.now()/1000)).run();
+    const exists=await db.prepare("SELECT id FROM site_suggestions WHERE id=?").bind(id).first();
+    if(!exists)return json({error:"Suggestion not found."},404);
+    await db.prepare("INSERT OR IGNORE INTO site_suggestion_reads (suggestion_id,read_at) VALUES (?,?)").bind(id,Math.floor(Date.now()/1000)).run();
     return json({ok:true});
   }
   if(action==="logout") {
