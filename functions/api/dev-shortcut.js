@@ -1,7 +1,7 @@
 const MAIN_ORIGIN="https://slothy3270s-games-corner.pages.dev";
 const PETS_ORIGIN="https://slothy3270-games.pages.dev";
 function json(data,status=200,headers={}){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});}
-function tokenFrom(request){const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)slothy_games_admin=([A-Za-z0-9_-]{30,80})(?:;|$)/);return m?m[1]:"";}
+function tokenFrom(request){const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)slothy_games_admin=([A-Za-z0-9_-]{30,80})(?:;|$)/);return m?m[1]:"";}
 async function digest(value){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return btoa(String.fromCharCode(...new Uint8Array(bytes)));}
 async function isAdmin(request,db){const token=tokenFrom(request);if(!token)return false;const row=await db.prepare("SELECT token_hash FROM games_admin_sessions WHERE token_hash=? AND expires_at>?").bind(await digest(token),Math.floor(Date.now()/1000)).first();return !!row;}
 export async function onRequest({request,env}){
