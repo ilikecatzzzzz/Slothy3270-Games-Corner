@@ -940,8 +940,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       // Keep the Dev Menu shortcut above every page panel when navigating.
       const shortcut=document.getElementById('devShortcutButton');
       if(shortcut && shortcut.parentElement!==document.body) document.body.appendChild(shortcut);
-      const shortcutEnabled=(()=>{try{return localStorage.getItem('slothy_dev_shortcut_notifications')==='1';}catch(error){return false;}})();
-      if(shortcut) shortcut.classList.toggle('enabled',shortcutEnabled);
+      // Do not reset shortcut visibility during tab changes; the shared preference loader owns it.
       const target = document.getElementById(tabName);
       if (!target || !target.classList.contains('panel')) return;
       document.querySelectorAll('main > .panel').forEach(panel => {
