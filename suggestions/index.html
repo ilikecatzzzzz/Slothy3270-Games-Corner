@@ -44,20 +44,14 @@ textarea::placeholder{color:#777}
 .auth-status{min-height:16px;margin:8px 0 0;color:#aaa;font-size:12px}
 footer{padding:0 16px 12px;text-align:center;color:#666;font-size:11px}
 @media(max-width:640px){header{height:48px;padding:0 14px}.brand{font-size:10px;letter-spacing:.8px}main{width:calc(100% - 20px);margin:18px auto}h1{font-size:25px}.intro{margin-bottom:14px}.form-shell{padding:14px}.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.choice{min-height:38px;padding:6px 7px;font-size:12px}.actions{align-items:stretch;flex-direction:column-reverse}.submit{width:100%}.auth-row{grid-template-columns:1fr}}
-</style>
+.account-line{margin:0 0 14px;padding:9px 12px;border-left:2px solid #888;background:#111;color:#bbb;font-size:12px}.account-line[hidden]{display:none}</style>
 </head>
 <body>
 <header><div class="brand">Slothy3270's Games Corner</div><nav class="nav" aria-label="Site navigation"><a href="#suggestions" aria-current="page">Suggestions</a></nav></header>
 <main id="suggestions">
 <div class="eyebrow">Community feedback</div><h1 class="heading">Suggestions</h1>
 <p class="intro">Have an idea, found a problem, or want something added? Send it here. Your suggestion will be sent to the site team.</p>
-<section class="auth" id="authBox" hidden aria-label="Account sign in">
-<h2 id="authTitle">Sign in to submit a suggestion</h2>
-<form id="authForm">
-<div class="auth-row"><input id="username" name="username" minlength="3" maxlength="18" placeholder="Username" autocomplete="username" required><input id="password" name="password" type="password" maxlength="128" placeholder="Password" autocomplete="current-password" required></div>
-<button id="authSubmit" type="submit">Log in</button><button class="switch" id="authSwitch" type="button">Create account instead</button>
-<p class="auth-status" id="authStatus" role="status"></p>
-</form></section>
+<div class="account-line" id="accountLine" role="status" aria-live="polite">Checking your Slothy account…</div>
 <section class="form-shell">
 <form id="suggestionForm">
 <fieldset class="question"><legend>What are you suggesting?<span class="required">*</span></legend><div class="choices">
@@ -80,15 +74,38 @@ footer{padding:0 16px 12px;text-align:center;color:#666;font-size:11px}
 </main><footer>Slothy3270's Games Corner · Suggestions</footer>
 <script>
 const $=id=>document.getElementById(id);
-let authMode='login',loggedIn=false;
+let loggedIn=false;
 async function request(url,options={}){const response=await fetch(url,{credentials:'include',cache:'no-store',...options});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed.');return data}
 const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-function authView(mode){authMode=mode;$('authTitle').textContent=mode==='create'?'Create an account to submit':'Sign in to submit a suggestion';$('authSubmit').textContent=mode==='create'?'Create account':'Log in';$('authSwitch').textContent=mode==='create'?'I already have an account':'Create account instead';$('authStatus').textContent=''}
-async function checkAccount(){try{const me=await request('/api/chat?mode=me');loggedIn=!!me.loggedIn;$('authBox').hidden=loggedIn;if(!loggedIn)authView('login')}catch(e){$('authBox').hidden=false;$('authStatus').textContent='Could not connect to accounts. Refresh and try again.'}}
-$('authSwitch').addEventListener('click',()=>authView(authMode==='login'?'create':'login'));
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;$('authStatus').textContent=authMode==='create'?'Creating account...':'Logging in...';try{await post('/api/chat',{action:authMode,username:$('username').value.trim(),password:$('password').value});await checkAccount();$('password').value=''}catch(err){$('authStatus').textContent=err.message}finally{$('authSubmit').disabled=false}});
+async function checkAccount(){
+ const line=$('accountLine');
+ try{
+  const me=await request('/api/chat?mode=me');
+  loggedIn=!!me.loggedIn;
+  line.hidden=false;
+  line.textContent=loggedIn?'Signed in as '+me.username:'Sign in on the Home page first. Suggestions uses that same account.';
+ }catch(error){
+  loggedIn=false;line.hidden=false;
+  line.textContent='Could not check your Slothy account. Refresh the page and try again.';
+ }
+}
 $('report').addEventListener('input',()=>{$('count').textContent=$('report').value.length+' / 2000'});
-$('suggestionForm').addEventListener('submit',async e=>{e.preventDefault();if(!loggedIn){$('authBox').hidden=false;$('authStatus').textContent='Sign in or create an account before submitting.';return}const category=document.querySelector('input[name="category"]:checked')?.value||'';const report=$('report').value.trim();if(!category||!report){$('suggestionForm').reportValidity();return}$('submit').disabled=true;$('status').textContent='Sending...';try{await post('/api/chat',{action:'submit_suggestion',category,report});$('suggestionForm').reset();$('count').textContent='0 / 2000';$('status').textContent='Suggestion sent. Thanks for helping improve the site!'}catch(err){$('status').textContent=err.message||'Could not send suggestion. Try again.';if(err.message.toLowerCase().includes('log in')){loggedIn=false;$('authBox').hidden=false}}finally{$('submit').disabled=false}});
+$('suggestionForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!loggedIn){$('status').textContent='Sign in on the Home page first, then return here.';return}
+ const category=document.querySelector('input[name="category"]:checked')?.value||'';
+ const report=$('report').value.trim();
+ if(!category||!report){$('suggestionForm').reportValidity();return}
+ $('submit').disabled=true;$('status').textContent='Sending…';
+ try{
+  await post('/api/chat',{action:'submit_suggestion',category,report});
+  $('suggestionForm').reset();$('count').textContent='0 / 2000';
+  $('status').textContent='Suggestion sent. Thanks for helping improve the site!';
+ }catch(error){
+  $('status').textContent=error.message||'Could not send suggestion. Try again.';
+  if((error.message||'').toLowerCase().includes('log in')){loggedIn=false;checkAccount()}
+ }finally{$('submit').disabled=false}
+});
 checkAccount();
 </script>
 </body></html>
