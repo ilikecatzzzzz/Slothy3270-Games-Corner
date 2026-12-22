@@ -44,9 +44,27 @@ textarea::placeholder{color:#777}
 .auth-status{min-height:16px;margin:8px 0 0;color:#aaa;font-size:12px}
 footer{padding:0 16px 12px;text-align:center;color:#666;font-size:11px}
 @media(max-width:640px){header{height:48px;padding:0 14px}.brand{font-size:10px;letter-spacing:.8px}main{width:calc(100% - 20px);margin:18px auto}h1{font-size:25px}.intro{margin-bottom:14px}.form-shell{padding:14px}.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.choice{min-height:38px;padding:6px 7px;font-size:12px}.actions{align-items:stretch;flex-direction:column-reverse}.submit{width:100%}.auth-row{grid-template-columns:1fr}}
-.account-line{margin:0 0 14px;padding:9px 12px;border-left:2px solid #888;background:#111;color:#bbb;font-size:12px}.account-line[hidden]{display:none}</style>
+.account-line{margin:0 0 14px;padding:9px 12px;border-left:2px solid #888;background:#111;color:#bbb;font-size:12px}.account-line[hidden]{display:none}
+.account-gate{position:fixed;z-index:5000;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.98);color:#f5f5f5}
+.account-gate[hidden]{display:none}
+.account-gate-card{width:min(460px,100%);max-height:calc(100dvh - 44px);overflow:auto;padding:30px;border:1px solid #555;background:#090909}
+.account-gate-card h2{margin:0 0 10px;font-size:clamp(26px,6vw,38px);letter-spacing:1px;text-transform:uppercase}
+.account-no-email{margin:18px 0 22px;padding:14px 10px;border:2px solid #f5f5f5;text-align:center;font-size:clamp(17px,4vw,23px);font-weight:900;line-height:1.25}
+.account-gate-card label{display:block;margin:12px 0 5px;color:#ddd;font-size:13px}
+.account-gate-card input{display:block;width:100%;min-height:46px;padding:10px;border:1px solid #555;background:#050505;color:#fff}
+.account-gate-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.account-gate-actions button{min-height:44px;padding:0 16px;border:1px solid #fff;background:#f5f5f5;color:#050505;font-weight:700;cursor:pointer}
+.account-gate-actions .secondary{background:transparent;color:#fff}
+#gateStatus{min-height:22px;margin:14px 0 0;color:#ddd;font-size:13px}
+body:has(.account-gate:not([hidden])){overflow:hidden}</style>
 </head>
 <body>
+<section id="accountGate" class="account-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <div class="account-gate-card"><h2 id="gateTitle">Create your account</h2><div class="account-no-email">NO EMAIL VERIFICATIONS REQUIRED<br>JUST PASSWORD AND NAME</div>
+ <form id="gateForm"><label for="gateName">Name / Username</label><input id="gateName" type="text" minlength="3" maxlength="18" autocomplete="off" autocapitalize="none" placeholder="Choose a username" required>
+ <label for="gatePassword">Password</label><input id="gatePassword" type="password" minlength="1" maxlength="128" autocomplete="off" placeholder="Enter your password" required>
+ <div class="account-gate-actions"><button id="gateSubmit" type="submit">Create account</button><button id="gateSwitch" class="secondary" type="button">I already have an account</button></div></form><p id="gateStatus" role="status" aria-live="polite">Checking your account…</p></div>
+</section>
 <header><div class="brand">Slothy3270's Games Corner</div><nav class="nav" aria-label="Site navigation"><a href="#suggestions" aria-current="page">Suggestions</a></nav></header>
 <main id="suggestions">
 <div class="eyebrow">Community feedback</div><h1 class="heading">Suggestions</h1>
@@ -74,25 +92,17 @@ footer{padding:0 16px 12px;text-align:center;color:#666;font-size:11px}
 </main><footer>Slothy3270's Games Corner · Suggestions</footer>
 <script>
 const $=id=>document.getElementById(id);
-let loggedIn=false;
+let loggedIn=false,gateMode='create';
 async function request(url,options={}){const response=await fetch(url,{credentials:'include',cache:'no-store',...options});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed.');return data}
 const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-async function checkAccount(){
- const line=$('accountLine');
- try{
-  const me=await request('/api/chat?mode=me');
-  loggedIn=!!me.loggedIn;
-  line.hidden=false;
-  line.textContent=loggedIn?'Signed in as '+me.username:'Sign in on the Home page first. Suggestions uses that same account.';
- }catch(error){
-  loggedIn=false;line.hidden=false;
-  line.textContent='Could not check your Slothy account. Refresh the page and try again.';
- }
-}
+function setGateMode(mode){gateMode=mode;const login=mode==='login';$('gateTitle').textContent=login?'Log in':'Create your account';$('gateSubmit').textContent=login?'Log in':'Create account';$('gateSwitch').textContent=login?'Create a new account':'I already have an account';$('gateStatus').textContent='';}
+$('gateSwitch').addEventListener('click',()=>setGateMode(gateMode==='create'?'login':'create'));
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();$('gateSubmit').disabled=true;$('gateStatus').textContent=gateMode==='create'?'Creating your account…':'Logging in…';try{await post('/api/chat',{action:gateMode,username:$('gateName').value.trim(),password:$('gatePassword').value});const me=await request('/api/chat?mode=me');if(!me.loggedIn)throw new Error('Sign-in could not be confirmed.');loggedIn=true;$('accountGate').hidden=true;$('gatePassword').value='';$('accountLine').textContent='Signed in as '+me.username;$('accountLine').hidden=false;}catch(error){$('gateStatus').textContent=error.message||'Could not sign in.';}finally{$('gateSubmit').disabled=false;}});
+async function checkAccount(){try{const me=await request('/api/chat?mode=me');loggedIn=!!me.loggedIn;if(loggedIn){$('accountGate').hidden=true;$('accountLine').hidden=false;$('accountLine').textContent='Signed in as '+me.username;}else{$('accountGate').hidden=false;setGateMode('create');}}catch(error){$('accountGate').hidden=false;$('gateStatus').textContent='Could not connect to accounts. Please refresh and try again.';}}
 $('report').addEventListener('input',()=>{$('count').textContent=$('report').value.length+' / 2000'});
 $('suggestionForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!loggedIn){$('status').textContent='Sign in on the Home page first, then return here.';return}
+ if(!loggedIn){$('accountGate').hidden=false;$('status').textContent='';return}
  const category=document.querySelector('input[name="category"]:checked')?.value||'';
  const report=$('report').value.trim();
  if(!category||!report){$('suggestionForm').reportValidity();return}
