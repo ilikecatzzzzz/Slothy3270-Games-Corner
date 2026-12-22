@@ -1613,6 +1613,8 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
     if(location.hash==='#dev-menu'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openGamesAdmin(),250);}
     if (gamesAdminDialog) document.addEventListener('keydown',e=>{if(e.repeat||!e.key||e.target?.id==='adminKeybindCapture')return;const parts=[];if(e.ctrlKey)parts.push('CTRL');if(e.altKey)parts.push('ALT');if(e.shiftKey)parts.push('SHIFT');if(/^[a-z0-9]$/i.test(e.key))parts.push(e.key.toUpperCase());if(parts.length>1&&parts.join('+')===adminKeybind){e.preventDefault();e.stopPropagation();openGamesAdmin();}},true);
 
+    if(new URLSearchParams(location.search).get('openDevMenu')==='1'){setTimeout(()=>openGamesAdmin(),0);}
+
     loadCustomGames();
   </script>
 
