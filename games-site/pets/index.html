@@ -482,7 +482,7 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy',walkPhase=0){
  if(kind==='hedgehog'){shape(88,103,24,19,light)}
  c.restore();
 }function sprite(kind,color,mood){const c=document.createElement('canvas');c.width=176;c.height=176;c.dataset.kind=kind;c.dataset.color=color;c.dataset.mood=mood||'happy';drawPet(c,kind,color,mood);return c}
-const PETS_CLOUD_SAVE_URL='https://slothy3270s-games-corner.pages.dev/api/game-saves';
+const PETS_CLOUD_SAVE_URL='/api/game-saves';
 const PETS_CLOUD_GAME_ID='fun-cozy-pets';
 let cloudSaveTimer=null;
 function sendCloudSave(snapshot,keepalive=false){
