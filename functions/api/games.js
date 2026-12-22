@@ -1,4 +1,4 @@
-const SITE_VERSION = "1.0.72";
+const SITE_VERSION = "1.0.74";
 const SESSION_COOKIE = "slothy_games_admin";
 const SESSION_SECONDS = 60 * 60 * 8;
 const PBKDF2_ITERATIONS = 100000;
