@@ -191,9 +191,9 @@
     .admin-actions button,.admin-main button { min-height:38px; padding:0 14px; border:1px solid #777; background:transparent; color:#fff; cursor:pointer; }
     .admin-actions button.primary,.admin-main button.primary { background:#f5f5f5; color:#050505; border-color:#f5f5f5; }
     .admin-main { border-top:1px solid #333; margin-top:16px; padding-top:16px; }
-    #devShortcutButton{position:fixed;right:18px;bottom:18px;z-index:9998;width:48px;height:48px;border:1px solid #777;border-radius:50%;background:#111;color:#fff;display:none;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 3px 14px #0009}
+    #devShortcutButton{position:fixed;top:16px;right:18px;z-index:9998;min-width:112px;height:42px;padding:0 15px;border:1px solid #777;border-radius:5px;background:#111;color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;letter-spacing:1.2px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0009}
     #devShortcutButton.enabled{display:flex}
-    #devShortcutBadge{position:absolute;top:-7px;left:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;line-height:19px;text-align:center;font-weight:700;border:1px solid #050505}
+    #devShortcutBadge{position:absolute;top:-9px;left:-9px;min-width:20px;height:20px;padding:0 5px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:800;border:1px solid #050505}
     #devShortcutBadge[hidden]{display:none}
 
     .admin-game-row { padding:9px; margin:7px 0; border:1px solid #333; color:#ddd; overflow-wrap:anywhere; }
@@ -680,7 +680,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     <div class="admin-actions"><button id="adminCloseButton" type="button">Close</button></div>
   </dialog>
   <button id="devShortcutButton" type="button" aria-label="Open Dev Menu" title="Open Dev Menu">
-    &lt;/&gt;<span id="devShortcutBadge" hidden aria-label="Unread notifications">0</span>
+    DEV MENU<span id="devShortcutBadge" hidden aria-label="Unread notifications">0</span>
   </button>
   <script>
     function showAboutTab(tabName) {
