@@ -154,6 +154,18 @@ async function handleRequest({ request, env }) {
     return json({ ok: true, username });
   }
 
+  if (action === "submit_suggestion") {
+    const categories = ["New game","Game blocked report","New feature","Bug reports","New page","Chat improvements","Website design change","Background and themes","School tools","Special request","Settings","Other"];
+    const category = typeof body.category === "string" ? body.category : "";
+    const report = typeof body.report === "string" ? body.report.trim() : "";
+    if (!categories.includes(category)) return error("Choose a suggestion category.");
+    if (!report || report.length > 2000) return error("Enter a suggestion of 1–2000 characters.");
+    await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, category TEXT NOT NULL, report TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+    await db.prepare("INSERT INTO site_suggestions (id,user_id,username,category,report,created_at) VALUES (?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), user.id, user.username, category, report, Math.floor(Date.now() / 1000)).run();
+    return json({ ok: true });
+  }
+
   if (action === "send") {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 300) return error("Messages must be 1–300 characters.");
