@@ -702,8 +702,7 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
         </form>
       </div>
       </section>
-      <section id="adminSuggestionsPanel" aria-labelledby="adminSuggestionsHeading">
-      <h3 id="adminSuggestionsHeading">Suggestions <span id="adminSuggestionsTabBadge" class="admin-tab-badge" hidden>0</span></h3>
+      <section id="adminSuggestionsPanel" aria-label="Suggestions">
         <div class="admin-main"><h3>Unread Suggestions <span id="adminSuggestionsUnread" class="admin-tab-badge" hidden>0</span></h3><div id="adminUnreadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
         <div class="admin-main"><h3>Read Suggestions</h3><div id="adminReadSuggestionsList" aria-live="polite"><p class="muted">Loading suggestions...</p></div></div>
       </section>      </div>
@@ -1516,7 +1515,6 @@ document.getElementById('deviceLayoutSelect').addEventListener('change',e=>apply
         if(!response.ok)throw new Error(data.error||'Could not load suggestions.');
         const unread=(data.suggestions||[]).filter(s=>Number(s.unread)===1),read=(data.suggestions||[]).filter(s=>Number(s.unread)!==1);
         setDevNotificationCount(data.unreadCount||0);
-        const badge=document.getElementById('adminSuggestionsTabBadge');badge.textContent=(data.unreadCount||0)>99?'99+':String(data.unreadCount||0);badge.hidden=!data.unreadCount;
         unreadLabel.textContent=(data.unreadCount||0)>99?'99+':String(data.unreadCount||0);unreadLabel.hidden=!data.unreadCount;
         const render=(target,items,isUnread)=>{
           target.replaceChildren();
