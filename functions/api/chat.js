@@ -61,7 +61,19 @@ function validUsername(value) {
 function validPassword(value) {
   return typeof value === "string" && value.length >= 1 && value.length <= 128;
 }
-function error(message, status = 400) {
+
+function looksInappropriateSuggestion(value) {
+  const text = String(value || "").normalize("NFKC").toLowerCase();
+  const checks = [
+    /\\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|cunt|motherfucker|nigger|faggot|retard)\\b/i,
+    /\\b(?:porn|hentai|xxx|nudes?|sext(?:ing)?|onlyfans|blowjob|handjob|cum|orgasm|masturbat(?:e|ion)|dildo|vibrator)\\b/i,
+    /\\b(?:rape|sexual assault|molest(?:er|ation)?|child porn|underage sex)\\b/i,
+    /\\b(?:kill (?:you|them|him|her|myself)|murder(?: you| them)?|shoot (?:you|them|him|her)|bomb threat|i will hurt)\\b/i,
+    /\\b(?:nazi|white power|heil hitler|gas the [a-z]+|racial slur)\\b/i
+  ];
+  return checks.some(pattern => pattern.test(text));
+}
+\nfunction error(message, status = 400) {
   return json({ error: message }, status);
 }
 
@@ -160,6 +172,9 @@ async function handleRequest({ request, env }) {
     const report = typeof body.report === "string" ? body.report.trim() : "";
     if (!categories.includes(category)) return error("Choose a suggestion category.");
     if (!report || report.length > 2000) return error("Enter a suggestion of 1–2000 characters.");
+    if (looksInappropriateSuggestion(report)) {
+      return json({ error: "This suggestion may contain inappropriate content. It was not sent. Please revise it and try again.", code: "INAPPROPRIATE_SUGGESTION" }, 422);
+    }
     await db.prepare("CREATE TABLE IF NOT EXISTS site_suggestions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, category TEXT NOT NULL, report TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     await db.prepare("INSERT INTO site_suggestions (id,user_id,username,category,report,created_at) VALUES (?,?,?,?,?,?)")
       .bind(crypto.randomUUID(), user.id, user.username, category, report, Math.floor(Date.now() / 1000)).run();
