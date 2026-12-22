@@ -257,7 +257,21 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
     .portal-tabs button{padding:7px 0;border:0;border-bottom:2px solid transparent;background:transparent;color:#aaa;font-size:15px;cursor:pointer}
     .portal-tabs button:hover,.portal-tabs button.active{color:#fff;border-bottom-color:#fff}
     #suggestions .content-area{width:min(900px,94%);margin:0 auto;padding:34px 0 60px}
-    #suggestions .suggestions-intro{color:#aaa;line-height:1.6}
+    #suggestions .suggestions-area{max-width:720px}
+    .suggestion-form{display:grid;gap:14px}
+    .suggestion-question{margin:0;padding:24px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#222}
+    .suggestion-question legend,.suggestion-report-question>label{display:block;padding:0 0 14px;font-size:16px;font-weight:500}
+    .suggestion-question legend span,.suggestion-report-question>label span{color:#d93025}
+    .suggestion-question label{display:flex;align-items:center;gap:12px;min-height:41px;font-size:15px;cursor:pointer}
+    .suggestion-question input[type=radio]{width:20px;height:20px;accent-color:#6554d9;flex:0 0 auto}
+    .suggestion-report-question textarea{display:block;width:100%;min-height:78px;resize:vertical;border:0;border-bottom:1px solid #ccc;border-radius:0;padding:12px 0;background:transparent;color:#222;font:inherit;outline:none}
+    .suggestion-report-question textarea:focus{border-bottom:2px solid #6554d9}
+    .suggestion-submit-row{display:flex;justify-content:flex-start}
+    .suggestion-submit-row button{border:0;border-radius:4px;padding:11px 25px;background:#6554d9;color:#fff;font-weight:600;cursor:pointer}
+    .suggestion-submit-row button:disabled{opacity:.6;cursor:wait}
+    .suggestion-status{min-height:18px;margin:0;color:#ddd;font-size:14px}
+    @media(max-width:600px){.suggestion-question{padding:20px}}
+
     .panel { display: none; }
     .panel.active { display: block; }
     /* Extra scroll room only inside menu pages, not the Home page. */
@@ -547,9 +561,31 @@ html[data-device-layout="mobile"] iframe{min-height:350px}
       </div>
     </section>
     <section id="suggestions" class="panel" hidden>
-      <div class="content-area">
+      <div class="content-area suggestions-area">
         <h1 class="section-title">Suggestions</h1>
-        <p class="suggestions-intro">Have an idea for the site? Suggestions can go here. More features will be added to this page soon.</p>
+        <form id="suggestionForm" class="suggestion-form">
+          <fieldset class="suggestion-question">
+            <legend>What are you suggesting <span aria-hidden="true">*</span></legend>
+            <label><input type="radio" name="suggestionCategory" value="New game" required> New game</label>
+            <label><input type="radio" name="suggestionCategory" value="Game blocked report" required> Game blocked report</label>
+            <label><input type="radio" name="suggestionCategory" value="New feature" required> New feature</label>
+            <label><input type="radio" name="suggestionCategory" value="Bug reports" required> Bug reports</label>
+            <label><input type="radio" name="suggestionCategory" value="New page" required> New page</label>
+            <label><input type="radio" name="suggestionCategory" value="Chat improvements" required> Chat improvements</label>
+            <label><input type="radio" name="suggestionCategory" value="Website design change" required> Website design change</label>
+            <label><input type="radio" name="suggestionCategory" value="Background and themes" required> Background and themes</label>
+            <label><input type="radio" name="suggestionCategory" value="School tools" required> School tools</label>
+            <label><input type="radio" name="suggestionCategory" value="Special request" required> Special request</label>
+            <label><input type="radio" name="suggestionCategory" value="Settings" required> Settings</label>
+            <label><input type="radio" name="suggestionCategory" value="Other" required> Other</label>
+          </fieldset>
+          <div class="suggestion-question suggestion-report-question">
+            <label for="suggestionReport">According to suggestion report <span aria-hidden="true">*</span></label>
+            <textarea id="suggestionReport" name="report" maxlength="2000" placeholder="Your answer" required></textarea>
+          </div>
+          <p id="suggestionStatus" class="suggestion-status" role="status" aria-live="polite"></p>
+          <div class="suggestion-submit-row"><button type="submit" id="suggestionSubmit">Submit</button></div>
+        </form>
       </div>
     </section>
   </main>
