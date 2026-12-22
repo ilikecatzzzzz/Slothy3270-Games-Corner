@@ -396,7 +396,7 @@ button:disabled{opacity:.55}
 <p class="notice" id="startNotice" aria-live="polite"></p>
 </section>
 <section id="game" class="hidden">
-<nav class="tabs"><button class="active" data-tab="home">🏡 Home</button><button data-tab="adopt">Adopt pets</button><button data-tab="decorate">🪴 Decorate</button></nav>
+<nav class="tabs"><button class="active" data-tab="home">🏡 Home</button><button data-tab="adopt">🐾 Adopt pets</button><button data-tab="decorate">🪴 Decorate</button></nav>
 <div id="homeTab" class="game-layout">
 <div class="panel"><h2 id="roomTitle">Living Room</h2><div class="room"><div class="room-scene" data-room="living"><div class="window"></div><div class="sun"></div><div class="room-props" id="roomProps" aria-hidden="true"></div><div class="shelf"></div><div class="rug"></div><div class="pet-stage" id="petStage"></div><div class="room-label" id="roomLabel">LIVING ROOM</div></div><nav class="room-buttons room-door-buttons" aria-label="Choose a room"><button type="button" data-room="living" class="active">Living Room</button><button type="button" data-room="kitchen">Kitchen</button><button type="button" data-room="bedroom">Bedroom</button><button type="button" data-room="garden">Garden</button></nav></div><p class="muted room-hint">Your pets wander around the house by themselves. Choose a room to visit!</p></div>
 <aside class="side"><div class="panel"><h2>Your pets</h2><div id="petList" class="pet-list"></div><p class="notice" id="careNotice" aria-live="polite"></p></div><div class="panel"><h2>Activities</h2><p class="muted">Choose an activity when it is ready. Finish the little challenge to earn coins and care for your pets.</p><div class="actions"><button class="secondary" id="feedBtn">Feed · Play</button><button class="secondary" id="playBtn">Play · Play</button><button class="secondary" id="cleanBtn">Clean · Play</button><button class="secondary" id="restBtn">Rest · Play</button></div><div id="taskStatus" class="task-status" aria-live="polite"></div></div></aside></aside>
@@ -482,18 +482,29 @@ function drawPet(canvas,kind,color='#d99a69',mood='happy',walkPhase=0){
  if(kind==='hedgehog'){shape(88,103,24,19,light)}
  c.restore();
 }function sprite(kind,color,mood){const c=document.createElement('canvas');c.width=176;c.height=176;c.dataset.kind=kind;c.dataset.color=color;c.dataset.mood=mood||'happy';drawPet(c,kind,color,mood);return c}
+const PETS_CLOUD_SAVE_URL='https://slothy3270s-games-corner.pages.dev/api/game-saves';
+const PETS_CLOUD_GAME_ID='fun-cozy-pets';
+let cloudSaveTimer=null;
+function sendCloudSave(snapshot,keepalive=false){
+  if(!snapshot)return;
+  fetch(PETS_CLOUD_SAVE_URL,{method:'POST',credentials:'include',keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',gameId:PETS_CLOUD_GAME_ID,data:JSON.parse(snapshot)})})
+    .then(async response=>({response,data:await response.json().catch(()=>({}))}))
+    .then(({response,data})=>{
+      const notice=$('careNotice')||$('startNotice');
+      if(response.ok&&data.ok&&data.saved){if(notice)notice.textContent='Progress saved to your Slothy account.';}
+      else if(response.status===401){if(notice)notice.textContent='Saved on this device. Sign in to your Slothy account to sync pets and coins across devices.';}
+      else if(notice&&state.pets.length){notice.textContent='Saved on this device. Cloud sync is temporarily unavailable.';}
+    }).catch(()=>{const notice=$('careNotice')||$('startNotice');if(notice&&state.pets.length)notice.textContent='Saved on this device. Cloud sync is temporarily unavailable.'});
+}
 function save(){
-  const snapshot=JSON.stringify({...state,saveVersion:2,savedAt:Date.now()});
-  try{
-    localStorage.setItem('pixelPalsSave',snapshot);
-    updateCoins();
-    return true;
-  }catch(error){
-    console.error('Could not save Fun Cozy Pets:',error);
-    const notice=$('careNotice')||$('startNotice');
-    if(notice)notice.textContent='Your progress could not be saved on this device. Check Safari storage settings and available space.';
-    return false;
-  }
+  const snapshot=JSON.stringify({...state,saveVersion:3,savedAt:Date.now()});
+  let localSaved=false;
+  try{localStorage.setItem('pixelPalsSave',snapshot);localSaved=true;}catch(error){console.error('Could not save Fun Cozy Pets locally:',error);}
+  updateCoins();
+  if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;sendCloudSave(snapshot)},180);
+  if(!localSaved){const notice=$('careNotice')||$('startNotice');if(notice)notice.textContent='Saving your progress to your Slothy account…';}
+  return true;
 }
 let activeRoom='living',petMotionTimer=null,cycleResetTimer=null;
 const ROOM_INFO={living:{title:'Living Room',label:'LIVING ROOM'},kitchen:{title:'Kitchen',label:'KITCHEN'},bedroom:{title:'Bedroom',label:'BEDROOM'},garden:{title:'Garden',label:'GARDEN'}};
@@ -502,21 +513,47 @@ function wanderPets(){const stage=$('petStage');if(!stage)return;[...stage.query
 function startPetWandering(){if(petMotionTimer)clearInterval(petMotionTimer);wanderPets();petMotionTimer=setInterval(()=>{if(!$('game').classList.contains('hidden'))wanderPets()},3200);if(window.petGaitTimer)clearInterval(window.petGaitTimer);let gait=0;window.petGaitTimer=setInterval(()=>{gait=(gait+Math.PI/3)%(Math.PI*2);document.querySelectorAll('#petStage .pet-sprite.walking,#petStage .pet-sprite.running,#petStage .pet-sprite.zoomies').forEach(p=>drawPet(p,p.dataset.kind,p.dataset.color,p.dataset.mood,gait))},115)}
 function ensureTasks(){const day=new Date().toLocaleDateString('en-CA');if(state.taskDay!==day){state.taskDay=day;state.tasks={feed:false,play:false,clean:false,rest:false};state.taskCycle=1}if(!state.tasks)state.tasks={feed:false,play:false,clean:false,rest:false};if(!state.taskCycle)state.taskCycle=1}
 function updateTasks(){ensureTasks();const labels={feed:'Feed',play:'Play',clean:'Clean',rest:'Rest'};Object.keys(labels).forEach(k=>{const b=$(k+'Btn');if(!b)return;const done=!!state.tasks[k];b.textContent=labels[k]+' · '+(done?'Done':'Play');b.disabled=done||!state.pets.length;});$('taskStatus').textContent='Daily cycle '+state.taskCycle+' · '+Object.values(state.tasks).filter(Boolean).length+' of 4 activities completed. Complete all four to unlock the next cycle! Each activity earns 8 coins.'}
+function applyPetsSave(v){
+  if(!v||!Array.isArray(v.pets)||typeof v.coins!=='number')return false;
+  state={...state,...v};
+  delete state.saveVersion;delete state.savedAt;
+  $('welcome').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  render();
+  return true;
+}
+async function loadCloudSave(localSavedAt){
+  try{
+    const response=await fetch(PETS_CLOUD_SAVE_URL,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'load',gameId:PETS_CLOUD_GAME_ID})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)return;
+    if(data.found&&data.data){
+      const remoteSavedAt=Number(data.data.savedAt)||0;
+      if(remoteSavedAt>localSavedAt||!localSavedAt){
+        if(applyPetsSave(data.data)){
+          try{localStorage.setItem('pixelPalsSave',JSON.stringify({...data.data,saveVersion:3}));}catch{}
+        }
+      }else if(localSavedAt>remoteSavedAt){
+        try{sendCloudSave(localStorage.getItem('pixelPalsSave'));}catch{}
+      }
+    }
+  }catch(error){console.warn('Fun Cozy Pets cloud save could not load:',error)}
+}
 function load(){
+  let localSavedAt=0;
   try{
     const raw=localStorage.getItem('pixelPalsSave');
-    if(!raw)return;
-    const v=JSON.parse(raw);
-    if(v&&Array.isArray(v.pets)&&typeof v.coins==='number'){
-      state={...state,...v};
-      delete state.saveVersion;delete state.savedAt;
-      $('welcome').classList.add('hidden');
-      $('game').classList.remove('hidden');
-      render();
-    }
-  }catch(error){console.error('Could not load Fun Cozy Pets save:',error)}
+    if(raw){const v=JSON.parse(raw);localSavedAt=Number(v.savedAt)||0;applyPetsSave(v);}
+  }catch(error){console.error('Could not load Fun Cozy Pets local save:',error)}
+  loadCloudSave(localSavedAt);
 }
-function saveOnExit(){if(state.pets.length)save()}
+function saveOnExit(){
+  if(!state.pets.length)return;
+  const snapshot=JSON.stringify({...state,saveVersion:3,savedAt:Date.now()});
+  try{localStorage.setItem('pixelPalsSave',snapshot);}catch{}
+  if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null;}
+  sendCloudSave(snapshot,true);
+}
 window.addEventListener('pagehide',saveOnExit);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveOnExit()});
 window.addEventListener('beforeunload',saveOnExit);
